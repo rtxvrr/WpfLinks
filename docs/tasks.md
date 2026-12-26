@@ -22,3 +22,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 014 | Update only affected links | 0.2.0 | Index transform dependencies, retain individual port drawings and recalculate only the affected paths. |
 | 015 | Keep port hits in sync | 0.2.0 | Pick the current port after edits, reloading, scroll or movement, and respect nested input boundaries. |
 | 016 | Document link interaction | 0.2.0 | Explain ports, collapse behavior and selection, and measure both sparse and shared-endpoint motion. |
+| 017 | Pick the nearest curve | 0.2.0 | Resolve overlapping click targets by distance so users can select individual links between collapsed groups. |

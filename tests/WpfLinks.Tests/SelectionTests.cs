@@ -11,6 +11,57 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task PicksTheTopmostLinkAtAnExactCrossing() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.Transparent };
+        Place(host, new BareEndpoint(), "a", 10, 20);
+        Place(host, new BareEndpoint(), "b", 250, 180);
+        Place(host, new BareEndpoint(), "c", 10, 180);
+        Place(host, new BareEndpoint(), "d", 250, 20);
+        var links = new ObservableCollection<Link> { new("a", "b"), new("c", "d") };
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        var point = overlay.RouteAt(0)!.Value.At(.5);
+        Assert.Same(links[1], Links.HitTest(host, point));
+        links.Move(1, 0);
+        Assert.Same(links[1], Links.HitTest(host, point));
+    });
+
+    [Fact]
+    public Task PicksIndividualLinksBetweenCrowdedGroupHeaders() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.Transparent };
+        var left = new BareEndpoint();
+        var right = new BareEndpoint();
+        Place(host, left, "left", 10, 100);
+        Place(host, right, "right", 265, 100);
+        Links.SetIsExpanded(left, false);
+        Links.SetIsExpanded(right, false);
+        var parents = new ObservableCollection<LinkParent>();
+        var links = new ObservableCollection<Link>();
+        for (int i = 0; i < 81; i++)
+        {
+            parents.Add(new($"a{i}", "left"));
+            parents.Add(new($"b{i}", "right"));
+            links.Add(new($"a{i}", $"b{i}"));
+        }
+        Links.SetParents(host, parents);
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        for (int i = 0; i < links.Count; i++)
+        {
+            var point = overlay.RouteAt(i)!.Value.At(.5);
+            Assert.Same(links[i], Links.HitTest(host, point));
+        }
+        var center = overlay.RouteAt(40)!.Value.At(.5);
+        Links.SetSelectedLink(host, links[41]);
+        Assert.Same(links[40], Links.HitTest(host, center + new Vector(0, .5)));
+        Assert.Same(links[41], Links.HitTest(host, center + new Vector(0, 1.25)));
+    });
+
+    [Fact]
     public Task ClearsASelectionRemovedWhileUnloaded() => WithWindow(decorator =>
     {
         var host = new Grid();

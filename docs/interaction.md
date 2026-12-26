@@ -98,7 +98,10 @@ IDs and updated bindings on every reused container.
 
 Bind `Links.SelectedLink` to a writable view-model property. Its default
 binding mode is two-way. A click near the visible stroke selects the
-original record. Clicking an empty gap clears it. Controls under a path
+original record. Where hit areas overlap, the nearest curve wins.
+At a crossing, the topmost curve wins a tie. Use a bound list to select
+individual links that are too close to distinguish with the mouse.
+Clicking an empty gap clears the selection. Controls under a path
 keep their input. `Links.HitTest(host, point)` accepts host coordinates.
 Set `Links.IsSelectionEnabled="False"` to disable selection by clicking.
 

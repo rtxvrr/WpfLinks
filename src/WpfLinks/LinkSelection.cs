@@ -41,7 +41,7 @@ public static partial class Links
     /// <summary>Sets whether a click in the gap between controls can select a link.</summary>
     public static void SetIsSelectionEnabled(FrameworkElement element, bool value) => element.SetValue(IsSelectionEnabledProperty, value);
 
-    /// <summary>Returns the topmost link near a point in host coordinates, or null in an empty gap.</summary>
+    /// <summary>Returns the nearest selectable path in host coordinates. The topmost path wins ties.</summary>
     public static Link? HitTest(FrameworkElement host, Point point) =>
         Session(host)?.HitLink(point);
 

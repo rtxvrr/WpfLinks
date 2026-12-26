@@ -29,7 +29,7 @@ dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 | --- | --- |
 | Geometry | Rectangle intersection and outward normals under rotation, scaling, skew and reflection, plus Bézier tangents, coincident ends and separated paths. |
 | Layout | Real Grid, Canvas, ItemsControl, TreeViewItem, StackPanel and ScrollViewer instances, including a plain UIElement added after load. |
-| Input | Exact modifier checks, an activation key, capture loss, Escape, capture reentrancy, connection filtering, hit tests over a curve and a text editor. |
+| Input | Exact modifier checks, an activation key, capture loss, Escape, capture reentrancy, connection filtering, hit tests over a text editor, a crossing and 81 links between two collapsed groups. |
 | Hierarchy | Independent collapse on both sides, removal and recreation of children, restoration to the same port, nested groups, cycles, duplicate parents and an iterative walk of 50,000 parent records. |
 | Lifetime | Collection replacement, reload, stale selection, duplicate IDs and a weak-reference check while the collection stays alive. |
 | Demo | Both windows load. The checks exercise changes to gesture, line shape and thickness, typed group data, selection, reveal, deletion, Undo, Reset and scrolling. |

@@ -13,6 +13,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly ObservableCollection<Link> links;
     private readonly VisualCollection children;
     private readonly List<Line> lines = [];
+    private readonly Pen probe = new(Brushes.Black, 1);
     private readonly PortScene ports = new();
     private readonly Projection projection = new();
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
@@ -272,10 +273,30 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     internal Link? HitLink(Point point)
     {
         EnsureFresh();
+        int best = -1;
+        double? distance = null;
         for (int i = links.Count - 1; i >= 0; i--)
-            if (lines[i].Contains(point))
-                return links[i];
-        return null;
+        {
+            if (!lines[i].Contains(point))
+                continue;
+            if (best < 0)
+            {
+                best = i;
+                continue;
+            }
+
+            // Only overlapping hit areas need a distance check. Keep the top stroke on ties.
+            distance ??= lines[best].Distance(point, probe);
+            if (distance <= .05)
+                break;
+            var candidate = lines[i].Distance(point, probe);
+            if (candidate + .05 < distance)
+            {
+                best = i;
+                distance = candidate;
+            }
+        }
+        return best < 0 ? null : links[best];
     }
 
     private void Index(DependencyObject parent)
@@ -398,6 +419,21 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 return false;
             hitPen ??= new Pen(Brushes.Black, Math.Max(10, pen!.Thickness + 6));
             return path.StrokeContains(hitPen, point);
+        }
+
+        internal double Distance(Point point, Pen probe)
+        {
+            // Find the narrowest stroke containing the point on the rendered geometry.
+            double low = 0, high = hitPen!.Thickness;
+            for (int i = 0; i < 10 && high - low > .05; i++)
+            {
+                probe.Thickness = low + (high - low) / 2;
+                if (path!.StrokeContains(probe, point, .025, ToleranceType.Absolute))
+                    high = probe.Thickness;
+                else
+                    low = probe.Thickness;
+            }
+            return high / 2;
         }
 
         internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint)
