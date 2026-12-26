@@ -40,6 +40,14 @@ to distribute. The SDK uses `SOURCE_DATE_EPOCH` for the ZIP entry times.
 Without that value, identical assemblies can yield different package
 hashes. Use a fresh output directory for each comparison.
 
+For byte-for-byte reproduction, extract the official Windows x64 SDK
+archive for the pinned version to an empty directory. Put that directory
+first on PATH and set `DOTNET_ROOT` to it in the build shell only. Check
+`dotnet --info` against the workflow log. A different compiler host
+runtime changes portable PDB metadata and the identifier in the DLL.
+The workflow isolates the SDK from the runner's installed runtimes.
+Use current serviced runtimes for deployed applications.
+
 For input changes, try ordinary clicks, editing, Shift-drag, Escape and
 capture loss in the demo. Resize and scroll while links are present.
 Keep instructions reproducible. State the tested environment and limits.

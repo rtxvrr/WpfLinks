@@ -13,3 +13,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 005 | Prepare the first package | 0.1.0 | Normalize build paths, document the API and verify the packaged library in a separate app. |
 | 006 | Make packages reproducible | 0.1.0 | Derive ZIP timestamps from the source commit and compare repeated packs in CI. |
 | 007 | Verify package contents | 0.1.0 | Check the packaged license, documentation and assembly against the inputs and record file hashes. |
+| 008 | Isolate the build runtime | 0.1.0 | Run the compiler with the runtime shipped in the pinned SDK to reproduce the same symbols on Windows. |

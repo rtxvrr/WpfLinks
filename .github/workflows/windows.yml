@@ -14,8 +14,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/wpflinks-dotnet
         with:
           global-json-file: global.json
+          skip-lts-prepass: true
+      - run: dotnet --info
       - run: dotnet restore WpfLinks.slnx --locked-mode
       - run: dotnet build WpfLinks.slnx -c Release --no-restore
       - run: dotnet test --solution WpfLinks.slnx -c Release --no-build
@@ -33,7 +37,4 @@ jobs:
           $package.Hash
       - name: Check packaged files
         shell: pwsh
-        run: |
-          ./eng/Verify-Package.ps1
-          Get-ChildItem src/WpfLinks/obj/Release/net10.0-windows -File -Include *.pdb,*.cs,*.json -Recurse |
-            ForEach-Object { Write-Output "$((Get-FileHash $_.FullName).Hash)  $($_.Name)" }
+        run: ./eng/Verify-Package.ps1
