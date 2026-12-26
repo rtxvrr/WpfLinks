@@ -87,9 +87,17 @@ public static class Links
 
     private static void ChangeId(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
+        if (sender is FrameworkElement endpoint)
+        {
+            endpoint.Loaded -= EndpointLoaded;
+            if (args.NewValue != null)
+                endpoint.Loaded += EndpointLoaded;
+        }
         if (sender is UIElement element)
             NotifyAncestor(element);
     }
+
+    private static void EndpointLoaded(object sender, RoutedEventArgs args) => NotifyAncestor((UIElement)sender);
 
     private static void NotifyAncestor(UIElement element)
     {

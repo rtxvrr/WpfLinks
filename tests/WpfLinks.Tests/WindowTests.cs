@@ -15,6 +15,58 @@ namespace WpfLinks.Tests;
 public class WindowTests(ITestOutputHelper output)
 {
     [Fact]
+    public Task HandlesCaptureReentrancy() => WithWindow(decorator =>
+    {
+        var host = new Canvas();
+        var start = new BareEndpoint();
+        Place(host, start, "start", 10, 10);
+        decorator.Child = host;
+        DrainDispatcher();
+        using var session = new LinkSession(host, [], decorator.AdornerLayer);
+        host.GotMouseCapture += (_, _) => session.Dispose();
+        Assert.False(session.Begin(start, new Point(15, 15)));
+        Assert.False(host.IsMouseCaptured);
+        Assert.Null(decorator.AdornerLayer.GetAdorners(host));
+    });
+
+    [Fact]
+    public Task HidesOverlapsAndTracksReplacedControls() => WithWindow(decorator =>
+    {
+        var host = new Canvas();
+        var source = new Border { Width = 80, Height = 40 };
+        var target = new Border { Width = 80, Height = 40 };
+        Place(host, source, "a", 0, 40);
+        Place(host, target, "b", 60, 40);
+        Links.SetConnections(host, [new Link("a", "b")]);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        Assert.Empty(Lines(overlay));
+        Canvas.SetLeft(target, 100);
+        Assert.Single(Lines(overlay));
+        var transform = new TranslateTransform();
+        target.RenderTransform = transform;
+        DrainDispatcher();
+        transform.X = -40;
+        DrainDispatcher();
+        Assert.Empty(Drawings(overlay));
+        host.Children.Remove(target);
+        DrainDispatcher();
+        Assert.Empty(Drawings(overlay));
+        Place(host, new Border { Width = 30, Height = 20 }, "b", 190, 60);
+        DrainDispatcher();
+        Assert.Single(Drawings(overlay));
+        var duplicate = new Border { Width = 20, Height = 20 };
+        Place(host, duplicate, "b", 150, 100);
+        DrainDispatcher();
+        Assert.Empty(Drawings(overlay));
+        host.Children.Remove(duplicate);
+        DrainDispatcher();
+        Assert.Single(Drawings(overlay));
+        Links.SetConnections(host, null);
+        Assert.Null(decorator.AdornerLayer.GetAdorners(host));
+    });
+
+    [Fact]
     public Task CancelsOnEscapeCaptureLossAndDisposal() => WithWindow(decorator =>
     {
         var host = new Canvas { Background = Brushes.White };

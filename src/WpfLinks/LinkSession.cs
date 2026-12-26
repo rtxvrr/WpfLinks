@@ -34,12 +34,16 @@ internal sealed class LinkSession : IDisposable
         QueueRefresh();
     }
 
-    internal void QueueRefresh() => overlay.RequestRefresh(reindex: true);
+    internal void QueueRefresh()
+    {
+        if (!disposed)
+            overlay.RequestRefresh(reindex: true);
+    }
 
     private void LayoutUpdated(object? sender, EventArgs e)
     {
-        if (links.Count > 0 || source != null)
-            QueueRefresh();
+        if (!disposed && (links.Count > 0 || source != null))
+            overlay.LayoutChanged();
     }
 
     private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => QueueRefresh();
@@ -59,6 +63,14 @@ internal sealed class LinkSession : IDisposable
     {
         if (disposed || source != null || Links.GetId(element) is not { } id || !host.CaptureMouse())
             return false;
+
+        // GotMouseCapture can replace the binding, dispose this session or transfer capture.
+        if (disposed || !host.IsMouseCaptured)
+        {
+            if (host.IsMouseCaptured)
+                host.ReleaseMouseCapture();
+            return false;
+        }
 
         source = element;
         sourceId = id;

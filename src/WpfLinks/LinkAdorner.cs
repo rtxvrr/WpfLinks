@@ -16,12 +16,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly List<Line> lines = [];
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Anchor?> bounds = new(StringComparer.Ordinal);
-    private readonly HashSet<Transform> observed = [];
+    private HashSet<Transform> observed = [];
+    private HashSet<Transform> current = [];
     private UIElement? origin;
     private Point pointer;
     private bool pending;
     private bool indexDirty = true;
     private bool positionsDirty = true;
+    private bool scanOnLayout;
 
     internal LinkAdorner(FrameworkElement host, ObservableCollection<Link> links) : base(host)
     {
@@ -59,6 +61,23 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         Schedule();
     }
 
+    internal void LayoutChanged()
+    {
+        // LayoutUpdated is dispatcher-wide. Most layouts only need fresh coordinates.
+        if (!indexDirty && !scanOnLayout)
+        {
+            foreach (var endpoint in endpoints.Values)
+            {
+                if (endpoint == null || !AdornedElement.IsAncestorOf(endpoint))
+                {
+                    indexDirty = true;
+                    break;
+                }
+            }
+        }
+        RequestRefresh(reindex: scanOnLayout);
+    }
+
     private void Schedule()
     {
         if (pending)
@@ -81,13 +100,15 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         if (indexDirty)
         {
             endpoints.Clear();
-            StopObserving();
+            scanOnLayout = false;
             if (links.Count > 0)
                 Index(AdornedElement);
             indexDirty = false;
         }
-        if (positionsDirty || lines.Count != links.Count + 1)
+        var refreshAll = positionsDirty || lines.Count != links.Count + 1;
+        if (refreshAll)
         {
+            current.Clear();
             RefreshLines();
             positionsDirty = false;
         }
@@ -98,8 +119,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             preview = new Segment(start.EdgeToward(pointer), pointer);
         lines[^1].Draw(preview, Guide);
 
-        if (origin == null && links.Count == 0)
-            StopObserving();
+        if (refreshAll)
+        {
+            foreach (var transform in observed)
+                if (!current.Contains(transform) && !transform.IsFrozen)
+                    transform.Changed -= TransformChanged;
+            (observed, current) = (current, observed);
+            current.Clear();
+        }
     }
 
     private void RefreshLines()
@@ -121,13 +148,17 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         {
             var link = links[i];
             Segment? segment = null;
-            if (Resolve(link.Source) is { } a && Resolve(link.Target) is { } b
-                && a.Center != b.Center && !a.Contains(b.Center) && !b.Contains(a.Center))
-                segment = new Segment(a.EdgeToward(b.Center), b.EdgeToward(a.Center));
+            if (Resolve(link.Source) is { } a && Resolve(link.Target) is { } b)
+            {
+                var start = a.EdgeToward(b.Center);
+                var end = b.EdgeToward(a.Center);
+                // Overlapping endpoints can leave no visible gap along the center line.
+                if (Vector.Multiply(end - start, b.Center - a.Center) > 0)
+                    segment = new Segment(start, end);
+            }
 
             lines[i].Draw(segment, Stroke);
         }
-
     }
 
     private void Index(DependencyObject parent)
@@ -141,6 +172,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
             if (child is UIElement element && Links.GetId(element) is { Length: > 0 } id)
             {
+                // A plain UIElement has no Loaded event.
+                scanOnLayout |= element is not FrameworkElement;
                 // A duplicate ID has no unambiguous endpoint.
                 if (!endpoints.TryAdd(id, element))
                     endpoints[id] = null;
@@ -164,6 +197,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         if (bounds.TryGetValue(id, out var value))
             return value;
         var element = endpoints.GetValueOrDefault(id);
+        scanOnLayout |= element == null;
         return bounds[id] = element != null ? MeasureAnchor(element) : null;
     }
 
@@ -184,8 +218,12 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         {
             // Animated RenderTransforms can move a control without a layout pass.
             var transform = VisualTreeHelper.GetTransform(visual);
-            if (transform is { IsFrozen: false } && observed.Add(transform))
-                transform.Changed += TransformChanged;
+            if (transform is { IsFrozen: false })
+            {
+                current.Add(transform);
+                if (observed.Add(transform))
+                    transform.Changed += TransformChanged;
+            }
 
             if (visual is ScrollContentPresenter viewport &&
                 !new Rect(viewport.RenderSize).Contains(element.TranslatePoint(center, viewport)))
