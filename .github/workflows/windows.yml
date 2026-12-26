@@ -31,3 +31,9 @@ jobs:
           $repeat = Get-FileHash artifacts/repeat/*.nupkg
           if (!$package -or $package.Hash -ne $repeat.Hash) { throw 'Package hash mismatch' }
           $package.Hash
+      - name: Check packaged files
+        shell: pwsh
+        run: |
+          ./eng/Verify-Package.ps1
+          Get-ChildItem src/WpfLinks/obj/Release/net10.0-windows -File -Include *.pdb,*.cs,*.json -Recurse |
+            ForEach-Object { Write-Output "$((Get-FileHash $_.FullName).Hash)  $($_.Name)" }

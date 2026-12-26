@@ -22,7 +22,7 @@ a bug or propose a change for review.
 
 ## Check the change
 
-On Windows, install the exact SDK in `global.json`. From the repository root run
+On Windows, install the exact SDK in `global.json`. In PowerShell 7 at the repository root run
 
 ```powershell
 dotnet restore WpfLinks.slnx --locked-mode
@@ -32,6 +32,7 @@ dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
 dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
 Get-FileHash artifacts/*.nupkg
+./eng/Verify-Package.ps1
 ```
 
 Run packaging in a fresh PowerShell session at the clean commit you want
