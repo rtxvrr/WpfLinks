@@ -29,8 +29,15 @@ dotnet restore WpfLinks.slnx --locked-mode
 dotnet build WpfLinks.slnx -c Release --no-restore
 dotnet test --solution WpfLinks.slnx -c Release --no-build
 dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
+$env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
 dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
+Get-FileHash artifacts/*.nupkg
 ```
+
+Run packaging in a fresh PowerShell session at the clean commit you want
+to distribute. The SDK uses `SOURCE_DATE_EPOCH` for the ZIP entry times.
+Without that value, identical assemblies can yield different package
+hashes. Use a fresh output directory for each comparison.
 
 For input changes, try ordinary clicks, editing, Shift-drag, Escape and
 capture loss in the demo. Resize and scroll while links are present.

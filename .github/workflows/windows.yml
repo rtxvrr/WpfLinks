@@ -20,4 +20,14 @@ jobs:
       - run: dotnet build WpfLinks.slnx -c Release --no-restore
       - run: dotnet test --solution WpfLinks.slnx -c Release --no-build
       - run: dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
-      - run: dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
+      - name: Verify reproducible package
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
+          dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
+          dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts/repeat
+          $package = Get-FileHash artifacts/*.nupkg
+          $repeat = Get-FileHash artifacts/repeat/*.nupkg
+          if (!$package -or $package.Hash -ne $repeat.Hash) { throw 'Package hash mismatch' }
+          $package.Hash

@@ -11,3 +11,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 003 | Build the routing demo | 0.1.0 | Route two inputs to a scrolling list of outputs and move the microphone while connected. |
 | 004 | Handle overlap and capture changes | 0.1.0 | Suppress reversed lines, track replaced controls and handle disposal during mouse capture. |
 | 005 | Prepare the first package | 0.1.0 | Normalize build paths, document the API and verify the packaged library in a separate app. |
+| 006 | Make packages reproducible | 0.1.0 | Derive ZIP timestamps from the source commit and compare repeated packs in CI. |
