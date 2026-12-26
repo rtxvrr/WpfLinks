@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -13,6 +14,7 @@ internal sealed class LinkSession : IDisposable
 {
     private readonly FrameworkElement host;
     private readonly ObservableCollection<Link> links;
+    private ObservableCollection<LinkParent>? parents;
     private readonly AdornerLayer layer;
     private readonly LinkAdorner overlay;
     private readonly Window? window;
@@ -34,9 +36,28 @@ internal sealed class LinkSession : IDisposable
         layer.Add(overlay);
         inputRoot.PreviewMouseDown += Start;
         host.LayoutUpdated += LayoutUpdated;
+        host.AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(GroupChanged), true);
+        host.AddHandler(TreeViewItem.CollapsedEvent, new RoutedEventHandler(GroupChanged), true);
+        host.AddHandler(Expander.ExpandedEvent, new RoutedEventHandler(GroupChanged), true);
+        host.AddHandler(Expander.CollapsedEvent, new RoutedEventHandler(GroupChanged), true);
         links.CollectionChanged += CollectionChanged;
+        SetParents(Links.GetParents(host));
         QueueRefresh();
     }
+
+    internal void SetParents(ObservableCollection<LinkParent>? value)
+    {
+        if (parents != null)
+            parents.CollectionChanged -= ParentsChanged;
+        parents = value;
+        if (parents != null)
+            parents.CollectionChanged += ParentsChanged;
+        if (!disposed)
+            overlay.SetParents(parents);
+    }
+
+    private void ParentsChanged(object? sender, NotifyCollectionChangedEventArgs args) =>
+        overlay.SetParents(parents);
 
     internal void QueueRefresh()
     {
@@ -45,6 +66,8 @@ internal sealed class LinkSession : IDisposable
     }
 
     internal void RefreshStyle() => overlay.RequestRefresh();
+
+    private void GroupChanged(object sender, RoutedEventArgs args) => QueueRefresh();
 
     private void LayoutUpdated(object? sender, EventArgs e)
     {
@@ -91,7 +114,7 @@ internal sealed class LinkSession : IDisposable
             return false;
         for (DependencyObject? v = visual; v != host && v != null; v = VisualTreeHelper.GetParent(v))
             if (v is FrameworkElement nested && Links.GetConnections(nested) != null ||
-                v is System.Windows.Controls.Control and not System.Windows.Controls.ScrollViewer)
+                v is Control and not ScrollViewer)
                 return false;
         return true;
     }
@@ -250,7 +273,12 @@ internal sealed class LinkSession : IDisposable
         Cancel();
         inputRoot.PreviewMouseDown -= Start;
         host.LayoutUpdated -= LayoutUpdated;
+        host.RemoveHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(GroupChanged));
+        host.RemoveHandler(TreeViewItem.CollapsedEvent, new RoutedEventHandler(GroupChanged));
+        host.RemoveHandler(Expander.ExpandedEvent, new RoutedEventHandler(GroupChanged));
+        host.RemoveHandler(Expander.CollapsedEvent, new RoutedEventHandler(GroupChanged));
         links.CollectionChanged -= CollectionChanged;
+        SetParents(null);
         overlay.Dispose();
         layer.Remove(overlay);
     }

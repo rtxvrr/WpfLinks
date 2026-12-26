@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: MPL-2.0
+using System.Collections.ObjectModel;
+
+namespace WpfLinks;
+
+// Cache the logical-to-visible mapping separately from geometry. A moving control
+// changes positions, but does not change ancestry or parallel link ordering.
+internal sealed class Projection
+{
+    internal readonly record struct Edge(EndpointKey Start, EndpointKey End, double Lane);
+    private readonly LinkHierarchy hierarchy = new();
+    private readonly Dictionary<(EndpointKey, EndpointKey), int> counts = [];
+    private readonly Dictionary<EndpointKey, EndpointKey?> cache = [];
+    private Edge?[] edges = [];
+
+    internal Edge? this[int index] => edges[index];
+
+    internal void SetParents(IEnumerable<LinkParent>? parents) => hierarchy.Reset(parents);
+
+    internal void Update(ObservableCollection<Link> links, Func<string, bool> collapsed)
+    {
+        if (edges.Length != links.Count)
+            edges = new Edge?[links.Count];
+        counts.Clear();
+        cache.Clear();
+        for (int i = 0; i < links.Count; i++)
+        {
+            edges[i] = null;
+            var link = links[i];
+            if (link == null || Resolve(new(link.Source, link.SourcePort)) is not { } a
+                || Resolve(new(link.Target, link.TargetPort)) is not { } b || a.Id == b.Id)
+                continue;
+            var key = Pair(a, b);
+            var ordinal = counts.GetValueOrDefault(key);
+            counts[key] = ordinal + 1;
+            edges[i] = new Edge(a, b, ordinal);
+        }
+
+        for (int i = 0; i < edges.Length; i++)
+        {
+            if (edges[i] is not { } edge)
+                continue;
+            var key = Pair(edge.Start, edge.End);
+            int total = counts[key];
+            if (total == 1)
+                continue;
+            var spacing = Math.Min(18, 140.0 / (total - 1));
+            var lane = (edge.Lane - (total - 1) / 2.0) * spacing;
+            edges[i] = edge with { Lane = key.Item1 == edge.Start ? lane : -lane };
+        }
+
+        EndpointKey? Resolve(EndpointKey key)
+        {
+            if (!cache.TryGetValue(key, out var value))
+                cache[key] = value = hierarchy.Resolve(key, collapsed);
+            return value;
+        }
+    }
+
+    private static (EndpointKey, EndpointKey) Pair(EndpointKey a, EndpointKey b) =>
+        string.CompareOrdinal(a.Id, b.Id) < 0 ? (a, b) : (b, a);
+}

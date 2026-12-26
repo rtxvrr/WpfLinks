@@ -11,6 +11,31 @@ namespace WpfLinks;
 public static partial class Links
 {
 
+    /// <summary>Identifies the <see cref="GetParents"/> attached property.</summary>
+    public static readonly DependencyProperty ParentsProperty = DependencyProperty.RegisterAttached(
+        "Parents", typeof(ObservableCollection<LinkParent>), typeof(Links),
+        new PropertyMetadata(null, ChangeParents));
+
+    /// <summary>Gets the parent relationships for this host.</summary>
+    public static ObservableCollection<LinkParent>? GetParents(FrameworkElement element) => (ObservableCollection<LinkParent>?)element.GetValue(ParentsProperty);
+
+    /// <summary>Sets the parent relationships for this host.</summary>
+    public static void SetParents(FrameworkElement element, ObservableCollection<LinkParent>? value) => element.SetValue(ParentsProperty, value);
+
+    /// <summary>Identifies the <see cref="GetIsExpanded"/> attached property.</summary>
+    public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.RegisterAttached(
+        "IsExpanded", typeof(bool), typeof(Links),
+        new PropertyMetadata(true, PortsChanged));
+
+    /// <summary>Gets whether child links appear at their own endpoints instead of this group.</summary>
+    public static bool GetIsExpanded(UIElement element) => (bool)element.GetValue(IsExpandedProperty);
+
+    /// <summary>Sets whether child links appear at their own endpoints instead of this group.</summary>
+    public static void SetIsExpanded(UIElement element, bool value) => element.SetValue(IsExpandedProperty, value);
+
+    private static void ChangeParents(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+        Session(sender)?.SetParents((ObservableCollection<LinkParent>?)args.NewValue);
+
     /// <summary>Identifies the <see cref="GetPorts"/> attached property.</summary>
     public static readonly DependencyProperty PortsProperty = DependencyProperty.RegisterAttached(
         "Ports", typeof(PortCollection), typeof(Links),

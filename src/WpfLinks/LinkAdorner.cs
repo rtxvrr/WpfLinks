@@ -14,6 +14,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly VisualCollection children;
     private readonly List<Line> lines = [];
     private readonly PortScene ports = new();
+    private readonly Projection projection = new();
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Anchor?> bounds = new(StringComparer.Ordinal);
     private HashSet<Transform> observed = [];
@@ -38,6 +39,26 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     protected override int VisualChildrenCount => children.Count;
     protected override Visual GetVisualChild(int index) => children[index];
+
+    internal void SetParents(IEnumerable<LinkParent>? parents)
+    {
+        projection.SetParents(parents);
+        RequestRefresh(reindex: true);
+    }
+
+    private bool IsCollapsed(string id)
+    {
+        if (endpoints.GetValueOrDefault(id) is not { } element)
+            return false;
+        if (element.ReadLocalValue(Links.IsExpandedProperty) != DependencyProperty.UnsetValue)
+            return !Links.GetIsExpanded(element);
+        return element switch
+        {
+            TreeViewItem item => !item.IsExpanded,
+            Expander expander => !expander.IsExpanded,
+            _ => !Links.GetIsExpanded(element)
+        };
+    }
 
     internal void Preview(UIElement? element, Point point, string? port = null)
     {
@@ -95,6 +116,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             endpoints.Clear();
             scanOnLayout = false;
             Index(AdornedElement);
+            projection.Update(links, IsCollapsed);
             indexDirty = false;
         }
         var refreshAll = positionsDirty || lines.Count != links.Count + 1;
@@ -161,16 +183,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         {
             var link = links[i];
             LinkRoute? route = null;
-            if (Resolve(link.Source) is { } a && Resolve(link.Target) is { } b)
+            if (projection[i] is { } edge && Resolve(edge.Start.Id) is { } a && Resolve(edge.End.Id) is { } b)
             {
-                var from = link.SourcePort == null ? Attachment.Automatic(a, b.Center)
-                    : ports.Find(new(link.Source, link.SourcePort));
-                var to = link.TargetPort == null ? Attachment.Automatic(b, a.Center)
-                    : ports.Find(new(link.Target, link.TargetPort));
+                var from = edge.Start.Port == null ? Attachment.Automatic(a, b.Center) : ports.Find(edge.Start);
+                var to = edge.End.Port == null ? Attachment.Automatic(b, a.Center) : ports.Find(edge.End);
                 if (from is { } start && to is { } end && start.Position != end.Position &&
-                    (link.SourcePort != null || link.TargetPort != null ||
+                    (edge.Start.Port != null || edge.End.Port != null ||
                      Vector.Multiply(end.Position - start.Position, b.Center - a.Center) > 0))
-                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature);
+                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
             }
 
             var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
