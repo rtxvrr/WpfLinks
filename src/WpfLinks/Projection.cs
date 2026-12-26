@@ -11,9 +11,23 @@ internal sealed class Projection
     private readonly LinkHierarchy hierarchy = new();
     private readonly Dictionary<(EndpointKey, EndpointKey), int> counts = [];
     private readonly Dictionary<EndpointKey, EndpointKey?> cache = [];
+    private readonly Dictionary<string, List<int>> incident = new(StringComparer.Ordinal);
     private Edge?[] edges = [];
 
     internal Edge? this[int index] => edges[index];
+
+    internal void Collect(string id, HashSet<int> indices)
+    {
+        if (incident.TryGetValue(id, out var list))
+            indices.UnionWith(list);
+    }
+
+    private void Register(string id, int index)
+    {
+        if (!incident.TryGetValue(id, out var list))
+            incident[id] = list = [];
+        list.Add(index);
+    }
 
     internal void SetParents(IEnumerable<LinkParent>? parents) => hierarchy.Reset(parents);
 
@@ -23,6 +37,7 @@ internal sealed class Projection
             edges = new Edge?[links.Count];
         counts.Clear();
         cache.Clear();
+        incident.Clear();
         for (int i = 0; i < links.Count; i++)
         {
             edges[i] = null;
@@ -31,6 +46,8 @@ internal sealed class Projection
                 || Resolve(new(link.Target, link.TargetPort)) is not { } b || a.Id == b.Id)
                 continue;
             var key = Pair(a, b);
+            Register(a.Id, i);
+            Register(b.Id, i);
             var ordinal = counts.GetValueOrDefault(key);
             counts[key] = ordinal + 1;
             edges[i] = new Edge(a, b, ordinal);

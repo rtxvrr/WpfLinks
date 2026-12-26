@@ -173,6 +173,8 @@ public partial class WindowTests(ITestOutputHelper output)
             adorner.Refresh();
         }
         timer.Stop();
+        Assert.Equal(19, shift.X);
+        Assert.Equal(219, adorner.RouteAt(0)!.Value.End.X, 4);
         DrainDispatcher();
         Assert.Equal(count, host.Arranges);
         output.WriteLine($"200 links, 300 synchronous updates: {timer.Elapsed.TotalMilliseconds:F2} ms");

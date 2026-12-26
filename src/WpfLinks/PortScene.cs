@@ -9,15 +9,9 @@ internal readonly record struct PortHit(UIElement Owner, string? PortId);
 internal sealed class PortScene
 {
     private static readonly Pen Outline = CreateOutline();
-    private readonly Dictionary<EndpointKey, int> index = [];
-    private readonly List<Mark> markers = [];
+    private readonly Dictionary<EndpointKey, Marker> markers = [];
+    private readonly List<EndpointKey> stale = [];
     private readonly HashSet<string> ids = new(StringComparer.Ordinal);
-    private int count;
-    private int visibleCount;
-    private bool changed;
-
-    private readonly record struct Mark(EndpointKey Key, UIElement Owner, Attachment Anchor,
-        Brush Fill, double Radius);
 
     internal DrawingVisual Visual { get; } = new();
 
@@ -30,12 +24,13 @@ internal sealed class PortScene
 
     internal void Begin()
     {
-        count = 0;
-        changed = false;
-        index.Clear();
+        foreach (var marker in markers.Values)
+            marker.Current = false;
     }
 
-    internal void Add(UIElement owner, string id, Anchor bounds, PortCollection ports, Brush stroke,
+    // Structural changes get a full pass. During a transform only the affected
+    // endpoints call Update, including those moving into or out of a viewport.
+    internal void Update(UIElement owner, string id, Anchor? bounds, PortCollection ports, Brush stroke,
         Rect viewport)
     {
         ids.Clear();
@@ -45,68 +40,81 @@ internal sealed class PortScene
             if (string.IsNullOrWhiteSpace(port.Id))
                 continue;
             var key = new EndpointKey(id, port.Id);
-            if (!ids.Add(port.Id))
+            var position = bounds.HasValue ? Attachment.OnSide(bounds.Value, port.Side, port.Offset) : default;
+            if (!ids.Add(port.Id) || !bounds.HasValue || !viewport.Contains(position.Position))
             {
-                changed |= index.Remove(key);
+                Remove(key);
                 continue;
             }
-            var anchor = Attachment.OnSide(bounds, port.Side, port.Offset);
-            if (!viewport.Contains(anchor.Position))
-                continue;
-            var mark = new Mark(key, owner, anchor, port.Fill ?? stroke, port.Radius);
-            index.Add(key, count);
-            if (count == markers.Count)
+            if (!markers.TryGetValue(key, out var marker))
             {
-                markers.Add(mark);
-                changed = true;
+                marker = new Marker();
+                markers.Add(key, marker);
+                Visual.Children.Add(marker.Visual);
             }
-            else if (markers[count] != mark)
-            {
-                markers[count] = mark;
-                changed = true;
-            }
-            count++;
+            marker.Update(owner, position, port.Fill ?? stroke, port.Radius);
         }
     }
 
     internal void End()
     {
-        if (count < markers.Count)
-        {
-            markers.RemoveRange(count, markers.Count - count);
-            changed = true;
-        }
-        if (!changed && visibleCount == index.Count)
-            return;
-        visibleCount = index.Count;
-        using var drawing = Visual.RenderOpen();
-        foreach (var mark in markers)
-        {
-            if (index.ContainsKey(mark.Key))
-                drawing.DrawEllipse(mark.Fill, Outline, mark.Anchor.Position, mark.Radius, mark.Radius);
-        }
+        foreach (var (key, marker) in markers)
+            if (!marker.Current)
+                stale.Add(key);
+        foreach (var key in stale)
+            Remove(key);
+        stale.Clear();
     }
 
-    internal Attachment? Find(EndpointKey key) =>
-        index.TryGetValue(key, out var i) ? markers[i].Anchor : null;
+    private void Remove(EndpointKey key)
+    {
+        if (markers.Remove(key, out var marker))
+            Visual.Children.Remove(marker.Visual);
+    }
+
+    internal Attachment? Find(EndpointKey key) => markers.GetValueOrDefault(key)?.Anchor;
 
     internal PortHit? Hit(Point point, UIElement? onTop)
     {
         PortHit? result = null;
         double best = double.PositiveInfinity;
-        for (int i = count - 1; i >= 0; i--)
+        foreach (var (key, marker) in markers)
         {
-            var mark = markers[i];
-            if (onTop != null && mark.Owner != onTop)
+            if (onTop != null && marker.Owner != onTop)
                 continue;
-            var distance = (point - mark.Anchor.Position).LengthSquared;
-            var radius = mark.Radius + 3;
-            if (distance > radius * radius || distance >= best || !index.ContainsKey(mark.Key)
-                || !mark.Owner.IsEnabled || !mark.Owner.IsHitTestVisible)
+            var distance = (point - marker.Anchor.Position).LengthSquared;
+            var radius = marker.Radius + 3;
+            if (distance > radius * radius || distance > best ||
+                !marker.Owner.IsEnabled || !marker.Owner.IsHitTestVisible)
                 continue;
-            result = new PortHit(mark.Owner, mark.Key.Port);
+            result = new PortHit(marker.Owner, key.Port);
             best = distance;
         }
         return result;
+    }
+
+    private sealed class Marker
+    {
+        internal readonly DrawingVisual Visual = new();
+        internal UIElement Owner { get; private set; } = null!;
+        internal Attachment Anchor { get; private set; }
+        internal double Radius { get; private set; }
+        internal bool Current { get; set; }
+        private Brush? fill;
+
+        internal void Update(UIElement owner, Attachment anchor, Brush brush, double radius)
+        {
+            Current = true;
+            Owner = owner;
+            if (Anchor.Position != anchor.Position)
+                Visual.Offset = (Vector)anchor.Position;
+            Anchor = anchor;
+            if (Radius == radius && fill == brush)
+                return;
+            Radius = radius;
+            fill = brush;
+            using var drawing = Visual.RenderOpen();
+            drawing.DrawEllipse(brush, Outline, default, radius, radius);
+        }
     }
 }

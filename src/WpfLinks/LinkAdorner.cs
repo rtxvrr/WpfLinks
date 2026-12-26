@@ -17,8 +17,10 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly Projection projection = new();
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Anchor?> bounds = new(StringComparer.Ordinal);
-    private HashSet<Transform> observed = [];
-    private HashSet<Transform> current = [];
+    private readonly Dictionary<Transform, TransformWatch> observers = [];
+    private readonly List<Transform> expired = [];
+    private readonly HashSet<string> moved = new(StringComparer.Ordinal);
+    private readonly HashSet<int> affected = [];
     private UIElement? origin;
     private string? originPort;
     private Point pointer;
@@ -122,10 +124,25 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         var refreshAll = positionsDirty || lines.Count != links.Count + 1;
         if (refreshAll)
         {
-            current.Clear();
+            foreach (var watch in observers.Values)
+                watch.Ids.Clear();
             RefreshLines();
             positionsDirty = false;
         }
+        else if (moved.Count != 0)
+        {
+            affected.Clear();
+            foreach (var id in moved)
+            {
+                bounds.Remove(id);
+                if (endpoints.GetValueOrDefault(id) is { } element)
+                    UpdatePorts(id, element, Links.GetStroke(host));
+                projection.Collect(id, affected);
+            }
+            foreach (var index in affected)
+                RefreshLine(index);
+        }
+        moved.Clear();
 
         LinkRoute? preview = null;
         if (origin != null && AdornedElement.IsAncestorOf(origin) && MeasureAnchor(origin) is { } start
@@ -145,11 +162,16 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
         if (refreshAll)
         {
-            foreach (var transform in observed)
-                if (!current.Contains(transform) && !transform.IsFrozen)
-                    transform.Changed -= TransformChanged;
-            (observed, current) = (current, observed);
-            current.Clear();
+            foreach (var (transform, watch) in observers)
+                if (watch.Ids.Count == 0)
+                    expired.Add(transform);
+            foreach (var transform in expired)
+            {
+                if (!transform.IsFrozen)
+                    transform.Changed -= observers[transform].Changed;
+                observers.Remove(transform);
+            }
+            expired.Clear();
         }
     }
 
@@ -160,8 +182,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         ports.Begin();
         foreach (var (id, element) in endpoints)
         {
-            if (element != null && Links.GetPorts(element) is { Count: > 0 } list && Resolve(id) is { } anchor)
-                ports.Add(element, id, anchor, list, stroke, Viewport(element));
+            if (element != null)
+                UpdatePorts(id, element, stroke);
         }
         ports.End();
         while (lines.Count > links.Count + 1)
@@ -176,30 +198,40 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             children.Insert(children.Count - 1, line.Visual);
         }
 
+        for (int i = 0; i < links.Count; i++)
+            RefreshLine(i);
+    }
+
+    private void UpdatePorts(string id, UIElement element, Brush stroke)
+    {
+        if (Links.GetPorts(element) is { Count: > 0 } list)
+            ports.Update(element, id, Resolve(id), list, stroke, Viewport(element));
+    }
+
+    private void RefreshLine(int i)
+    {
+        var stroke = Links.GetStroke(host);
         var shape = Links.GetShape(host);
         var curvature = Links.GetCurvature(host);
         var thickness = Links.GetThickness(host);
         var selected = Links.GetSelectedLink(host);
-        for (int i = 0; i < links.Count; i++)
+        var link = links[i];
+        LinkRoute? route = null;
+        if (projection[i] is { } edge && Resolve(edge.Start.Id) is { } a && Resolve(edge.End.Id) is { } b)
         {
-            var link = links[i];
-            LinkRoute? route = null;
-            if (projection[i] is { } edge && Resolve(edge.Start.Id) is { } a && Resolve(edge.End.Id) is { } b)
-            {
-                var from = edge.Start.Port == null ? Attachment.Automatic(a, b.Center) : ports.Find(edge.Start);
-                var to = edge.End.Port == null ? Attachment.Automatic(b, a.Center) : ports.Find(edge.End);
-                if (from is { } start && to is { } end && start.Position != end.Position &&
-                    (edge.Start.Port != null || edge.End.Port != null ||
-                     Vector.Multiply(end.Position - start.Position, b.Center - a.Center) > 0))
-                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
-            }
-
-            var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
-            if (ReferenceEquals(selected, link))
-                lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null);
-            else
-                lines[i].Draw(route, stroke, width, link.Color);
+            var from = edge.Start.Port == null ? Attachment.Automatic(a, b.Center) : ports.Find(edge.Start);
+            var to = edge.End.Port == null ? Attachment.Automatic(b, a.Center) : ports.Find(edge.End);
+            if (from is { } start && to is { } end && start.Position != end.Position &&
+                (edge.Start.Port != null || edge.End.Port != null ||
+                 Vector.Multiply(end.Position - start.Position, b.Center - a.Center) > 0))
+                route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
         }
+
+        var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
+        if (ReferenceEquals(selected, link))
+            lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null);
+        else
+            lines[i].Draw(route, stroke, width, link.Color);
     }
 
     private Rect Viewport(UIElement endpoint)
@@ -228,7 +260,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal Link? HitLink(Point point)
     {
-        if (positionsDirty)
+        if (positionsDirty || moved.Count != 0)
             Refresh();
         for (int i = links.Count - 1; i >= 0; i--)
             if (lines[i].Contains(point))
@@ -295,9 +327,13 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             var transform = VisualTreeHelper.GetTransform(visual);
             if (transform is { IsFrozen: false })
             {
-                current.Add(transform);
-                if (observed.Add(transform))
-                    transform.Changed += TransformChanged;
+                if (!observers.TryGetValue(transform, out var watch))
+                {
+                    observers.Add(transform, watch = new TransformWatch(this));
+                    transform.Changed += watch.Changed;
+                }
+                if (Links.GetId(element) is { } id)
+                    watch.Ids.Add(id);
             }
 
             if (visual is ScrollContentPresenter viewport &&
@@ -308,14 +344,26 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         return anchor.IsValid && new Rect(AdornedElement.RenderSize).Contains(anchor.Center) ? anchor : null;
     }
 
-    private void TransformChanged(object? sender, EventArgs e) => RequestRefresh();
+    // A Freezable may report the changed child of a TransformGroup as sender.
+    // Associate the subscription with its visual transform instead.
+    private sealed class TransformWatch(LinkAdorner owner)
+    {
+        internal HashSet<string> Ids { get; } = new(StringComparer.Ordinal);
+
+        internal void Changed(object? sender, EventArgs e)
+        {
+            foreach (var id in Ids)
+                owner.moved.Add(id);
+            owner.Schedule();
+        }
+    }
 
     private void StopObserving()
     {
-        foreach (var transform in observed)
+        foreach (var (transform, watch) in observers)
             if (!transform.IsFrozen)
-                transform.Changed -= TransformChanged;
-        observed.Clear();
+                transform.Changed -= watch.Changed;
+        observers.Clear();
     }
 
     public void Dispose()
