@@ -35,6 +35,7 @@ internal sealed class LinkSession : IDisposable
         overlay = new LinkAdorner(host, links);
         layer.Add(overlay);
         inputRoot.PreviewMouseDown += Start;
+        host.PreviewKeyDown += HostKeyDown;
         host.LayoutUpdated += LayoutUpdated;
         host.AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(GroupChanged), true);
         host.AddHandler(TreeViewItem.CollapsedEvent, new RoutedEventHandler(GroupChanged), true);
@@ -75,18 +76,65 @@ internal sealed class LinkSession : IDisposable
             overlay.LayoutChanged();
     }
 
-    private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => QueueRefresh();
+    private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        QueueRefresh();
+        if (Links.GetSelectedLink(host) is { } selected && e.Action != NotifyCollectionChangedAction.Add
+            && !links.Any(link => ReferenceEquals(link, selected)))
+            host.SetCurrentValue(Links.SelectedLinkProperty, null);
+    }
+
+    private void HostKeyDown(object sender, KeyEventArgs e)
+    {
+        if (source != null || !host.IsKeyboardFocused || Keyboard.Modifiers != ModifierKeys.None
+            || !Links.GetIsSelectionEnabled(host) || Links.GetSelectedLink(host) == null)
+            return;
+        if (e.Key == Key.Delete)
+            e.Handled = Links.DeleteSelected(host);
+        else if (e.Key == Key.Escape)
+        {
+            host.SetCurrentValue(Links.SelectedLinkProperty, null);
+            e.Handled = true;
+        }
+    }
 
     private void Start(object sender, MouseButtonEventArgs e)
     {
-        if (Mouse.Captured != null ||
-            !Links.MatchesGesture(host, e.ChangedButton, Keyboard.Modifiers, Keyboard.IsKeyDown))
+        if (Mouse.Captured != null || !host.IsVisible || !host.IsEnabled || !host.IsHitTestVisible)
             return;
-
         var point = e.GetPosition(host);
-        var hit = Pick(point);
-        if (hit is { } endpoint && Begin(endpoint.Owner, point, endpoint.PortId))
+        if (!new Rect(host.RenderSize).Contains(point))
+            return;
+        if (Links.MatchesGesture(host, e.ChangedButton, Keyboard.Modifiers, Keyboard.IsKeyDown)
+            && Pick(point) is { } endpoint && Begin(endpoint.Owner, point, endpoint.PortId))
+        {
             e.Handled = true;
+            return;
+        }
+        if (e.ChangedButton == MouseButton.Left && Keyboard.Modifiers == ModifierKeys.None && SelectAt(point))
+        {
+            if (host.Focusable)
+                host.Focus();
+            e.Handled = true;
+        }
+    }
+
+    internal Link? HitLink(Point point)
+    {
+        if (!new Rect(host.RenderSize).Contains(point) || Hit(point) != null || !IsGap(point)
+            || overlay.PickPort(point, null) != null)
+            return null;
+        return overlay.HitLink(point);
+    }
+
+    internal bool SelectAt(Point point)
+    {
+        if (!Links.GetIsSelectionEnabled(host))
+            return false;
+        var link = HitLink(point);
+        if (link != null || (new Rect(host.RenderSize).Contains(point) && Hit(point) == null && IsGap(point)))
+            host.SetCurrentValue(Links.SelectedLinkProperty, link);
+        return link != null;
     }
 
     internal PortHit? Pick(Point point)
@@ -272,6 +320,7 @@ internal sealed class LinkSession : IDisposable
         disposed = true;
         Cancel();
         inputRoot.PreviewMouseDown -= Start;
+        host.PreviewKeyDown -= HostKeyDown;
         host.LayoutUpdated -= LayoutUpdated;
         host.RemoveHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(GroupChanged));
         host.RemoveHandler(TreeViewItem.CollapsedEvent, new RoutedEventHandler(GroupChanged));

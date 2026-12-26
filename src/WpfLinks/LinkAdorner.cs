@@ -179,6 +179,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         var shape = Links.GetShape(host);
         var curvature = Links.GetCurvature(host);
         var thickness = Links.GetThickness(host);
+        var selected = Links.GetSelectedLink(host);
         for (int i = 0; i < links.Count; i++)
         {
             var link = links[i];
@@ -194,7 +195,10 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             }
 
             var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
-            lines[i].Draw(route, stroke, width, link.Color);
+            if (ReferenceEquals(selected, link))
+                lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null);
+            else
+                lines[i].Draw(route, stroke, width, link.Color);
         }
     }
 
@@ -221,6 +225,16 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     }
 
     internal LinkRoute? RouteAt(int index) => lines[index].Route;
+
+    internal Link? HitLink(Point point)
+    {
+        if (positionsDirty)
+            Refresh();
+        for (int i = links.Count - 1; i >= 0; i--)
+            if (lines[i].Contains(point))
+                return links[i];
+        return null;
+    }
 
     private void Index(DependencyObject parent)
     {
@@ -320,6 +334,16 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         private Color? color;
         private Pen? pen;
         private StreamGeometry? path;
+        private Rect hitBounds;
+        private Pen? hitPen;
+
+        internal bool Contains(Point point)
+        {
+            if (path == null || !hitBounds.Contains(point))
+                return false;
+            hitPen ??= new Pen(Brushes.Black, Math.Max(10, pen!.Thickness + 6));
+            return path.StrokeContains(hitPen, point);
+        }
 
         internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint)
         {
@@ -344,7 +368,9 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 };
                 if (tint.HasValue || brush.IsFrozen)
                     pen.Freeze();
+                hitPen = null;
             }
+            hitBounds = Rect.Inflate(path.Bounds, thickness / 2 + 5, thickness / 2 + 5);
             drawing.DrawGeometry(null, pen, path);
         }
     }

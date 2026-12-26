@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: MPL-2.0
+using System.Windows;
+using System.Windows.Media;
+
+namespace WpfLinks;
+
+public static partial class Links
+{
+
+    /// <summary>Identifies the <see cref="GetSelectedLink"/> attached property.</summary>
+    public static readonly DependencyProperty SelectedLinkProperty = DependencyProperty.RegisterAttached(
+        "SelectedLink", typeof(Link), typeof(Links),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, StyleChanged));
+
+    /// <summary>Gets the selected model instance, even when its endpoints are collapsed.</summary>
+    public static Link? GetSelectedLink(FrameworkElement element) => (Link?)element.GetValue(SelectedLinkProperty);
+
+    /// <summary>Sets the selected model instance, even when its endpoints are collapsed.</summary>
+    public static void SetSelectedLink(FrameworkElement element, Link? value) => element.SetValue(SelectedLinkProperty, value);
+
+    /// <summary>Identifies the <see cref="GetSelectionStroke"/> attached property.</summary>
+    public static readonly DependencyProperty SelectionStrokeProperty = DependencyProperty.RegisterAttached(
+        "SelectionStroke", typeof(Brush), typeof(Links),
+        new PropertyMetadata(Brushes.DarkOrange, StyleChanged),
+        value => value is Brush);
+
+    /// <summary>Gets the stroke used to highlight the selected link.</summary>
+    public static Brush GetSelectionStroke(FrameworkElement element) => (Brush)element.GetValue(SelectionStrokeProperty);
+
+    /// <summary>Sets the stroke used to highlight the selected link.</summary>
+    public static void SetSelectionStroke(FrameworkElement element, Brush value) => element.SetValue(SelectionStrokeProperty, value);
+
+    /// <summary>Identifies the <see cref="GetIsSelectionEnabled"/> attached property.</summary>
+    public static readonly DependencyProperty IsSelectionEnabledProperty = DependencyProperty.RegisterAttached(
+        "IsSelectionEnabled", typeof(bool), typeof(Links),
+        new PropertyMetadata(true));
+
+    /// <summary>Gets whether a click in the gap between controls can select a link.</summary>
+    public static bool GetIsSelectionEnabled(FrameworkElement element) => (bool)element.GetValue(IsSelectionEnabledProperty);
+
+    /// <summary>Sets whether a click in the gap between controls can select a link.</summary>
+    public static void SetIsSelectionEnabled(FrameworkElement element, bool value) => element.SetValue(IsSelectionEnabledProperty, value);
+
+    /// <summary>Returns the topmost link near a point in host coordinates, or null in an empty gap.</summary>
+    public static Link? HitTest(FrameworkElement host, Point point) =>
+        Session(host)?.HitLink(point);
+
+    /// <summary>Removes the selected instance from the bound collection. Returns false if it is absent.</summary>
+    public static bool DeleteSelected(FrameworkElement host)
+    {
+        if (GetSelectedLink(host) is not { } selected || GetConnections(host) is not { } links)
+            return false;
+        for (int i = 0; i < links.Count; i++)
+        {
+            if (!ReferenceEquals(links[i], selected))
+                continue;
+            links.RemoveAt(i);
+            if (ReferenceEquals(GetSelectedLink(host), selected))
+                host.SetCurrentValue(SelectedLinkProperty, null);
+            return true;
+        }
+        return false;
+    }
+}
