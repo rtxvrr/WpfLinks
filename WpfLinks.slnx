@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/WpfLinks.Demo/WpfLinks.Demo.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/WpfLinks/WpfLinks.csproj" />
   </Folder>

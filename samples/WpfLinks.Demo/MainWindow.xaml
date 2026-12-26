@@ -1,0 +1,187 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<Window x:Class="WpfLinks.Demo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
+        Title="WpfLinks · Audio routing" Width="960" Height="680"
+        MinWidth="780" MinHeight="540" WindowStartupLocation="CenterScreen"
+        Background="#F4F7FA" Foreground="#162C44" FontFamily="Segoe UI"
+        FontSize="15" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#53687D" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="18,8" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#BCCBDA" />
+            <Setter Property="Foreground" Value="#183B60" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Frame" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="#2672C2" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.75" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ToggleButton">
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Margin" Value="0,0,0,24" />
+            <Setter Property="Foreground" Value="#183B60" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Frame" BorderThickness="1" BorderBrush="#C6D4E1"
+                                Background="#F6F9FC" CornerRadius="7" Padding="14,0">
+                            <DockPanel>
+                                <Ellipse x:Name="Indicator" DockPanel.Dock="Right" Width="10" Height="10"
+                                         Fill="#A9B7C6" VerticalAlignment="Center" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Indicator" Property="Fill" Value="#008464" />
+                                <Setter TargetName="Frame" Property="Background" Value="#EDF9F5" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="#2672C2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="34,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="Undo" Content="_Undo" Click="Undo_Click" Margin="0,0,10,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Connections.Count}" Value="0">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button x:Name="Reset" Content="_Reset" Click="Reset_Click" Background="#184C87"
+                        BorderBrush="#184C87" Foreground="White" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Audio routing" FontSize="30" FontWeight="SemiBold" />
+                <TextBlock Margin="0,6,0,0" Foreground="#53687D" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Hold Shift and drag between controls. Press Esc to cancel." />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=LinkMode}" Value="True">
+                                    <Setter Property="Text" Value="Drag to connect. Turn off drag mode to edit controls." />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Margin="0,24,0,20" Background="White"
+                BorderThickness="1" BorderBrush="#D9E3EC" CornerRadius="12" Padding="26,20">
+            <Grid x:Name="Surface" wl:Links.Connections="{Binding Connections}">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=LinkMode}" Value="True">
+                                <Setter Property="wl:Links.Modifiers" Value="{x:Static ModifierKeys.None}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="INPUTS" Style="{StaticResource Caption}" />
+                <TextBlock Grid.Column="2" Text="OUTPUTS" Style="{StaticResource Caption}" />
+                <Grid Grid.Row="1" Margin="0,18,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel VerticalAlignment="Top">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform Y="{Binding Value, ElementName=MicOffset}" />
+                        </StackPanel.RenderTransform>
+                        <TextBlock Text="Microphone" Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                        <TextBox wl:Links.Id="mic" Text="Studio mic" Height="46" Padding="12,0"
+                                 VerticalContentAlignment="Center" BorderBrush="#BACBDD" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <TextBlock Text="Music player" Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                        <ComboBox wl:Links.Id="player" SelectedIndex="0" Height="46"
+                                  VerticalContentAlignment="Center" Padding="12,0">
+                            <ComboBoxItem Content="Instrumental" />
+                            <ComboBoxItem Content="Live session" />
+                            <ComboBoxItem Content="Interview" />
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+                <ScrollViewer x:Name="Outputs" Grid.Row="1" Grid.Column="2" Margin="0,18,0,0"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,10,0">
+                        <ToggleButton wl:Links.Id="headphones" Content="Headphones" IsChecked="True" />
+                        <ToggleButton wl:Links.Id="recorder" Content="Recorder" IsChecked="True" />
+                        <ToggleButton wl:Links.Id="monitors" Content="Studio monitors" IsChecked="True" />
+                        <ToggleButton wl:Links.Id="stream" Content="Live stream" />
+                        <ToggleButton wl:Links.Id="booth" Content="Vocal booth" />
+                        <ToggleButton wl:Links.Id="lounge" Content="Lounge" />
+                        <ToggleButton wl:Links.Id="hall" Content="Main hall" />
+                        <ToggleButton wl:Links.Id="backup" Content="Backup recorder" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="2" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontWeight="SemiBold"
+                       Text="{Binding Connections.Count, StringFormat='Connections: {0}'}" />
+            <TextBlock Text="Move microphone" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+            <Slider x:Name="MicOffset" Width="180" Maximum="42" Margin="16,0,0,0"
+                    VerticalAlignment="Center" AutomationProperties.Name="Move microphone" />
+            <CheckBox x:Name="LinkMode" VerticalAlignment="Center" Margin="28,0,0,0"
+                      VerticalContentAlignment="Center" Content="Drag without Shift" />
+        </DockPanel>
+    </Grid>
+</Window>
