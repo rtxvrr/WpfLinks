@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: MPL-2.0
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Xunit;
+
+namespace WpfLinks.Tests;
+
+public partial class WindowTests
+{
+    [Fact]
+    public Task PicksOnlyNamedPortsAndTracksLiveChanges() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.White };
+        var start = new Border { Width = 60, Height = 80, Background = Brushes.AliceBlue };
+        var finish = new Border { Width = 40, Height = 40, Background = Brushes.AliceBlue };
+        Place(host, start, "node", 20, 20);
+        Place(host, finish, "other", 210, 80);
+        PortCollection ports = [new Port { Id = "top", Offset = 0.25 }, new Port { Id = "bottom", Offset = 0.75 }];
+        Links.SetPorts(start, ports);
+        Links.SetPorts(finish, [new Port { Id = "in", Side = Dock.Left }]);
+        var links = new ObservableCollection<Link>();
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        var session = Assert.IsType<LinkSession>(Links.Session(host));
+        Assert.Null(session.Pick(new Point(45, 54)));
+        Assert.Equal("top", session.Pick(new Point(83, 40))?.PortId);
+        Assert.Equal("bottom", session.Pick(new Point(78, 80))?.PortId);
+        Assert.Equal("in", session.Pick(new Point(210, 100))?.PortId);
+
+        LinkSession.Connect(links, "node", "other", "top", "in");
+        LinkSession.Connect(links, "node", "other", "bottom", "in");
+        LinkSession.Connect(links, "other", "node", "in", "top");
+        Assert.Equal(2, links.Count);
+        DrainDispatcher();
+        Assert.Equal(new Point(80, 40), overlay.RouteAt(0)?.Start);
+        Assert.Equal(new Point(210, 100), overlay.RouteAt(0)?.End);
+        Assert.Equal(new Point(80, 80), overlay.RouteAt(1)?.Start);
+
+        ports[0].Offset = 0.5;
+        DrainDispatcher();
+        Assert.Equal(new Point(80, 60), overlay.RouteAt(0)?.Start);
+        ports.Add(new Port { Id = "top" });
+        DrainDispatcher();
+        Assert.Null(overlay.RouteAt(0));
+        Assert.Null(session.Pick(new Point(80, 60)));
+        ports.RemoveAt(2);
+        start.RenderTransform = new TranslateTransform(15, 0);
+        DrainDispatcher();
+        Assert.Equal(new Point(95, 60), overlay.RouteAt(0)?.Start);
+        ports.RemoveAt(0);
+        DrainDispatcher();
+        Assert.Null(overlay.RouteAt(0));
+        Assert.NotNull(overlay.RouteAt(1));
+    });
+
+    [Fact]
+    public Task CapturesNamedPortAndFiltersTheProposedLink() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.White };
+        var start = new BareEndpoint();
+        var target = new BareEndpoint();
+        Place(host, start, "a", 10, 10);
+        Place(host, target, "b", 200, 70);
+        Links.SetPorts(start, [new Port { Id = "out" }]);
+        Links.SetPorts(target, [new Port { Id = "in", Side = Dock.Left }]);
+        var links = new ObservableCollection<Link>();
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        var session = Assert.IsType<LinkSession>(Links.Session(host));
+        Link? rejected = null;
+        Links.SetConnectionFilter(host, proposed => { rejected = proposed; return false; });
+        Assert.True(session.Begin(start, new Point(100, 100), "out"));
+        overlay.Refresh();
+        Assert.Equal(new Point(50, 25), overlay.RouteAt(0)?.Start);
+        session.Complete(target, "in");
+        Assert.Equal(new Link("a", "b") { SourcePort = "out", TargetPort = "in" }, rejected);
+        Assert.Empty(links);
+        Links.SetConnectionFilter(host, null);
+        Assert.True(session.Begin(start, new Point(100, 100), "out"));
+        session.Complete(target, "in");
+        Assert.Equal(rejected, Assert.Single(links));
+        Assert.False(host.IsMouseCaptured);
+    });
+}

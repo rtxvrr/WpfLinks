@@ -13,11 +13,13 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly ObservableCollection<Link> links;
     private readonly VisualCollection children;
     private readonly List<Line> lines = [];
+    private readonly PortScene ports = new();
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Anchor?> bounds = new(StringComparer.Ordinal);
     private HashSet<Transform> observed = [];
     private HashSet<Transform> current = [];
     private UIElement? origin;
+    private string? originPort;
     private Point pointer;
     private bool pending;
     private bool indexDirty = true;
@@ -29,6 +31,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         this.host = host;
         this.links = links;
         children = new VisualCollection(this);
+        children.Add(ports.Visual);
         IsHitTestVisible = false;
         Focusable = false;
     }
@@ -36,9 +39,10 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     protected override int VisualChildrenCount => children.Count;
     protected override Visual GetVisualChild(int index) => children[index];
 
-    internal void Preview(UIElement? element, Point point)
+    internal void Preview(UIElement? element, Point point, string? port = null)
     {
         origin = element;
+        originPort = port;
         pointer = point;
         Schedule();
     }
@@ -90,8 +94,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         {
             endpoints.Clear();
             scanOnLayout = false;
-            if (links.Count > 0)
-                Index(AdornedElement);
+            Index(AdornedElement);
             indexDirty = false;
         }
         var refreshAll = positionsDirty || lines.Count != links.Count + 1;
@@ -104,11 +107,17 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
         LinkRoute? preview = null;
         if (origin != null && AdornedElement.IsAncestorOf(origin) && MeasureAnchor(origin) is { } start
-            && !start.Contains(pointer))
+            && (originPort != null || !start.Contains(pointer)))
         {
-            var from = Attachment.Automatic(start, pointer);
-            preview = LinkRoute.Create(from, new Attachment(pointer, -from.Outward),
-                Links.GetShape(host), Links.GetCurvature(host));
+            var from = originPort == null ? Attachment.Automatic(start, pointer) :
+                ports.Find(new EndpointKey(Links.GetId(origin)!, originPort));
+            if (from is { } source)
+            {
+                var target = ports.Hit(pointer, null);
+                var snap = target is { } hit ? ports.Find(new(Links.GetId(hit.Owner)!, hit.PortId)) : null;
+                preview = LinkRoute.Create(source, snap ?? new Attachment(pointer, -source.Outward),
+                    Links.GetShape(host), Links.GetCurvature(host));
+            }
         }
         lines[^1].Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
 
@@ -125,6 +134,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private void RefreshLines()
     {
         bounds.Clear();
+        var stroke = Links.GetStroke(host);
+        ports.Begin();
+        foreach (var (id, element) in endpoints)
+        {
+            if (element != null && Links.GetPorts(element) is { Count: > 0 } list && Resolve(id) is { } anchor)
+                ports.Add(element, id, anchor, list, stroke, Viewport(element));
+        }
+        ports.End();
         while (lines.Count > links.Count + 1)
         {
             children.RemoveAt(lines.Count - 1);
@@ -134,12 +151,11 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         {
             var line = new Line();
             lines.Add(line);
-            children.Add(line.Visual);
+            children.Insert(children.Count - 1, line.Visual);
         }
 
         var shape = Links.GetShape(host);
         var curvature = Links.GetCurvature(host);
-        var stroke = Links.GetStroke(host);
         var thickness = Links.GetThickness(host);
         for (int i = 0; i < links.Count; i++)
         {
@@ -147,10 +163,13 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             LinkRoute? route = null;
             if (Resolve(link.Source) is { } a && Resolve(link.Target) is { } b)
             {
-                var start = Attachment.Automatic(a, b.Center);
-                var end = Attachment.Automatic(b, a.Center);
-                // Overlapping endpoints can leave no visible gap along the center line.
-                if (Vector.Multiply(end.Position - start.Position, b.Center - a.Center) > 0)
+                var from = link.SourcePort == null ? Attachment.Automatic(a, b.Center)
+                    : ports.Find(new(link.Source, link.SourcePort));
+                var to = link.TargetPort == null ? Attachment.Automatic(b, a.Center)
+                    : ports.Find(new(link.Target, link.TargetPort));
+                if (from is { } start && to is { } end && start.Position != end.Position &&
+                    (link.SourcePort != null || link.TargetPort != null ||
+                     Vector.Multiply(end.Position - start.Position, b.Center - a.Center) > 0))
                     route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature);
             }
 
@@ -158,6 +177,30 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             lines[i].Draw(route, stroke, width, link.Color);
         }
     }
+
+    private Rect Viewport(UIElement endpoint)
+    {
+        var clip = new Rect(host.RenderSize);
+        for (var v = VisualTreeHelper.GetParent(endpoint); v != null && v != host;
+            v = VisualTreeHelper.GetParent(v))
+            if (v is ScrollContentPresenter viewport)
+                clip.Intersect(viewport.TransformToAncestor(host).TransformBounds(new Rect(viewport.RenderSize)));
+        return clip;
+    }
+
+    internal PortHit? PickPort(Point point, UIElement? onTop) => ports.Hit(point, onTop);
+
+    internal bool PortExists(string id, string? port)
+    {
+        if (endpoints.GetValueOrDefault(id) is not { } owner)
+            return false;
+        var list = Links.GetPorts(owner);
+        if (list == null || list.Count == 0)
+            return port == null;
+        return port != null && list.Count(p => p.Id == port) == 1 && ports.Find(new(id, port)) != null;
+    }
+
+    internal LinkRoute? RouteAt(int index) => lines[index].Route;
 
     private void Index(DependencyObject parent)
     {
@@ -252,6 +295,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     {
         internal DrawingVisual Visual { get; } = new();
         private LinkRoute? previous;
+        internal LinkRoute? Route => previous;
         private Brush? stroke;
         private Color? color;
         private Pen? pen;

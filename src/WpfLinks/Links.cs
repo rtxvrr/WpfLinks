@@ -10,6 +10,35 @@ namespace WpfLinks;
 /// <summary>Attached properties for connecting controls inside a shared visual ancestor.</summary>
 public static partial class Links
 {
+
+    /// <summary>Identifies the <see cref="GetPorts"/> attached property.</summary>
+    public static readonly DependencyProperty PortsProperty = DependencyProperty.RegisterAttached(
+        "Ports", typeof(PortCollection), typeof(Links),
+        new PropertyMetadata(null, PortsChanged));
+
+    /// <summary>Gets the named connectors on this endpoint.</summary>
+    public static PortCollection? GetPorts(UIElement element) => (PortCollection?)element.GetValue(PortsProperty);
+
+    /// <summary>Sets the named connectors on this endpoint.</summary>
+    public static void SetPorts(UIElement element, PortCollection? value) => element.SetValue(PortsProperty, value);
+
+    /// <summary>Identifies the <see cref="GetConnectionFilter"/> attached property.</summary>
+    public static readonly DependencyProperty ConnectionFilterProperty = DependencyProperty.RegisterAttached(
+        "ConnectionFilter", typeof(Predicate<Link>), typeof(Links),
+        new PropertyMetadata(null));
+
+    /// <summary>Gets the optional predicate applied before a gesture adds a link.</summary>
+    public static Predicate<Link>? GetConnectionFilter(FrameworkElement element) => (Predicate<Link>?)element.GetValue(ConnectionFilterProperty);
+
+    /// <summary>Sets the optional predicate applied before a gesture adds a link.</summary>
+    public static void SetConnectionFilter(FrameworkElement element, Predicate<Link>? value) => element.SetValue(ConnectionFilterProperty, value);
+
+    private static void PortsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        if (sender is UIElement element)
+            NotifyAncestor(element);
+    }
+
     /// <summary>Identifies the collection owned by a link host.</summary>
     public static readonly DependencyProperty ConnectionsProperty = DependencyProperty.RegisterAttached(
         "Connections", typeof(ObservableCollection<Link>), typeof(Links), new PropertyMetadata(null, ChangeHost));

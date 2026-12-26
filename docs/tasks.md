@@ -15,3 +15,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 007 | Verify package contents | 0.1.0 | Check the packaged license, documentation and assembly against the inputs and record file hashes. |
 | 008 | Isolate the build runtime | 0.1.0 | Run the compiler with the runtime shipped in the pinned SDK to reproduce the same symbols on Windows. |
 | 009 | Configure link gestures and curves | 0.2.0 | Choose an activation chord, mouse button and editable Bézier or straight strokes. |
+| 010 | Add named ports | 0.2.0 | Draw and pick multiple named ports on a control, retain port identity and filter proposed connections. |

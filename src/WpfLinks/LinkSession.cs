@@ -16,8 +16,10 @@ internal sealed class LinkSession : IDisposable
     private readonly AdornerLayer layer;
     private readonly LinkAdorner overlay;
     private readonly Window? window;
+    private readonly UIElement inputRoot;
     private UIElement? source;
     private string? sourceId;
+    private string? sourcePort;
     private MouseButton dragButton;
     private bool disposed;
 
@@ -27,9 +29,10 @@ internal sealed class LinkSession : IDisposable
         this.links = links;
         this.layer = layer;
         window = Window.GetWindow(host);
+        inputRoot = PresentationSource.FromVisual(host)?.RootVisual as UIElement ?? host;
         overlay = new LinkAdorner(host, links);
         layer.Add(overlay);
-        host.PreviewMouseDown += Start;
+        inputRoot.PreviewMouseDown += Start;
         host.LayoutUpdated += LayoutUpdated;
         links.CollectionChanged += CollectionChanged;
         QueueRefresh();
@@ -45,7 +48,7 @@ internal sealed class LinkSession : IDisposable
 
     private void LayoutUpdated(object? sender, EventArgs e)
     {
-        if (!disposed && (links.Count > 0 || source != null))
+        if (!disposed)
             overlay.LayoutChanged();
     }
 
@@ -57,12 +60,43 @@ internal sealed class LinkSession : IDisposable
             !Links.MatchesGesture(host, e.ChangedButton, Keyboard.Modifiers, Keyboard.IsKeyDown))
             return;
 
-        var hit = Hit(e.GetPosition(host));
-        if (hit != null && Begin(hit, e.GetPosition(host)))
+        var point = e.GetPosition(host);
+        var hit = Pick(point);
+        if (hit is { } endpoint && Begin(endpoint.Owner, point, endpoint.PortId))
             e.Handled = true;
     }
 
-    internal bool Begin(UIElement element, Point point)
+    internal PortHit? Pick(Point point)
+    {
+        if (!host.IsVisible || !host.IsEnabled || !host.IsHitTestVisible ||
+            !new Rect(host.RenderSize).Contains(point))
+            return null;
+        var top = Hit(point);
+        if (top == null && !IsGap(point))
+            return null;
+        if (overlay.PickPort(point, top) is { } port)
+            return port;
+        return top != null && Links.GetPorts(top) is not { Count: > 0 } ? new PortHit(top, null) : null;
+    }
+
+    // Clicks in transparent panel gaps can be routed to an ancestor outside the host.
+    private bool IsGap(Point point)
+    {
+        var hit = inputRoot.InputHitTest(host.TranslatePoint(point, inputRoot));
+        if (hit is not UIElement visual)
+            return hit == null;
+        if (visual == host || visual.IsAncestorOf(host))
+            return true;
+        if (!host.IsAncestorOf(visual))
+            return false;
+        for (DependencyObject? v = visual; v != host && v != null; v = VisualTreeHelper.GetParent(v))
+            if (v is FrameworkElement nested && Links.GetConnections(nested) != null ||
+                v is System.Windows.Controls.Control and not System.Windows.Controls.ScrollViewer)
+                return false;
+        return true;
+    }
+
+    internal bool Begin(UIElement element, Point point, string? port = null)
     {
         if (disposed || source != null || Links.GetId(element) is not { } id || !host.CaptureMouse())
             return false;
@@ -77,6 +111,7 @@ internal sealed class LinkSession : IDisposable
 
         source = element;
         sourceId = id;
+        sourcePort = port;
         dragButton = Links.GetDragButton(host);
         host.LostMouseCapture += LostCapture;
         host.PreviewMouseMove += Move;
@@ -84,7 +119,7 @@ internal sealed class LinkSession : IDisposable
         InputManager.Current.PreProcessInput += CheckEscape;
         if (window != null)
             window.Deactivated += Cancel;
-        overlay.Preview(element, point);
+        overlay.Preview(element, point, port);
         return true;
     }
 
@@ -101,7 +136,7 @@ internal sealed class LinkSession : IDisposable
         if (state != MouseButtonState.Pressed)
             Cancel();
         else
-            overlay.Preview(source, e.GetPosition(host));
+            overlay.Preview(source, e.GetPosition(host), sourcePort);
         e.Handled = true;
     }
 
@@ -111,29 +146,39 @@ internal sealed class LinkSession : IDisposable
             return;
 
         e.Handled = true;
-        Complete(Hit(e.GetPosition(host)));
+        var endpoint = Pick(e.GetPosition(host));
+        Complete(endpoint?.Owner, endpoint?.PortId);
     }
 
-    internal void Complete(UIElement? target)
+    internal void Complete(UIElement? target, string? targetPort = null)
     {
         var origin = source;
         var from = sourceId;
+        var fromPort = sourcePort;
         Cancel();
-        if (origin != null && target != null && !disposed && origin.IsVisible && origin.IsEnabled && from != null
-            && host.IsAncestorOf(origin) && Links.GetId(origin) == from && Links.GetId(target) is { } to
-            && overlay.IsUniquePair(origin, from, target, to))
-            Connect(links, from, to);
+        if (origin == null || target == null || disposed || !origin.IsVisible || !origin.IsEnabled
+            || !target.IsVisible || !target.IsEnabled || from == null || !host.IsAncestorOf(origin)
+            || Links.GetId(origin) != from || Links.GetId(target) is not { } to
+            || !overlay.IsUniquePair(origin, from, target, to)
+            || !overlay.PortExists(from, fromPort) || !overlay.PortExists(to, targetPort))
+            return;
+
+        var proposal = new Link(from, to) { SourcePort = fromPort, TargetPort = targetPort };
+        if (Links.GetConnectionFilter(host)?.Invoke(proposal) != false && !disposed)
+            Connect(links, from, to, fromPort, targetPort);
     }
 
-    internal static void Connect(ObservableCollection<Link> links, string from, string to)
+    internal static void Connect(ObservableCollection<Link> links, string from, string to,
+        string? fromPort = null, string? toPort = null)
     {
         if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) || from == to)
             return;
 
         foreach (var link in links)
-            if ((link.Source == from && link.Target == to) || (link.Source == to && link.Target == from))
+            if ((link.Source == from && link.Target == to && link.SourcePort == fromPort && link.TargetPort == toPort)
+                || (link.Source == to && link.Target == from && link.SourcePort == toPort && link.TargetPort == fromPort))
                 return;
-        links.Add(new Link(from, to));
+        links.Add(new Link(from, to) { SourcePort = fromPort, TargetPort = toPort });
     }
 
     // Mouse capture redirects OriginalSource. Ask the root which control is actually on top.
@@ -184,6 +229,7 @@ internal sealed class LinkSession : IDisposable
 
         source = null;
         sourceId = null;
+        sourcePort = null;
         host.LostMouseCapture -= LostCapture;
         host.PreviewMouseMove -= Move;
         host.PreviewMouseUp -= Finish;
@@ -202,7 +248,7 @@ internal sealed class LinkSession : IDisposable
             return;
         disposed = true;
         Cancel();
-        host.PreviewMouseDown -= Start;
+        inputRoot.PreviewMouseDown -= Start;
         host.LayoutUpdated -= LayoutUpdated;
         links.CollectionChanged -= CollectionChanged;
         overlay.Dispose();

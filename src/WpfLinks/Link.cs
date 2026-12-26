@@ -8,6 +8,12 @@ namespace WpfLinks;
 /// <param name="Target">The ID where the gesture ended.</param>
 public sealed record Link(string Source, string Target)
 {
+    /// <summary>The source port ID, or null for automatic edge attachment.</summary>
+    public string? SourcePort { get; init; }
+
+    /// <summary>The target port ID, or null for automatic edge attachment.</summary>
+    public string? TargetPort { get; init; }
+
     /// <summary>Overrides the host color for this link.</summary>
     public Color? Color { get; init; }
 
