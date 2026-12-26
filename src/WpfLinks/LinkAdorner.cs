@@ -52,7 +52,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     {
         if (endpoints.GetValueOrDefault(id) is not { } element)
             return false;
-        if (element.ReadLocalValue(Links.IsExpandedProperty) != DependencyProperty.UnsetValue)
+        if (DependencyPropertyHelper.GetValueSource(element, Links.IsExpandedProperty).BaseValueSource
+            != BaseValueSource.Default)
             return !Links.GetIsExpanded(element);
         return element switch
         {
@@ -244,7 +245,17 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         return clip;
     }
 
-    internal PortHit? PickPort(Point point, UIElement? onTop) => ports.Hit(point, onTop);
+    private void EnsureFresh()
+    {
+        if (positionsDirty || moved.Count != 0)
+            Refresh();
+    }
+
+    internal PortHit? PickPort(Point point, UIElement? onTop)
+    {
+        EnsureFresh();
+        return ports.Hit(point, onTop);
+    }
 
     internal bool PortExists(string id, string? port)
     {
@@ -260,8 +271,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal Link? HitLink(Point point)
     {
-        if (positionsDirty || moved.Count != 0)
-            Refresh();
+        EnsureFresh();
         for (int i = links.Count - 1; i >= 0; i--)
             if (lines[i].Contains(point))
                 return links[i];
@@ -279,8 +289,6 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
             if (child is UIElement element && Links.GetId(element) is { Length: > 0 } id)
             {
-                // A plain UIElement has no Loaded event.
-                scanOnLayout |= element is not FrameworkElement;
                 // A duplicate ID has no unambiguous endpoint.
                 if (!endpoints.TryAdd(id, element))
                     endpoints[id] = null;
@@ -292,8 +300,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal bool IsUniquePair(UIElement source, string from, UIElement target, string to)
     {
-        endpoints.Clear();
-        Index(AdornedElement);
+        EnsureFresh();
         return endpoints.GetValueOrDefault(from) == source && endpoints.GetValueOrDefault(to) == target;
     }
 

@@ -153,8 +153,17 @@ public static partial class Links
                 endpoint.Loaded += EndpointLoaded;
         }
         if (sender is UIElement element)
+        {
+            // A plain UIElement can join a loaded tree with a preassigned ID.
+            element.IsVisibleChanged -= EndpointVisibilityChanged;
+            if (args.NewValue != null)
+                element.IsVisibleChanged += EndpointVisibilityChanged;
             NotifyAncestor(element);
+        }
     }
+
+    private static void EndpointVisibilityChanged(object sender, DependencyPropertyChangedEventArgs args) =>
+        NotifyAncestor((UIElement)sender);
 
     private static void EndpointLoaded(object sender, RoutedEventArgs args) => NotifyAncestor((UIElement)sender);
 

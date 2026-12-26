@@ -11,6 +11,23 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task ClearsASelectionRemovedWhileUnloaded() => WithWindow(decorator =>
+    {
+        var host = new Grid();
+        var links = new ObservableCollection<Link> { new("a", "b") };
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        DrainDispatcher();
+        Links.SetSelectedLink(host, links[0]);
+        decorator.Child = null;
+        DrainDispatcher();
+        links.Clear();
+        decorator.Child = host;
+        DrainDispatcher();
+        Assert.Null(Links.GetSelectedLink(host));
+    });
+
+    [Fact]
     public Task SelectsTheCurveWithoutConsumingControlInput() => WithWindow(decorator =>
     {
         var host = new Canvas { Background = Brushes.Transparent };

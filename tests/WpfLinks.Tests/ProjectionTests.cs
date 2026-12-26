@@ -98,5 +98,8 @@ public partial class WindowTests
         group.IsExpanded = true;
         DrainDispatcher();
         Assert.True(overlay.RouteAt(0)?.Start.Y >= 140);
+        group.Style = new Style(typeof(TreeViewItem)) { Setters = { new Setter(Links.IsExpandedProperty, false) } };
+        DrainDispatcher();
+        Assert.True(overlay.RouteAt(0)?.Start.Y < 65);
     });
 }

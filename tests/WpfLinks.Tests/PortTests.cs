@@ -10,6 +10,49 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task CanPickALateBareEndpointBeforeTheNextRender() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.White };
+        Links.SetConnections(host, []);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        var node = new BareEndpoint();
+        var transform = new TranslateTransform();
+        node.RenderTransform = transform;
+        var port = new Port { Id = "out" };
+        Links.SetPorts(node, [port]);
+        Place(host, node, "new", 20, 20);
+        DrainDispatcher();
+        var session = Links.Session(host)!;
+        Assert.Equal("out", session.Pick(new Point(63, 35))?.PortId);
+        transform.X = 50;
+        Assert.Null(session.Pick(new Point(63, 35)));
+        Assert.Equal("out", session.Pick(new Point(112, 35))?.PortId);
+        port.Id = "new-port";
+        Assert.Equal("new-port", session.Pick(new Point(112, 35))?.PortId);
+        Links.SetId(node, null);
+        Assert.Null(overlay.PickPort(new Point(112, 35), null));
+    });
+
+    [Fact]
+    public Task RecognizesTheOuterHalfOfAPortInsideAnItemsControl() => WithWindow(decorator =>
+    {
+        var row = new Border { Width = 70, Height = 40, Background = Brushes.White,
+            HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(10, 10, 30, 0) };
+        Links.SetId(row, "row");
+        Links.SetPorts(row, [new Port { Id = "out", Radius = 7 }]);
+        var items = new ItemsControl { Background = Brushes.Transparent, Items = { row } };
+        var host = new Grid { Children = { items } };
+        Links.SetConnections(host, []);
+        decorator.Child = host;
+        DrainDispatcher();
+        var session = Links.Session(host)!;
+        Assert.Same(row, session.Pick(row.TranslatePoint(new Point(75, 20), host))?.Owner);
+        Assert.Same(row, session.Pick(row.TranslatePoint(new Point(65, 20), host))?.Owner);
+        Assert.Null(session.Pick(row.TranslatePoint(new Point(45, 20), host)));
+    });
+
+    [Fact]
     public Task PicksOnlyNamedPortsAndTracksLiveChanges() => WithWindow(decorator =>
     {
         var host = new Canvas { Background = Brushes.White };

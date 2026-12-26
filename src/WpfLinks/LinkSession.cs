@@ -43,6 +43,7 @@ internal sealed class LinkSession : IDisposable
         host.AddHandler(Expander.CollapsedEvent, new RoutedEventHandler(GroupChanged), true);
         links.CollectionChanged += CollectionChanged;
         SetParents(Links.GetParents(host));
+        CheckSelection();
         QueueRefresh();
     }
 
@@ -79,7 +80,13 @@ internal sealed class LinkSession : IDisposable
     private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         QueueRefresh();
-        if (Links.GetSelectedLink(host) is { } selected && e.Action != NotifyCollectionChangedAction.Add
+        if (e.Action != NotifyCollectionChangedAction.Add)
+            CheckSelection();
+    }
+
+    private void CheckSelection()
+    {
+        if (Links.GetSelectedLink(host) is { } selected
             && !links.Any(link => ReferenceEquals(link, selected)))
             host.SetCurrentValue(Links.SelectedLinkProperty, null);
     }
@@ -162,7 +169,7 @@ internal sealed class LinkSession : IDisposable
             return false;
         for (DependencyObject? v = visual; v != host && v != null; v = VisualTreeHelper.GetParent(v))
             if (v is FrameworkElement nested && Links.GetConnections(nested) != null ||
-                v is Control and not ScrollViewer)
+                v is Control and not ScrollViewer && v.GetType() != typeof(ItemsControl))
                 return false;
         return true;
     }
@@ -228,6 +235,7 @@ internal sealed class LinkSession : IDisposable
         var fromPort = sourcePort;
         Cancel();
         if (origin == null || target == null || disposed || !origin.IsVisible || !origin.IsEnabled
+            || !origin.IsHitTestVisible || !target.IsHitTestVisible || !host.IsAncestorOf(target)
             || !target.IsVisible || !target.IsEnabled || from == null || !host.IsAncestorOf(origin)
             || Links.GetId(origin) != from || Links.GetId(target) is not { } to
             || !overlay.IsUniquePair(origin, from, target, to)
