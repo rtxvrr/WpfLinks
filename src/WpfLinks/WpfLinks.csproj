@@ -2,6 +2,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>
     <Authors>rtxvrr</Authors>
     <Copyright>Copyright (c) 2026 rtxvrr</Copyright>
     <Description>Draw connections between existing WPF controls using a mouse gesture and a bindable collection.</Description>

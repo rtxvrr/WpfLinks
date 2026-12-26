@@ -28,6 +28,7 @@ On Windows, install the exact SDK in `global.json`. From the repository root run
 dotnet restore WpfLinks.slnx --locked-mode
 dotnet build WpfLinks.slnx -c Release --no-restore
 dotnet test --solution WpfLinks.slnx -c Release --no-build
+dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
 ```
 
@@ -57,8 +58,8 @@ constraints in comments. Remove filler and claims without evidence.
 Check version metadata and lock files. Run the checks in a clean checkout
 and confirm Windows CI on the exact candidate. Keep `master` at the previous
 stable release until these checks pass. Create an annotated tag such as
-`v0.1.0` on the tested release tip, then merge with `git merge --ff-only
-release/v0.1.0` on `master`. The tag, retained release branch and master must
+`v0.1.0` on the tested release tip. On `master`, run
+`git merge --ff-only release/v0.1.0`. The tag, retained release branch and master must
 identify the same commit at release time. Never move a tag or delete or
 rewrite the completed release branch. Branch the next release from master.
 Rebuild an old version by checking out its tag and running the commands
