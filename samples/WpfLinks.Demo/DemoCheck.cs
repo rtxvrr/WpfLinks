@@ -11,7 +11,7 @@ namespace WpfLinks.Demo;
 internal static class DemoCheck
 {
     // Use the real window and its default template without taking focus or capturing input.
-    internal static void Run(MainWindow window)
+    private static void ShowOffScreen(Window window)
     {
         window.ShowActivated = false;
         window.ShowInTaskbar = false;
@@ -19,8 +19,13 @@ internal static class DemoCheck
         window.Left = window.Top = -10000;
         window.WindowStyle = WindowStyle.None;
         window.Opacity = 0;
-        window.ContentRendered += Verify;
         window.Show();
+    }
+
+    internal static void Run(MainWindow window)
+    {
+        window.ContentRendered += Verify;
+        ShowOffScreen(window);
 
         async void Verify(object? sender, EventArgs e)
         {
@@ -54,6 +59,8 @@ internal static class DemoCheck
                 window.Outputs.ScrollToBottom();
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                 Require(Lines().Length < 3, "The viewport should hide scrolled-out endpoints.");
+                window.Close();
+                await CheckExplorer();
                 Application.Current.Shutdown(0);
             }
             catch (Exception error)
@@ -62,6 +69,56 @@ internal static class DemoCheck
                 Application.Current.Shutdown(1);
             }
         }
+    }
+
+    private static async Task CheckExplorer()
+    {
+        var demo = new ExplorerWindow();
+        ShowOffScreen(demo);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var host = demo.Surface;
+        var overlay = AdornerLayer.GetAdornerLayer(host).GetAdorners(host)
+            .Single(a => a.GetType().Assembly == typeof(Links).Assembly);
+        Rect Bounds(int index) => ((DrawingVisual)VisualTreeHelper.GetChild(overlay, index)).ContentBounds;
+
+        var original = demo.Connections[0];
+        var first = Bounds(0);
+        Require(demo.Connections.Count == 4 && Enumerable.Range(0, 4).All(i => !Bounds(i).IsEmpty),
+            "Expected four visible links in the explorer.");
+        var midpoint = new Point(first.X + first.Width / 2, first.Y + first.Height / 2);
+        Require(ReferenceEquals(Links.HitTest(host, midpoint), original), "Could not pick the visible curve.");
+        Require(Links.GetConnectionFilter(host)?.Invoke(original) == true, "Missing connection filter.");
+        demo.GesturePicker.SelectedIndex = 0;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(Links.GetModifiers(host) == ModifierKeys.None, "Plain drag was not enabled.");
+        demo.GesturePicker.SelectedIndex = 2;
+        demo.RoutePicker.SelectedIndex = 1;
+        demo.ThicknessSlider.Value = 4;
+        demo.ShapePicker.SelectedIndex = 1;
+        demo.ColorPicker.SelectedIndex = 1;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(Links.GetModifiers(host) == ModifierKeys.Control && Links.GetActivationKey(host) == Key.K,
+            "The custom chord did not reach the host.");
+        Require(Links.GetShape(host) == LinkShape.Straight && Links.GetThickness(host) == 4,
+            "Missing style binding.");
+        Require(ReferenceEquals(Links.GetSelectedLink(host), demo.Connections[1]), "Selection binding is stale.");
+        demo.Sources[0].IsExpanded = false;
+        demo.Destinations[0].IsExpanded = false;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(!Bounds(0).IsEmpty && Bounds(0).Top < first.Top && Bounds(0) != Bounds(1),
+            "Collapsed links must be visible and separate.");
+        demo.RoutePicker.SelectedIndex = 0;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(ReferenceEquals(Links.GetSelectedLink(host), original), "Selection lost the original child.");
+        demo.ShowButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(demo.Sources[0].IsExpanded && demo.Destinations[0].IsExpanded && !Bounds(0).IsEmpty,
+            "Reveal did not restore both branches.");
+        demo.DeleteButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(demo.Connections.Count == 3 && !demo.Connections.Contains(original),
+            "Delete removed the wrong connection.");
+        demo.Close();
     }
 
     private static void Require(bool condition, string message)

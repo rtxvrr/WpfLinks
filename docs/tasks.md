@@ -18,3 +18,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 010 | Add named ports | 0.2.0 | Draw and pick multiple named ports on a control, retain port identity and filter proposed connections. |
 | 011 | Resolve collapsed link endpoints | 0.2.0 | Project links onto collapsed ancestors and separate coincident routes without modifying the model. |
 | 012 | Select and delete links | 0.2.0 | Hit-test the actual path, expose the selected model, and remove only that connection. |
+| 013 | Demonstrate nested connections | 0.2.0 | Explore two nested lists, edit the gesture and style, and reveal or delete a selected route. |
