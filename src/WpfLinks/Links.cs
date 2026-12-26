@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: MPL-2.0
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace WpfLinks;
+
+/// <summary>Attached properties for connecting controls inside a shared visual ancestor.</summary>
+public static class Links
+{
+    /// <summary>Identifies the collection owned by a link host.</summary>
+    public static readonly DependencyProperty ConnectionsProperty = DependencyProperty.RegisterAttached(
+        "Connections", typeof(ObservableCollection<Link>), typeof(Links), new PropertyMetadata(null, ChangeHost));
+
+    /// <summary>Identifies a connection endpoint by its case-sensitive ID.</summary>
+    public static readonly DependencyProperty IdProperty = DependencyProperty.RegisterAttached(
+        "Id", typeof(string), typeof(Links), new PropertyMetadata(null, ChangeId));
+
+    /// <summary>Identifies the modifier keys required to start a drag. Defaults to Shift.</summary>
+    public static readonly DependencyProperty ModifiersProperty = DependencyProperty.RegisterAttached(
+        "Modifiers", typeof(ModifierKeys), typeof(Links), new PropertyMetadata(ModifierKeys.Shift));
+
+    private static readonly DependencyProperty SessionProperty = DependencyProperty.RegisterAttached(
+        "Session", typeof(LinkSession), typeof(Links));
+
+    /// <summary>Gets the collection bound to the host.</summary>
+    public static ObservableCollection<Link>? GetConnections(FrameworkElement host) =>
+        (ObservableCollection<Link>?)host.GetValue(ConnectionsProperty);
+
+    /// <summary>Enables links on a loaded host, or detaches them when the collection is null.</summary>
+    public static void SetConnections(FrameworkElement host, ObservableCollection<Link>? value) =>
+        host.SetValue(ConnectionsProperty, value);
+
+    /// <summary>Gets the endpoint's ID.</summary>
+    public static string? GetId(UIElement element) => (string?)element.GetValue(IdProperty);
+
+    /// <summary>Marks an endpoint. Pass null to remove the marker.</summary>
+    public static void SetId(UIElement element, string? value) => element.SetValue(IdProperty, value);
+
+    /// <summary>Gets the exact modifier combination that starts a link.</summary>
+    public static ModifierKeys GetModifiers(FrameworkElement host) => (ModifierKeys)host.GetValue(ModifiersProperty);
+
+    /// <summary>Sets the modifier keys. None reserves plain left drags on marked controls.</summary>
+    public static void SetModifiers(FrameworkElement host, ModifierKeys value) => host.SetValue(ModifiersProperty, value);
+
+    private static void ChangeHost(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        if (sender is not FrameworkElement host)
+            return;
+
+        if (args.OldValue != null)
+        {
+            host.Loaded -= Attach;
+            host.Unloaded -= Detach;
+            Detach(host, null);
+        }
+
+        if (args.NewValue != null)
+        {
+            host.Loaded += Attach;
+            host.Unloaded += Detach;
+            if (host.IsLoaded)
+                Attach(host, null);
+        }
+        NotifyAncestor(host);
+    }
+
+    private static void Attach(object sender, RoutedEventArgs? args)
+    {
+        var host = (FrameworkElement)sender;
+        if (host.GetValue(SessionProperty) == null && GetConnections(host) is { } links
+            && AdornerLayer.GetAdornerLayer(host) is { } layer)
+            host.SetValue(SessionProperty, new LinkSession(host, links, layer));
+    }
+
+    private static void Detach(object sender, RoutedEventArgs? args)
+    {
+        var host = (FrameworkElement)sender;
+        if (host.GetValue(SessionProperty) is LinkSession session)
+        {
+            host.ClearValue(SessionProperty);
+            session.Dispose();
+        }
+    }
+
+    private static void ChangeId(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        if (sender is UIElement element)
+            NotifyAncestor(element);
+    }
+
+    private static void NotifyAncestor(UIElement element)
+    {
+        for (var parent = VisualTreeHelper.GetParent(element); parent != null; parent = VisualTreeHelper.GetParent(parent))
+        {
+            if (parent.GetValue(SessionProperty) is LinkSession session)
+            {
+                session.QueueRefresh();
+                return;
+            }
+        }
+    }
+}

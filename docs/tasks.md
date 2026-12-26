@@ -7,3 +7,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | --- | --- | --- | --- |
 | 000 | Initialize repository | Bootstrap | Establish a fresh history on master. |
 | 001 | Set up the solution | 0.1.0 | Pin the build, configure Windows CI and test transformed endpoint geometry. |
+| 002 | Connect existing controls | 0.1.0 | Bind links by ID, draw them over a host and handle mouse capture and cancellation. |
