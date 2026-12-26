@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace WpfLinks;
 
 /// <summary>Attached properties for connecting controls inside a shared visual ancestor.</summary>
-public static class Links
+public static partial class Links
 {
     /// <summary>Identifies the collection owned by a link host.</summary>
     public static readonly DependencyProperty ConnectionsProperty = DependencyProperty.RegisterAttached(
@@ -24,6 +24,8 @@ public static class Links
 
     private static readonly DependencyProperty SessionProperty = DependencyProperty.RegisterAttached(
         "Session", typeof(LinkSession), typeof(Links));
+
+    internal static LinkSession? Session(DependencyObject host) => host.GetValue(SessionProperty) as LinkSession;
 
     /// <summary>Gets the collection bound to the host.</summary>
     public static ObservableCollection<Link>? GetConnections(FrameworkElement host) =>

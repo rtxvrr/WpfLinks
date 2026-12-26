@@ -12,7 +12,7 @@ using Xunit;
 
 namespace WpfLinks.Tests;
 
-public class WindowTests(ITestOutputHelper output)
+public partial class WindowTests(ITestOutputHelper output)
 {
     [Fact]
     public Task HandlesCaptureReentrancy() => WithWindow(decorator =>

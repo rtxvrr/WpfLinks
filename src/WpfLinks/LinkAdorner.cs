@@ -9,8 +9,7 @@ namespace WpfLinks;
 
 internal sealed class LinkAdorner : Adorner, IDisposable
 {
-    private static readonly Pen Stroke = MakePen(Color.FromRgb(37, 110, 201));
-    private static readonly Pen Guide = MakePen(Color.FromRgb(0, 144, 126));
+    private readonly FrameworkElement host;
     private readonly ObservableCollection<Link> links;
     private readonly VisualCollection children;
     private readonly List<Line> lines = [];
@@ -27,6 +26,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal LinkAdorner(FrameworkElement host, ObservableCollection<Link> links) : base(host)
     {
+        this.host = host;
         this.links = links;
         children = new VisualCollection(this);
         IsHitTestVisible = false;
@@ -35,17 +35,6 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     protected override int VisualChildrenCount => children.Count;
     protected override Visual GetVisualChild(int index) => children[index];
-
-    private static Pen MakePen(Color color)
-    {
-        var pen = new Pen(new SolidColorBrush(color), 2)
-        {
-            StartLineCap = PenLineCap.Round,
-            EndLineCap = PenLineCap.Round
-        };
-        pen.Freeze();
-        return pen;
-    }
 
     internal void Preview(UIElement? element, Point point)
     {
@@ -113,11 +102,15 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             positionsDirty = false;
         }
 
-        Segment? preview = null;
+        LinkRoute? preview = null;
         if (origin != null && AdornedElement.IsAncestorOf(origin) && MeasureAnchor(origin) is { } start
             && !start.Contains(pointer))
-            preview = new Segment(start.EdgeToward(pointer), pointer);
-        lines[^1].Draw(preview, Guide);
+        {
+            var from = Attachment.Automatic(start, pointer);
+            preview = LinkRoute.Create(from, new Attachment(pointer, -from.Outward),
+                Links.GetShape(host), Links.GetCurvature(host));
+        }
+        lines[^1].Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
 
         if (refreshAll)
         {
@@ -144,20 +137,25 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             children.Add(line.Visual);
         }
 
+        var shape = Links.GetShape(host);
+        var curvature = Links.GetCurvature(host);
+        var stroke = Links.GetStroke(host);
+        var thickness = Links.GetThickness(host);
         for (int i = 0; i < links.Count; i++)
         {
             var link = links[i];
-            Segment? segment = null;
+            LinkRoute? route = null;
             if (Resolve(link.Source) is { } a && Resolve(link.Target) is { } b)
             {
-                var start = a.EdgeToward(b.Center);
-                var end = b.EdgeToward(a.Center);
+                var start = Attachment.Automatic(a, b.Center);
+                var end = Attachment.Automatic(b, a.Center);
                 // Overlapping endpoints can leave no visible gap along the center line.
-                if (Vector.Multiply(end - start, b.Center - a.Center) > 0)
-                    segment = new Segment(start, end);
+                if (Vector.Multiply(end.Position - start.Position, b.Center - a.Center) > 0)
+                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature);
             }
 
-            lines[i].Draw(segment, Stroke);
+            var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
+            lines[i].Draw(route, stroke, width, link.Color);
         }
     }
 
@@ -250,24 +248,40 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         StopObserving();
     }
 
-    private readonly record struct Segment(Point Start, Point End);
-
     private sealed class Line
     {
         internal DrawingVisual Visual { get; } = new();
-        private Segment? previous;
-        private Pen? previousPen;
+        private LinkRoute? previous;
+        private Brush? stroke;
+        private Color? color;
+        private Pen? pen;
+        private StreamGeometry? path;
 
-        internal void Draw(Segment? value, Pen pen)
+        internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint)
         {
-            if (value == previous && (value == null || pen == previousPen))
+            bool restyle = pen == null || stroke != brush || color != tint || pen.Thickness != thickness;
+            if (value == previous && (value == null || !restyle))
                 return;
 
+            if (value != previous)
+                path = value?.Geometry();
             previous = value;
-            previousPen = pen;
             using var drawing = Visual.RenderOpen();
-            if (value is { } segment)
-                drawing.DrawLine(pen, segment.Start, segment.End);
+            if (path == null)
+                return;
+            if (restyle)
+            {
+                stroke = brush;
+                color = tint;
+                pen = new Pen(tint.HasValue ? new SolidColorBrush(tint.Value) : brush, thickness)
+                {
+                    StartLineCap = PenLineCap.Round,
+                    EndLineCap = PenLineCap.Round
+                };
+                if (tint.HasValue || brush.IsFrozen)
+                    pen.Freeze();
+            }
+            drawing.DrawGeometry(null, pen, path);
         }
     }
 }

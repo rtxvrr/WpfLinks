@@ -18,6 +18,7 @@ internal sealed class LinkSession : IDisposable
     private readonly Window? window;
     private UIElement? source;
     private string? sourceId;
+    private MouseButton dragButton;
     private bool disposed;
 
     internal LinkSession(FrameworkElement host, ObservableCollection<Link> links, AdornerLayer layer)
@@ -40,6 +41,8 @@ internal sealed class LinkSession : IDisposable
             overlay.RequestRefresh(reindex: true);
     }
 
+    internal void RefreshStyle() => overlay.RequestRefresh();
+
     private void LayoutUpdated(object? sender, EventArgs e)
     {
         if (!disposed && (links.Count > 0 || source != null))
@@ -50,8 +53,8 @@ internal sealed class LinkSession : IDisposable
 
     private void Start(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton != MouseButton.Left || Keyboard.Modifiers != Links.GetModifiers(host)
-            || Mouse.Captured != null)
+        if (Mouse.Captured != null ||
+            !Links.MatchesGesture(host, e.ChangedButton, Keyboard.Modifiers, Keyboard.IsKeyDown))
             return;
 
         var hit = Hit(e.GetPosition(host));
@@ -74,6 +77,7 @@ internal sealed class LinkSession : IDisposable
 
         source = element;
         sourceId = id;
+        dragButton = Links.GetDragButton(host);
         host.LostMouseCapture += LostCapture;
         host.PreviewMouseMove += Move;
         host.PreviewMouseUp += Finish;
@@ -86,7 +90,15 @@ internal sealed class LinkSession : IDisposable
 
     private void Move(object sender, MouseEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed)
+        var state = dragButton switch
+        {
+            MouseButton.Right => e.RightButton,
+            MouseButton.Middle => e.MiddleButton,
+            MouseButton.XButton1 => e.XButton1,
+            MouseButton.XButton2 => e.XButton2,
+            _ => e.LeftButton
+        };
+        if (state != MouseButtonState.Pressed)
             Cancel();
         else
             overlay.Preview(source, e.GetPosition(host));
@@ -95,7 +107,7 @@ internal sealed class LinkSession : IDisposable
 
     private void Finish(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton != MouseButton.Left)
+        if (e.ChangedButton != dragButton)
             return;
 
         e.Handled = true;
