@@ -1,0 +1,70 @@
+# Contributing to WpfLinks
+
+## Pick a task
+
+Check [the register](docs/tasks.md) for the next unused integer. Reserve
+it with a short English title, target version and a sentence describing
+observable behavior. Use at least three digits. Never recycle numbers,
+even for cancelled tasks or after a release.
+
+Start `release/v0.1.0` from `master` for version 0.1.0. Start each task
+from its release branch. For example, the branch for task 001 is
+`001-set-up-the-solution`. Every commit for that task has the subject
+`001: Set up the solution`. Put distinctions between changes in the body.
+Use lowercase hyphen-separated words from the exact title in the branch.
+Keep the number and title unchanged throughout review.
+
+The owner makes project commits using the existing verified personal
+GitHub identity. Verify both `git var GIT_AUTHOR_IDENT` and
+`git var GIT_COMMITTER_IDENT` locally. Never impersonate the owner or
+change global Git settings. Contributors can report steps to reproduce
+a bug or propose a change for review.
+
+## Check the change
+
+On Windows, install the exact SDK in `global.json`. From the repository root run
+
+```powershell
+dotnet restore WpfLinks.slnx --locked-mode
+dotnet build WpfLinks.slnx -c Release --no-restore
+dotnet test --solution WpfLinks.slnx -c Release --no-build
+dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
+```
+
+For input changes, try ordinary clicks, editing, Shift-drag, Escape and
+capture loss in the demo. Resize and scroll while links are present.
+Keep instructions reproducible. State the tested environment and limits.
+Use specific English prose, descriptive headings and original examples
+in documentation, articles and change descriptions. Explain non-obvious
+constraints in comments. Remove filler and claims without evidence.
+
+1. Stage named paths. Inspect `git diff --cached --check`,
+   `git diff --cached --stat` and the full `git diff --cached`. Check new
+   files, generated output, credentials and personal information.
+2. Separately inspect the remote URL and visibility, commit metadata,
+   patches and all reachable outgoing blobs. On the first push review
+   `git log --all --root -p` and `git rev-list --objects --all`. On later
+   pushes fetch first and examine every intended ref against the remote.
+   A deleted secret is still in history. Stop on any doubt.
+3. After review and a passing Windows build, fast-forward the release
+   branch to the task. If tasks diverged, integrate on the task branch
+   with the same subject and retest. Never rewrite a release branch.
+   CI builds, tests and packs on pushes and pull requests with read-only
+   permissions. It never publishes packages.
+
+## Cut a release
+
+Check version metadata and lock files. Run the checks in a clean checkout
+and confirm Windows CI on the exact candidate. Keep `master` at the previous
+stable release until these checks pass. Create an annotated tag such as
+`v0.1.0` on the tested release tip, then merge with `git merge --ff-only
+release/v0.1.0` on `master`. The tag, retained release branch and master must
+identify the same commit at release time. Never move a tag or delete or
+rewrite the completed release branch. Branch the next release from master.
+Rebuild an old version by checking out its tag and running the commands
+above with that tag's SDK. Keep package publication and public access
+separate owner decisions.
+
+Retain the MPL notice in source, include the license and source location
+with binaries, and record third-party terms in [NOTICE.md](NOTICE.md).
+Review dependency and hash changes before updating lock files.

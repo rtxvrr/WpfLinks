@@ -1,0 +1,22 @@
+name: Windows
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore WpfLinks.slnx --locked-mode
+      - run: dotnet build WpfLinks.slnx -c Release --no-restore
+      - run: dotnet test --solution WpfLinks.slnx -c Release --no-build
+      - run: dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts

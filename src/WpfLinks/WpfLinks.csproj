@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Authors>rtxvrr</Authors>
+    <Copyright>Copyright (c) 2026 rtxvrr</Copyright>
+    <Description>Draw connections between existing WPF controls using a mouse gesture and a bindable collection.</Description>
+    <RepositoryUrl>https://github.com/rtxvrr/WpfLinks</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MPL-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>wpf;adorner;connections;xaml</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfLinks.Tests" />
+    <None Include="../../README.md;../../LICENSE;../../NOTICE.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
