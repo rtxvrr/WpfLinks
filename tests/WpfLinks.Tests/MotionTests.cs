@@ -19,7 +19,8 @@ public partial class WindowTests
         group.RenderTransform = new TransformGroup { Children = { translate } };
         host.Children.Add(group);
         var links = new ObservableCollection<Link>();
-        var source = new BareEndpoint();
+        var sharedShift = new TranslateTransform();
+        var source = new BareEndpoint { RenderTransform = sharedShift };
         Links.SetPorts(source, [new Port { Id = "out" }]);
         Place(host, source, "a", 5, 65);
         for (int i = 0; i < 1000; i++)
@@ -34,8 +35,8 @@ public partial class WindowTests
         var overlay = GetAdorner(host);
         var fixedRoute = overlay.RouteAt(500);
         Assert.NotNull(fixedRoute);
-        var penultimate = overlay.RouteAt(0);
-        Assert.NotNull(penultimate);
+        var initial = overlay.RouteAt(0);
+        Assert.NotNull(initial);
         var arranges = host.Arranges;
         for (int i = 0; i < 30; i++)
         {
@@ -52,7 +53,7 @@ public partial class WindowTests
         Assert.Equal(219, overlay.RouteAt(0)!.Value.End.X, 4);
         Assert.Equal(219, overlay.RouteAt(1)!.Value.End.X, 4);
         Assert.Equal(fixedRoute, overlay.RouteAt(500));
-        Assert.NotEqual(penultimate, overlay.RouteAt(0));
+        Assert.NotEqual(initial, overlay.RouteAt(0));
         Assert.Equal(arranges, host.Arranges);
         output.WriteLine($"1000 links, two moving ports, 300 synchronous updates: {timer.Elapsed.TotalMilliseconds:F2} ms");
 
@@ -61,6 +62,23 @@ public partial class WindowTests
         Assert.Null(overlay.RouteAt(0));
         translate.X = 0;
         DrainDispatcher();
-        Assert.Equal(penultimate, overlay.RouteAt(0));
+        Assert.Equal(initial, overlay.RouteAt(0));
+
+        for (int i = 0; i < 5; i++)
+        {
+            sharedShift.X = i;
+            overlay.Refresh();
+        }
+        timer.Restart();
+        for (int i = 0; i < 30; i++)
+        {
+            sharedShift.X = i % 10;
+            overlay.Refresh();
+        }
+        timer.Stop();
+        Assert.Equal(54, overlay.RouteAt(0)!.Value.Start.X, 4);
+        Assert.Equal(54, overlay.RouteAt(999)!.Value.Start.X, 4);
+        Assert.Equal(arranges, host.Arranges);
+        output.WriteLine($"1000 links, shared moving port, 30 synchronous updates: {timer.Elapsed.TotalMilliseconds:F2} ms");
     });
 }

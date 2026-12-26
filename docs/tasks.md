@@ -21,3 +21,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 013 | Demonstrate nested connections | 0.2.0 | Explore two nested lists, edit the gesture and style, and reveal or delete a selected route. |
 | 014 | Update only affected links | 0.2.0 | Index transform dependencies, retain individual port drawings and recalculate only the affected paths. |
 | 015 | Keep port hits in sync | 0.2.0 | Pick the current port after edits, reloading, scroll or movement, and respect nested input boundaries. |
+| 016 | Document link interaction | 0.2.0 | Explain ports, collapse behavior and selection, and measure both sparse and shared-endpoint motion. |

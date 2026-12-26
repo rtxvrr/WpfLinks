@@ -1,30 +1,39 @@
 # WpfLinks
 
-Connect two existing WPF controls by holding **Shift** and dragging with
-the left mouse button. A preview follows the pointer. Release over a
-second marked control to add a link, or press **Esc** to cancel. Ordinary
-clicks, text editing and scrolling stay with the controls.
+Draw editable connections between existing WPF controls. Mark the controls
+with attached properties and bind a collection of links to their common
+ancestor. You can keep a Grid, a form, or two independently scrolling lists.
 
-## Try it
+WpfLinks targets `net10.0-windows` and uses the WPF shared framework.
+It has no third-party runtime packages.
 
-On Windows, install the .NET SDK listed in [global.json](global.json).
-Run these commands at the root of the checkout.
+## Try the demo
+
+On Windows, use the SDK pinned in [global.json](global.json). Run from
+the checkout root.
 
 ```powershell
 dotnet restore WpfLinks.slnx --locked-mode
 dotnet run --project samples/WpfLinks.Demo -c Release --no-restore
 ```
 
-The audio routing example starts with three links. Drag from **Studio mic**
-to **Live stream** while holding Shift. Move the microphone slider and
-watch the lines follow it. Scroll the outputs, then choose **Undo**.
-The example edits a collection in memory. It never opens an audio device.
+- Hold **Shift** and drag from a blue source port to a destination port.
+  Press **Esc** during the drag to cancel. Choose **Drag** to work without
+  a modifier, or **Ctrl + K + drag** to require both keys.
+- Collapse **Studio A**, then **Capture**, then **Control room**. Lines
+  move to the group headers. Select one to inspect the original endpoints.
+  **Show endpoints** expands both paths and scrolls the rows into view.
+- Click a curve to highlight it. Choose **Delete** to remove that one link.
+  Use the connection picker to select an off-screen link.
+- Change the shape, color, thickness or curvature while the links are visible.
 
-## Connect controls in your own view
+Append `-- --audio` to the run command for the smaller example with a
+TextBox, ComboBox and ToggleButtons. Both samples edit in-memory data.
 
-Reference `src/WpfLinks/WpfLinks.csproj` from your WPF project or install
-the package from your local build. Expose a collection on the view's
-existing data context. Leave it empty to start with a blank view.
+## Add a link to a view
+
+Reference `src/WpfLinks/WpfLinks.csproj` or install the package from a
+local build. Expose a collection on the view's data context.
 
 ```csharp
 using System.Collections.ObjectModel;
@@ -33,54 +42,66 @@ using WpfLinks;
 public sealed class RoutingViewModel
 {
     public ObservableCollection<Link> Connections { get; } =
-        [new Link("mic", "recorder")];
+    [
+        new Link("source", "preview") { SourcePort = "video", TargetPort = "in" }
+    ];
 }
 ```
 
-Bind `Links.Connections` to a common ancestor. Give each endpoint a
-unique, case-sensitive `Links.Id`. Keep your existing layout panels.
+Set `Links.Connections` on a common ancestor and `Links.Id` on each
+endpoint. Use a unique, stable ID within the host. A port name only
+needs to be unique on its own element.
 
 ```xml
 <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
-      wl:Links.Connections="{Binding Connections}" MinWidth="420">
-    <TextBox wl:Links.Id="mic" Text="Studio mic" Width="140"
-             HorizontalAlignment="Left" VerticalAlignment="Center" />
-    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
-        <ToggleButton wl:Links.Id="recorder" Content="Recorder" Width="120" />
-        <ToggleButton wl:Links.Id="stream" Content="Live stream" Margin="0,32,0,0" />
-    </StackPanel>
+      wl:Links.Connections="{Binding Connections}" Background="Transparent"
+      wl:Links.Modifiers="{x:Static ModifierKeys.None}"
+      wl:Links.Stroke="#2564C0" wl:Links.Thickness="2.5" MinWidth="420">
+    <TextBox wl:Links.Id="source" Text="Camera" Width="140" Height="64"
+             HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12">
+        <wl:Links.Ports>
+            <wl:PortCollection>
+                <wl:Port Id="video" Side="Right" Offset="0.25" />
+                <wl:Port Id="audio" Side="Right" Offset="0.75" Fill="Teal" />
+            </wl:PortCollection>
+        </wl:Links.Ports>
+    </TextBox>
+    <ToggleButton wl:Links.Id="preview" Content="Preview" Width="120"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+        <wl:Links.Ports>
+            <wl:PortCollection>
+                <wl:Port Id="in" Side="Left" Radius="6" />
+            </wl:PortCollection>
+        </wl:Links.Ports>
+    </ToggleButton>
 </Grid>
 ```
 
-- A gesture appends a `Link(Source, Target)` on the UI thread. A control
-  can participate in any number of links. The gesture ignores self-links
-  and a second connection between the same pair in either direction.
-- Remove items or call `Connections.Clear()` on the UI thread to erase
-  lines. The collection stores strings, so a view model can save it
-  without keeping a window alive. The caller owns validation of items
-  inserted directly.
-- Set `wl:Links.Modifiers="Ctrl"` on the host to reserve Ctrl instead of
-  Shift. For a dedicated linking mode use `{x:Static ModifierKeys.None}`
-  with the usual XAML `x` namespace. That mode consumes plain left-button
-  input on marked controls. The demo shows how to turn it off.
+Drag from the lower port to **Preview**. The first link remains in
+place. The new link has `SourcePort = "audio"`. Clicking inside the text
+box still lets you edit its contents.
 
-## Scope of 0.1.0
+For automatic attachment, omit both port collections and use
+`new Link("source", "preview")`. The library then uses the edge facing
+the other endpoint. Keep a modifier in that mode if controls need plain
+left clicks. The default gesture is Shift plus the left mouse button.
 
-Use one loaded `FrameworkElement` host under an `AdornerLayer` in the same
-WPF window. Standard window templates normally provide the layer. With
-a custom template, place an `AdornerDecorator` around the host if needed.
-A host without a layer stays inactive. Endpoints may be plain `UIElement`
-instances. Nested hosts maintain separate sets of IDs.
+## Behavior and limits
 
-Lines follow rectangular bounds through standard 2D transforms. A link
-disappears if either center scrolls out of view, an ID is absent or
-ambiguous, or the two bounds leave no gap along the line. The collection
-keeps the link. Lines pass over intervening controls and do not intercept
-input. They do not route around obstacles or follow custom shape outlines.
+Use a loaded `FrameworkElement` host under an `AdornerLayer`. Standard
+window templates normally provide the layer. With a custom template,
+wrap the host in an `AdornerDecorator` if needed. A host without a layer
+stays inactive. Endpoints can be ordinary `UIElement` instances.
 
-See [verification notes](docs/verification.md) for tested environments,
-timings and limits, and [Contributing](CONTRIBUTING.md) for builds,
-task branches and releases.
+The overlay follows rectangular bounds and 2D transforms within one
+visual tree. Links pass over intervening controls. Automatic obstacle
+routing, arbitrary clip paths, touch, stylus, popups and links across
+separate windows are outside the tested scope.
+
+[Gestures, ports and nested lists](docs/interaction.md) ·
+[Tests and timings](docs/verification.md) ·
+[Contributing](CONTRIBUTING.md) · [Task register](docs/tasks.md)
 
 [Mozilla Public License 2.0](LICENSE) · [Copyright and dependencies](NOTICE.md)

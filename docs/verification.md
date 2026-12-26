@@ -1,68 +1,72 @@
-# Verifying 0.1.0
+# Verifying 0.2.0
 
 ## Environment
 
-The library targets `net10.0-windows` with `UseWPF`. This is the lowest
-currently supported .NET LTS baseline for a new WPF library in December
-2026. Microsoft lists support through November 14, 2028. .NET 8 and 9
-reached end of support on November 10, 2026. A second library build for
-.NET 11 would expose the same API. The project makes no test claim for
-that runtime or for .NET Framework.
-
-Local checks used Windows 11 Pro 26H1 x64 (build 28000.3501), SDK
-10.0.401 and Microsoft.WindowsDesktop.App 10.0.12. The GitHub workflow
-uses `windows-2025` and the same pinned SDK. Check Windows edition and
-servicing requirements against Microsoft's [support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
+The library targets `net10.0-windows` with `UseWPF`. .NET 10 is the
+supported LTS baseline for a new WPF library in December 2026. Its
+support window runs through November 14, 2028. .NET 8 and 9 reached end
+of support on November 10, 2026. This project makes no test claim for
+.NET 11 or .NET Framework. Check Microsoft's [support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
 and [Windows matrix](https://learn.microsoft.com/en-us/dotnet/core/install/windows).
-Keep the runtime on deployed machines serviced independently of the SDK pin.
+
+The development machine ran Windows 11 Pro 26H1 x64, SDK 10.0.401 and
+Microsoft.WindowsDesktop.App 10.0.12. Windows CI uses the isolated SDK
+archive on `windows-2025`. For package comparisons, see [Contributing](../CONTRIBUTING.md).
 
 ## What the checks exercise
 
-Run the [build commands](../CONTRIBUTING.md) first. The tests use STA
-threads and off-screen WPF windows. Three cases briefly request actual
-mouse capture within their test windows. Run the full suite on a free
-desktop or a Windows runner. The demo check does not capture input.
+Run the [build commands](../CONTRIBUTING.md). The window tests run on STA
+threads. Four cases briefly request actual mouse capture. Use a free
+desktop or a Windows runner for the full suite. The following demo check
+uses the real application entry point and off-screen windows without
+activation or input capture.
 
 ```powershell
 dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 ```
 
-The check starts the demo through its application entry point. It loads
-the real XAML without activating the window and checks the initial
-drawings, modifier binding, microphone translation, Undo, Reset and
-scrolling. A failure returns a nonzero exit code.
-
 | Area | Evidence |
 | --- | --- |
-| Geometry | Rectangle intersection under scale, rotation, skew and reflection, plus nonfinite and degenerate inputs. |
-| Layout | Real Grid, Canvas, StackPanel, ScrollViewer, plain UIElement and templated controls. Moving or resizing one endpoint changes the affected lines. |
-| Input | Hit tests respect the frontmost control. Gesture tests call the capture and completion methods, route Escape and simulate capture loss and disposal. |
-| Lifetime | Collection replacement, missing or duplicate IDs, removal, reload, detachment and a weak-reference check while the collection stays alive. |
+| Geometry | Rectangle intersection and outward normals under rotation, scaling, skew and reflection, plus Bézier tangents, coincident ends and separated paths. |
+| Layout | Real Grid, Canvas, ItemsControl, TreeViewItem, StackPanel and ScrollViewer instances, including a plain UIElement added after load. |
+| Input | Exact modifier checks, an activation key, capture loss, Escape, capture reentrancy, connection filtering, hit tests over a curve and a text editor. |
+| Hierarchy | Independent collapse on both sides, removal and recreation of children, restoration to the same port, nested groups, cycles, duplicate parents and an iterative walk of 50,000 parent records. |
+| Lifetime | Collection replacement, reload, stale selection, duplicate IDs and a weak-reference check while the collection stays alive. |
+| Demo | Both windows load. The checks exercise changes to gesture, line shape and thickness, typed group data, selection, reveal, deletion, Undo, Reset and scrolling. |
 
-## Cost of moving one endpoint
+## Motion measurements
 
-Run `dotnet test --solution WpfLinks.slnx -c Release --no-build --output Detailed`
-and look for `MovingOneEndpointDoesNotArrangeTheHost`. One local run
-took **138.29 ms for 300 synchronous updates** (about 0.46 ms each) after
-30 warmups. The test moves one endpoint among 200 links sharing the
-same source. It checks that the other 199 drawing bounds stay fixed and
-that the host receives no additional arrange passes during the loop.
+Run the tests with `--output Detailed`. These are observations from
+one local Release run. The test data places many endpoints in a small
+area so their centers remain visible.
 
-This measures coordinate calculation and updating retained WPF drawings
-on the UI thread. It excludes presentation, compositor latency and human
-input. It gives no frame-rate guarantee. The library coalesces changes
-until the next rendering event and removes its callback after that
-frame. A pointer-only update draws the preview. Moving a transform
-recalculates link coordinates and reuses unchanged drawings. Layout
-can require a new visual tree scan, particularly for plain UIElement
-endpoints or unresolved IDs.
+| Visible links | Change per update | Updates | Total | Mean |
+| ---: | --- | ---: | ---: | ---: |
+| 200 | One destination translates | 300 | 1.93 ms | 0.006 ms |
+| 1,000 | Two named destination ports share a transform | 300 | 4.12 ms | 0.014 ms |
+| 1,000 | One moving source port feeds every link | 30 | 106.29 ms | 3.543 ms |
+
+Each loop warms up first. The tests change a transform, call the
+synchronous refresh method, check the resulting positions and verify
+that the host did not receive another arrange pass. Timings include
+coordinate calculations and updates to retained drawings. They exclude
+frame presentation, compositor latency and physical input. They cannot
+predict the frame rate of a particular application.
+
+The overlay batches changes until the next rendering event and removes
+the callback after that frame. Moving the pointer updates the guide.
+A transform change marks affected IDs and the links incident to them.
+A layout change can require measuring all visible endpoints. Changes to
+the hierarchy, endpoint IDs or collection can require a new index.
+Picking a curve checks bounds before testing the actual stroke.
 
 ## Manual follow-up
 
-Use the demo to try a real Shift-drag, Escape during a drag, dropping
-on blank space and changing focus mid-drag. Confirm that normal typing,
-selection, combo box interaction and mouse-wheel scrolling still work.
-This physical input pass remains open. Automated checks do not cover
-hardware input, crossing monitors with different DPI settings, arbitrary
-clip geometries, virtualized recycling, popups, separate HWNDs, touch
-or stylus input.
+Use the explorer to try a real drag, Escape, blank drops and switching
+focus mid-gesture. Check typing, text selection, combo boxes and mouse
+wheel input in the audio example. Repeat on displays with different
+DPI settings and on the target application's own control templates.
+
+The automated suite exercises WPF methods and routed events. The physical
+mouse pass remains open. Custom clip shapes, virtualized container
+recycling, cross-window links, popups, stylus and touch are unverified.
