@@ -39,6 +39,14 @@ public sealed class Port : Freezable
     public static readonly DependencyProperty SymbolProperty =
         DependencyProperty.Register(nameof(Symbol), typeof(Geometry), typeof(Port));
 
+    /// <summary>Identifies the optional visual template for this port.</summary>
+    public static readonly DependencyProperty TemplateProperty =
+        DependencyProperty.Register(nameof(Template), typeof(DataTemplate), typeof(Port));
+
+    /// <summary>Gets or sets the decorative template. Null uses the host default.
+    /// The template receives this port as its data context.</summary>
+    public DataTemplate? Template { get => (DataTemplate?)GetValue(TemplateProperty); set => SetValue(TemplateProperty, value); }
+
     /// <summary>Identifies the connector brush.</summary>
     public static readonly DependencyProperty FillProperty =
         DependencyProperty.Register(nameof(Fill), typeof(Brush), typeof(Port));

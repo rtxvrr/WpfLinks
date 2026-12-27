@@ -139,6 +139,14 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
         }
     }
 
+    internal bool CanMorphTo(LinkRoute target) =>
+        Start == target.Start && End == target.End && Steps == null && target.Steps == null &&
+        Custom == null && target.Custom == null;
+
+    internal LinkRoute MorphTo(LinkRoute target, double progress) => new(Start,
+        Control1 + (target.Control1 - Control1) * progress,
+        Control2 + (target.Control2 - Control2) * progress, End);
+
     public StreamGeometry Geometry()
     {
         var geometry = new StreamGeometry();

@@ -65,8 +65,6 @@ internal sealed partial class LinkAdorner
 
     private static void SetEmphasis(Line line, bool emphasize)
     {
-        double opacity = emphasize ? 1 : .15;
-        if (line.Visual.Opacity != opacity)
-            line.Visual.Opacity = opacity;
+        line.Emphasize(emphasize ? 1 : .15);
     }
 }

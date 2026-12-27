@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace WpfLinks;
@@ -31,7 +33,7 @@ internal sealed class PortScene
     // Structural changes get a full pass. During a transform only the affected
     // endpoints call Update, including those moving into or out of a viewport.
     internal void Update(UIElement owner, string id, Anchor? bounds, PortCollection ports, Brush stroke,
-        Rect viewport, Brush? paper = null)
+        Rect viewport, Brush? paper = null, DataTemplate? template = null)
     {
         ids.Clear();
         for (int i = 0; i < ports.Count; i++)
@@ -52,7 +54,7 @@ internal sealed class PortScene
                 markers.Add(key, marker);
                 Visual.Children.Add(marker.Visual);
             }
-            marker.Update(owner, position, paper == null ? port.Fill ?? stroke : stroke, port.Radius, paper, port.Symbol);
+            marker.Update(owner, position, paper == null ? port.Fill ?? stroke : stroke, port, paper, template);
         }
     }
 
@@ -70,6 +72,12 @@ internal sealed class PortScene
     {
         if (markers.Remove(key, out var marker))
             Visual.Children.Remove(marker.Visual);
+    }
+
+    internal void Clear()
+    {
+        markers.Clear();
+        Visual.Children.Clear();
     }
 
     internal Attachment? Find(EndpointKey key) => markers.GetValueOrDefault(key)?.Anchor;
@@ -139,14 +147,16 @@ internal sealed class PortScene
         internal Attachment Anchor { get; private set; }
         internal double Radius { get; private set; }
         internal bool Current { get; set; }
-        internal double Clearance => symbol == null || paper != null ? Radius : Math.Sqrt(2) * Radius;
+        internal double Clearance => presenter == null && (symbol == null || paper != null) ? Radius : Math.Sqrt(2) * Radius;
+        private ContentPresenter? presenter;
+        private DrawingVisual? feedback;
         private Brush? fill, paper;
         private bool unavailable;
         private Geometry? symbol;
         private Rect symbolBounds;
 
-        internal void Update(UIElement owner, Attachment anchor, Brush brush, double radius, Brush? background,
-            Geometry? shape)
+        internal void Update(UIElement owner, Attachment anchor, Brush brush, Port port, Brush? background,
+            DataTemplate? fallback)
         {
             Current = true;
             Owner = owner;
@@ -154,8 +164,12 @@ internal sealed class PortScene
                 Visual.Offset = (Vector)anchor.Position;
             Anchor = anchor;
             bool disabled = !owner.IsEnabled || !owner.IsHitTestVisible;
+            var radius = port.Radius;
+            var shape = port.Symbol;
+            var template = background == null ? port.Template ?? fallback : null;
+            bool changed = SetTemplate(template, port, disabled);
             var bounds = shape?.Bounds ?? Rect.Empty;
-            if (Radius == radius && fill == brush && paper == background && disabled == unavailable &&
+            if (!changed && Radius == radius && fill == brush && paper == background && disabled == unavailable &&
                 symbol == shape && symbolBounds.Equals(bounds))
                 return;
             symbol = shape;
@@ -167,9 +181,54 @@ internal sealed class PortScene
             Draw();
         }
 
+        private bool SetTemplate(DataTemplate? template, Port port, bool disabled)
+        {
+            if (template == null)
+            {
+                if (presenter == null)
+                    return false;
+                Visual.Children.Remove(presenter);
+                Visual.Children.Remove(feedback!);
+                feedback = null;
+                presenter = null;
+                return true;
+            }
+
+            if (presenter == null)
+            {
+                presenter = new ContentPresenter
+                {
+                    IsHitTestVisible = false,
+                    Focusable = false,
+                    ClipToBounds = true
+                };
+                KeyboardNavigation.SetTabNavigation(presenter, KeyboardNavigationMode.None);
+                // The validation marks must cover even an opaque template.
+                using (Visual.RenderOpen()) { }
+                Visual.Children.Add(presenter);
+                feedback = new DrawingVisual();
+                Visual.Children.Add(feedback);
+            }
+
+            if (presenter.ContentTemplate == template && ReferenceEquals(presenter.Content, port) &&
+                Radius == port.Radius && unavailable == disabled)
+                return false;
+
+            presenter.ContentTemplate = template;
+            presenter.Content = port;
+            presenter.Opacity = disabled ? .45 : 1;
+            double radius = port.Radius;
+            // DrawingVisual does not arrange framework children. Give each
+            // presenter a fixed slot and move only the marker on transforms.
+            var slot = new Rect(-radius, -radius, 2 * radius, 2 * radius);
+            presenter.Measure(slot.Size);
+            presenter.Arrange(slot);
+            return true;
+        }
+
         private void Draw()
         {
-            using var drawing = Visual.RenderOpen();
+            using var drawing = (feedback ?? Visual).RenderOpen();
             if (paper != null)
             {
                 double outer = Radius + 3;
@@ -197,7 +256,7 @@ internal sealed class PortScene
                     drawing.DrawEllipse(null, edge, default, outer, outer);
                 return;
             }
-            if (symbol != null && symbolBounds.Width > 0 && symbolBounds.Height > 0 &&
+            if (presenter == null && symbol != null && symbolBounds.Width > 0 && symbolBounds.Height > 0 &&
                 Compatibility.IsFinite(symbolBounds.Width) && Compatibility.IsFinite(symbolBounds.Height))
             {
                 double scale = 2 * Radius / Math.Max(symbolBounds.Width, symbolBounds.Height);
@@ -206,7 +265,7 @@ internal sealed class PortScene
                 drawing.DrawGeometry(fill, new Pen(Outline.Brush, Outline.Thickness / scale), symbol);
                 drawing.Pop();
             }
-            else
+            else if (presenter == null)
                 drawing.DrawEllipse(fill, Outline, default, Radius, Radius);
             if (ring == null)
                 return;

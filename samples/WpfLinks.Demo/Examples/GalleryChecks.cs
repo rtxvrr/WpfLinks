@@ -49,6 +49,7 @@ internal static partial class DemoCheck
             await CheckAudit(gallery);
             await CheckContacts(gallery, input);
             await CheckRoutes(gallery);
+            await CheckMotion(gallery);
             await CheckMaze(gallery);
             await CheckBridge(gallery);
             await CheckBranch(gallery);
