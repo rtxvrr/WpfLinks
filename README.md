@@ -8,7 +8,7 @@ templates and view models. A shared ancestor draws the paths and an
 
 [Quick start](docs/quickstart.md) · [24 interactive examples](docs/gallery.md) ·
 [Supported targets](docs/compatibility.md) · [API contract](docs/contract.md) ·
-[Verification](docs/verification.md)
+[Verification](docs/verification.md) · [Changes in 1.0](docs/changes.md)
 
 ## Try the patch bay
 

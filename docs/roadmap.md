@@ -5,8 +5,7 @@ order. The [task register](tasks.md) maps their implementations to Git
 branches. The 1.0 line integrates all eight original stages and adds
 [virtual item views](adapters.md), [group selection](identity.md),
 [templates and motion](motion.md) and a [runnable starter](quickstart.md).
-Features
-under `WpfLinks.Experimental` remain opt-in. The application-specific
+Features under `WpfLinks.Experimental` remain opt-in. The application-specific
 file format, undo policy, asynchronous service simulation and SVG writer
 live in the demo.
 

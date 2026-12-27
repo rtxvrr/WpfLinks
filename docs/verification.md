@@ -65,6 +65,10 @@ separately on one intentional failure and one clean document.
   recycling, duplicate IDs, viewport transforms and explicit group notifications.
 - [Multi-selection](identity.md) reloads parallel connections in a different
   order. The tests reject ambiguous IDs and a changed batch before commit.
+- Reentrant edits change a record that occurs twice in one projection,
+  including the case with two collection listeners. A prior collection's last
+  notification cannot clear a selection on a replacement host. An already
+  queued frame cannot recreate a detached overlay.
 - [Motion](motion.md) uses a controlled clock for in-flight picks, export,
   template changes, cancellation on unload and disabling motion in contrast mode.
 - [Shared source](profiling.md) forces every visible path to move and checks the

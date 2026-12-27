@@ -21,7 +21,7 @@ public partial class App : Application
         else if (e.Args is ["--audio"])
             DemoSize.Open(new MainWindow());
         else if (e.Args is ["--examples", ..])
-            DemoSize.Open(new GalleryWindow(e.Args.Length > 1 ? e.Args[1] : "data"));
+            DemoSize.Open(new GalleryWindow(e.Args.Length > 1 ? e.Args[1] : "patch"));
         else
             DemoSize.Open(new ExplorerWindow(stress: e.Args is not ["--studio"]));
     }

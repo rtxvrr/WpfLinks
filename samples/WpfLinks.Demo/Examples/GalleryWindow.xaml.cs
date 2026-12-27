@@ -86,7 +86,7 @@ public partial class GalleryWindow : Window
 
     private readonly Dictionary<string, UserControl> pages = [];
 
-    public GalleryWindow(string key = "data")
+    public GalleryWindow(string key = "patch")
     {
         InitializeComponent();
         DemoPalette.ApplyTo(this);

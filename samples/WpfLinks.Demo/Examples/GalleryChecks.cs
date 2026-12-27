@@ -38,6 +38,7 @@ internal static partial class DemoCheck
         ShowOffScreen(gallery);
         try
         {
+            Require(gallery.Body.Content is PatchPage, "The gallery did not open the README example.");
             var patch = await Page<PatchPage>(gallery, "patch");
             await patch.Check();
             await CheckRecords(gallery);
