@@ -27,7 +27,7 @@ jobs:
       - name: Run a stable client with the current library
         shell: pwsh
         run: ./eng/Test-Api.ps1
-      - run: dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
+      - run: dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check-input
       - name: Verify reproducible package
         shell: pwsh
         run: |

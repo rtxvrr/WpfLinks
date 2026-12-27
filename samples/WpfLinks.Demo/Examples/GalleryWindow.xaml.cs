@@ -15,6 +15,9 @@ public partial class GalleryWindow : Window
         new("rows", "Variable rows",
             "50,000 virtual rows wrap and expand. Jump to a row to connect it to Preview. Shift-drag to add another destination.",
             () => new VariableRowsPage()),
+        new("grid", "DataGrid cells",
+            "Click an OUT port, then an IN port. Sort or filter the grid, then use Show both cells to find a link by its original IDs.",
+            () => new GridPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

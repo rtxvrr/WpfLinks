@@ -163,7 +163,7 @@ internal sealed partial class LinkAdorner
 
     // Parameter speed varies across route shapes. Keep handles near their
     // ports without covering the normal drag target.
-    private static Point Inset(LinkRoute route, bool start)
+    private Point Inset(LinkRoute route, bool start)
     {
         var origin = start ? route.Start : route.End;
         double low = 0, high = .28;
@@ -175,6 +175,21 @@ internal sealed partial class LinkAdorner
             else
                 high = t;
         }
-        return route.At(start ? high : 1 - high);
+        // A cell's port can be next to a scroll bar or row header. A handle
+        // on that control would be visible but could not receive the gesture.
+        var session = Links.Session(host);
+        var point = route.At(start ? high : 1 - high);
+        if (session == null)
+            return point;
+        double step = Compatibility.Clamp(8 / Math.Max(1, (route.End - route.Start).Length), .01, .05);
+        for (double t = high; t < .44; t += step)
+        {
+            var candidate = route.At(start ? t : 1 - t);
+            if (session.CanStartHandle(candidate) &&
+                session.CanStartHandle(candidate + new Vector(5, 0)) &&
+                session.CanStartHandle(candidate - new Vector(5, 0)))
+                return candidate;
+        }
+        return point;
     }
 }

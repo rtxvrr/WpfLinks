@@ -52,3 +52,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 044 | Verify editing across WPF targets | 0.2.0 | Exercise the editing API from a packaged XAML client and document the new gestures, rules and validation limits. |
 | 045 | Bind and save domain records | 0.2.0 | Project observable application records into links and round-trip stable IDs, ports and style keys in the demo. |
 | 046 | Track variable row heights | 0.2.0 | Keep a measured height index, rediscover the scroll owner after a template swap and check the port alignment of 50,000 virtual rows. |
+| 047 | Connect editable grid cells | 0.2.0 | Keep cell ports tied to record IDs across sorting, filtering, column freezing and recycling while preserving normal editing. |

@@ -163,7 +163,7 @@ internal sealed class LinkSession : IDisposable
             overlay.GetHandle(true) is { } a && overlay.GetHandle(false) is { } b)
         {
             double first = (point - a).LengthSquared, second = (point - b).LengthSquared;
-            if (Math.Min(first, second) <= 81 && Hit(point) == null && IsGap(point) &&
+            if (Math.Min(first, second) <= 81 && CanStartHandle(point) &&
                 BeginReconnect(first <= second, point))
             {
                 e.Handled = true;
@@ -212,6 +212,9 @@ internal sealed class LinkSession : IDisposable
             return null;
         return overlay.HitLink(point);
     }
+
+    internal bool CanStartHandle(Point point) => new Rect(host.RenderSize).Contains(point) &&
+        Hit(point) == null && IsGap(point);
 
     internal bool SelectAt(Point point)
     {

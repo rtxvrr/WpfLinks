@@ -21,7 +21,7 @@ internal static partial class DemoCheck
         return (T)window.Body.Content;
     }
 
-    private static async Task CheckGallery(bool quick)
+    private static async Task CheckGallery(bool quick, bool input)
     {
         var gallery = new GalleryWindow();
         ShowOffScreen(gallery);
@@ -29,6 +29,7 @@ internal static partial class DemoCheck
         {
             await CheckRecords(gallery);
             await CheckRows(gallery, quick ? 4 : 100);
+            await CheckGrid(gallery, input);
         }
         finally { gallery.Close(); }
     }

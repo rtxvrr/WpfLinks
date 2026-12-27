@@ -22,7 +22,7 @@ internal static partial class DemoCheck
         window.Show();
     }
 
-    internal static void Run(MainWindow window, bool quick)
+    internal static void Run(MainWindow window, bool quick, bool input)
     {
         window.ContentRendered += Verify;
         ShowOffScreen(window);
@@ -63,7 +63,7 @@ internal static partial class DemoCheck
                 HistoryCheck.Run();
                 await CheckExplorer();
                 await CheckStress();
-                await CheckGallery(quick);
+                await CheckGallery(quick, input);
                 Application.Current.Shutdown(0);
             }
             catch (Exception error)
