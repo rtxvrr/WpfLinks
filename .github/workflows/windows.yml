@@ -31,6 +31,7 @@ jobs:
         shell: pwsh
         run: ./eng/Test-Upgrade.ps1
       - run: dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check-input
+      - run: dotnet run --project samples/WpfLinks.QuickStart -c Release --no-build -- --check
       - name: Check static XAML fixtures
         shell: pwsh
         run: |
@@ -59,6 +60,9 @@ jobs:
         id: package
         shell: pwsh
         run: ./eng/Verify-Package.ps1
+      - name: Run the documentation against the package
+        shell: pwsh
+        run: ./eng/Test-Documentation.ps1
       - name: Check Framework, Core and Windows consumers
         shell: pwsh
         run: ./eng/Test-Consumers.ps1 -Set Windows

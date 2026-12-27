@@ -1,4 +1,4 @@
-# Verifying 0.2.0
+# Verifying 1.0
 
 ## Environment
 
@@ -43,7 +43,7 @@ separately on one intentional failure and one clean document.
 | Drag assistance | Advance the timer in tests. Check the nearest scroll viewer, edge speed, recycled IDs, nested expansion, cancellation, timer cleanup and rollback after a rejected drop. |
 | Hierarchy | Independent collapse on both sides, removal and recreation of children, restoration to the same port, nested groups, cycles, duplicate parents and an iterative walk of 50,000 parent records. |
 | Lifetime | Two windows, 100 reloads and collection replacements. Verify subscriptions and collection of retired sessions, transforms, publishers and containers. |
-| Compatibility | Compare 27 public signatures in six builds. Compile a .NET 10 client with v0.1.0, substitute the new DLL, check the unchanged client and load its XAML. |
+| Compatibility | Compare 607 entries in the supported surface across six assemblies and preserve the original 27 signatures. Swap DLLs under a v0.1.0 client and three clients built against the 0.2 development snapshot. |
 | Workload | Compare [recycling costs](profiling.md), 5,000 parent additions, 300 preview moves and 10,000 seeded hit tests. |
 | Demo | Three windows load. Verify five shapes and group links. Select Feed 1, recycle its row, connect to Output 2500, undo, then compare the original sequence by reference. Separately undo and redo 50 mixed edits. |
 | Data and files | Replace and release observed items, rebind a collection and restore a missing port. Round-trip a document and reject malformed input before replacing records. |
@@ -53,8 +53,27 @@ separately on one intentional failure and one clean document.
 | Styling | Compare label placement against a densely sampled reference. Check markers at short turns, both directions, five shapes and two scales. Restyle one record and count one drawing change. |
 | Operations | Preview 100 proposals, deliver out-of-order replies, compare stable and anonymous records, trace a cycle and verify issue counts over 5,000 sources. |
 | Routing | Try two custom builders and an invalid result. Move walls 24 times, close the corridor and release a stale answer. Count one crossing and 100 selectable branches. Scroll and resize editable waypoints. |
-| Export | Parse geometry-only SVG from 15 examples, 200 paths of each built-in shape and a clipped crossing. Compare repeated bytes across cultures. Allow one caption and hide it with its route. |
+| Export | Parse geometry-only SVG from single-host gallery examples, 200 paths of each built-in shape and a clipped crossing. Compare repeated bytes across cultures. Allow one caption and hide it with its route. |
 | Diagnostics | Repair three live declarations, run static checks on separate hosts and dynamic values, and reject malformed XML, DTDs and oversized input. |
+
+## Checks added for 1.0
+
+- [Two lists](../samples/WpfLinks.QuickStart) resolve a visible line, follow an edge
+  continuation to row 1,000 and add a connection by named ports.
+- [Nested views](adapters.md) collapse three levels on both sides, reverse the
+  view, apply a filter, then reveal both original ports. Other fixtures cover
+  recycling, duplicate IDs, viewport transforms and explicit group notifications.
+- [Multi-selection](identity.md) reloads parallel connections in a different
+  order. The tests reject ambiguous IDs and a changed batch before commit.
+- [Motion](motion.md) uses a controlled clock for in-flight picks, export,
+  template changes, cancellation on unload and disabling motion in contrast mode.
+- [Shared source](profiling.md) forces every visible path to move and checks the
+  number of actual redraws. A randomized comparison checks incremental updates
+  against a freshly built projection after each replacement.
+
+Use `dotnet test --solution WpfLinks.slnx -c Release --no-build --filter-not-trait "Category=Capture"`
+on a busy desktop. Leave input capture cases and the demo's `--check-input`
+to a free desktop or Windows CI.
 
 ## Compare scroll loads
 

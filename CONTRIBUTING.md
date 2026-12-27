@@ -35,6 +35,7 @@ $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
 dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
 Get-FileHash artifacts/WpfLinks.1.0.0.nupkg
 ./eng/Verify-Package.ps1
+./eng/Test-Documentation.ps1
 ./eng/Test-Consumers.ps1
 ```
 
@@ -60,6 +61,11 @@ adds the other Framework versions and archived runtime packages with
 `-Set Windows`. The `-Set Next` pass needs SDK 11.0.101. Details are in
 the [compatibility matrix](docs/compatibility.md). To select a different
 package folder, pass `-Directory` to both scripts.
+
+The documentation check compiles the README examples and the two-list sample
+against the local package. Use `./eng/Record-Examples.ps1` to regenerate the
+two patch bay GIFs from the demo's offscreen WPF visual tree. This optional
+step needs FFmpeg and ffprobe. It reads no desktop pixels.
 
 Run packaging in a fresh PowerShell session at the clean commit you want
 to distribute. The SDK uses `SOURCE_DATE_EPOCH` for the ZIP entry times.

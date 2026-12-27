@@ -88,3 +88,61 @@ bands measured only the cost of filtering bounding boxes. The scan took
 19.27 µs. That would need about 12 lookups per rebuild to break even in
 this fixture before exact stroke checks. The current click-driven path
 keeps the active list and avoids a second index on every geometry change.
+
+## Move a shared endpoint
+
+Open **Examples → Shared source**. Load the graph and choose **Start motion**.
+The host moves a single source with a render transform. Every visible path
+has to follow that source. The panel times the transform and the synchronous
+`Links.Synchronize` call over 120 rendering callbacks. Pause and choose
+**Recolor one** to change one record at a fixed collection position.
+
+The automated fixture uses 100,000 records, 200 or 1,000 distinct visible
+destinations and one source. The remaining records have no live endpoints.
+It verifies a redraw of each active line on each step. For a longer run use
+the following commands in PowerShell from the root of a Release build.
+
+```powershell
+$env:WPFLINKS_PROFILE = '1'
+$env:WPFLINKS_SOAK = '1800'
+dotnet test --solution WpfLinks.slnx -c Release --no-build --filter-method '*MeasuresSharedEndpointMotion' --output Detailed
+Remove-Item Env:WPFLINKS_PROFILE, Env:WPFLINKS_SOAK
+```
+
+With profiling enabled each case has 12 warm-ups and 300 timed samples.
+The duration in seconds applies only to the 1,000-path case, after timing.
+The sustained pass drains the dispatcher after each step, waits 25 ms and
+samples managed memory after collection each minute. It checks retained
+drawing count separately. The pause, dispatcher and garbage collection
+are outside the timing samples.
+
+On the same Windows x64 development machine, the library at `ca2f20a`
+gave the following results with .NET 10.0.12. The window was offscreen.
+The longer stress pass was running in a separate process during these
+measurements. Timings are descriptive, with no fixed threshold in CI.
+
+| Action | Paths | p50 ms | p95 ms | p99 ms | Median allocated bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rebind 40 rows, unchanged geometry | 40 | 0.207 | 0.282 | 0.318 | 26,336 |
+| Translate one shared source | 200 | 0.927 | 1.148 | 1.481 | 191,208 |
+| Translate one shared source | 1,000 | 1.417 | 5.195 | 8.898 | 888,808 |
+
+The first row uses the recycling protocol above with 100,000 links. The
+other two include setting the transform and redrawing every active path.
+All three exclude GPU presentation and the layout cost of a consumer's
+item templates. Compare with the application's own frame intervals under
+the same scroll, DPI, styling and selection workload.
+
+## Replace one record
+
+For a changed style, the renderer can retain the collection position,
+incident lists and all other path drawings. For a different endpoint,
+the fast path requires a flat, unambiguous pair with no other parallel
+lanes. A changed group, multiple occurrences of the same instance or an
+active transition can need a full projection. A selected record that
+is replaced may require an ID lookup across the model.
+
+`LinkSource<T>` indexes observed instances on the first property notification
+after a structural edit. A second notification for the same object visits
+only its positions in the source. Keep projection callbacks inexpensive.
+Use a single reset for a bulk reload and synchronize only after the batch.

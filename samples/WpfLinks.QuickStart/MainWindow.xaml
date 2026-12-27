@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<Window x:Class="WpfLinks.QuickStart.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
+        Title="WpfLinks · Two lists" Width="800" Height="490" MinWidth="580" MinHeight="350" FontSize="15">
+    <Window.Resources>
+        <wl:PortCollection x:Key="Send"><wl:Port Id="out" Side="Right" /></wl:PortCollection>
+        <wl:PortCollection x:Key="Receive"><wl:Port Id="in" Side="Left" /></wl:PortCollection>
+        <Style TargetType="ListBox">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,18" TextWrapping="Wrap"
+                   Text="Shift-drag between ports. Select a line or pick a link below to find both rows." />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
+            <Button DockPanel.Dock="Right" Content="_Show both ends" Padding="16,5" Margin="12,0,0,0"
+                    Click="ShowBoth" />
+            <ComboBox x:Name="Picker" ItemsSource="{Binding Routes}" AutomationProperties.Name="Connection"
+                      VerticalContentAlignment="Center" SelectedIndex="0">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock><Run Text="{Binding Source, Mode=OneWay}" /> → <Run Text="{Binding Target, Mode=OneWay}" /></TextBlock>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </DockPanel>
+        <Grid x:Name="Host" Background="Transparent" Focusable="True" wl:Links.Connections="{Binding Routes}"
+              wl:Links.SelectedLink="{Binding SelectedItem, ElementName=Picker, Mode=TwoWay}"
+              wl:Links.ShowOffscreenLinks="True" wl:Links.AllowReconnect="True" wl:Links.AutoScroll="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition /><ColumnDefinition Width="150" /><ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <ListBox x:Name="Inputs" ItemsSource="{Binding Inputs}" AutomationProperties.Name="Inputs">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,1,14,1" Padding="12" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+                                wl:Links.Id="{Binding}" wl:Links.Ports="{StaticResource Send}">
+                            <TextBlock Text="{Binding}" Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <ListBox Grid.Column="2" x:Name="Outputs" ItemsSource="{Binding Outputs}" AutomationProperties.Name="Outputs">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="14,1,0,1" Padding="12" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+                                wl:Links.Id="{Binding}" wl:Links.Ports="{StaticResource Receive}">
+                            <TextBlock Text="{Binding}" Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </DockPanel>
+</Window>

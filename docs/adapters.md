@@ -105,7 +105,9 @@ leave already expanded ancestors open.
 ## View requirements
 
 - Use vertical, single-column ordering with a common left or right edge
-  for declared ports. ListBox and ListView use WPF's `ScrollIntoView`.
+  for declared ports. ListBox and ListView prefer the current view index
+  and fall back to WPF's `ScrollIntoView`. Use distinct item equality for
+  native scrolling, especially in DataGrid.
   The adapter supports variable row heights and uses a visible endpoint
   as the reference for a continuation. A viewport without a visible
   endpoint cannot supply a reliable boundary.

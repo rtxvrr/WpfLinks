@@ -2,7 +2,10 @@
 
 The [backlog](backlog.md) records all 48 proposals in dependency
 order. The [task register](tasks.md) maps their implementations to Git
-branches. The 0.2.0 candidate contains work from every stage. Features
+branches. The 1.0 line integrates all eight original stages and adds
+[virtual item views](adapters.md), [group selection](identity.md),
+[templates and motion](motion.md) and a [runnable starter](quickstart.md).
+Features
 under `WpfLinks.Experimental` remain opt-in. The application-specific
 file format, undo policy, asynchronous service simulation and SVG writer
 live in the demo.
@@ -23,19 +26,25 @@ live in the demo.
 Projection maps the logical records to their current group endpoints and
 lanes. Reusing an item container updates the visual ID map. As long as
 the effective group states, records and bundling mode stay unchanged,
-the existing projection remains valid. An adapter with virtual groups
-still needs to answer state queries for tracked ancestors.
+the existing projection remains valid. The built-in item adapter checks
+newly visible and recently hidden group headers. It polls all tracked
+ancestors when the collection view changes or the application calls
+`Links.Refresh`. A custom adapter may be polled on any index pass.
 
 A full layout refresh measures realized endpoints. An incident index
 yields routes with a visible end. The previous drawing order identifies
 routes to retire. The overlay retains a drawing per visible path, a guide,
 a separate port layer and at most 64 cleared spare drawings. Moving a
-transform only visits its incident paths. Selection restyles at most the
-old and new visible owners. Moving a guide on an unchanged surface leaves
+transform normally visits its incident paths. With item views and edge
+continuations, a viewport transform refreshes visible paths because a
+recycled end has no container to observe. Single selection restyles the
+old and new owners. Moving a guide on an unchanged surface leaves
 committed paths untouched.
 
-Initial indexing, editing the graph and changing collapse states can
-still take time proportional to the model. A single visible endpoint
+A style-only record replacement can reuse the projection. A flat pair can
+also move in place when neither pair shares a lane. Ambiguous instances,
+trunks, active transitions, group moves and lane changes use a full rebuild.
+Initial indexing and collapse changes can take time proportional to the model. A single visible endpoint
 may also have many incident records. See [measurements](profiling.md)
 for the workload and [diagnostics](visibility.md) for individual paths.
 

@@ -6,7 +6,7 @@ $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup
 $package = Get-Item -LiteralPath (Join-Path $Directory "WpfLinks.$version.nupkg")
 
 $expected = @{
-    'README.md' = 'README.md'
+    'README.md' = 'docs/package.md'
     'NOTICE.md' = 'NOTICE.md'
     'LICENSE' = 'LICENSE'
 }

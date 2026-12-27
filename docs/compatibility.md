@@ -52,7 +52,9 @@ between those families.
 version from an isolated feed. The test compares DLL hashes with the
 expected package entry, loads a TextBox and Button with named ports,
 checks a curve and a rounded step, and deletes the selected record
-through a two-way binding. The same check runs on each consumer target.
+through a two-way binding. Each client also loads a port template, restores
+multi-selection after replacing an instance, requests a row by ID and
+disposes the adapter. The same check runs on each consumer target.
 The full regression suite and the load-test application target .NET 10.
 
 - Framework 4.x applications run on the Windows runner's installed CLR 4.
