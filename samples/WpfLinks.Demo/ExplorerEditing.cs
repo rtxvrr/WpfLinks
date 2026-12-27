@@ -12,13 +12,36 @@ public partial class ExplorerWindow
     {
         Links.SetNewLinkId(Surface, () => $"L{++sequence:D3}");
         Links.SetValidator(Surface, ValidateEdit);
+        Links.SetEndpointExists(Surface, EndpointExists);
+        Links.SetHintFilter(Surface, CheckTarget);
         PairPicker.SelectionChanged += (_, _) => UpdateRules();
         DirectionPicker.SelectionChanged += (_, _) => UpdateRules();
         CapacityPicker.SelectionChanged += (_, _) => UpdateRules();
-        LockToggle.Checked += (_, _) => Links.ClearResult(Surface);
-        LockToggle.Unchecked += (_, _) => Links.ClearResult(Surface);
+        LockToggle.Checked += (_, _) => UpdateRules();
+        LockToggle.Unchecked += (_, _) => UpdateRules();
         UpdateRules();
     }
+
+    private bool EndpointExists(string id, string? port)
+    {
+        // The model still owns a row after WPF recycles its container.
+        if (groups.ContainsKey(id))
+            return port == "Group";
+        if (id == "Studio camera")
+            return port is "Video" or "Audio";
+        return inputs.Contains(id) && port == "Out" || outputs.Contains(id) && port == "In";
+    }
+
+    private LinkValidation CheckTarget(Link proposal)
+    {
+        if (History.IsLocked)
+            return LinkValidation.Reject("locked", "Unlock edits to connect these ports.");
+        return ConnectionFilter(proposal)
+            ? LinkValidation.Allowed
+            : LinkValidation.Reject("column", "Choose a port in the other column.");
+    }
+
+    private void CancelEdit_Click(object sender, RoutedEventArgs e) => Links.CancelEdit(Surface);
 
     private LinkValidation ValidateEdit(LinkEdit edit)
     {

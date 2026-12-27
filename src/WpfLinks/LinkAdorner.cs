@@ -7,7 +7,7 @@ using System.Windows.Media;
 
 namespace WpfLinks;
 
-internal sealed class LinkAdorner : Adorner, IDisposable
+internal sealed partial class LinkAdorner : Adorner, IDisposable
 {
     private readonly FrameworkElement host;
     private readonly ObservableCollection<Link> links;
@@ -33,9 +33,6 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly List<Transform> expired = [];
     private readonly HashSet<string> moved = new(StringComparer.Ordinal);
     private readonly HashSet<int> affected = [];
-    private UIElement? origin;
-    private string? originPort;
-    private Point pointer;
     private bool pending;
     private bool indexDirty = true;
     private bool projectionDirty = true;
@@ -88,10 +85,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal void Preview(UIElement? element, Point point, string? port = null)
     {
-        origin = element;
-        originPort = port;
-        pointer = point;
-        Schedule();
+        previewDraft = element == null ? null : new LinkDraft(new(Links.GetId(element)!, port));
+        MovePreview(point);
     }
 
     internal void RequestRefresh(bool reindex = false)
@@ -203,6 +198,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             projectionDirty = false;
         }
         Metrics?.Start();
+        var updateTools = positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty;
         var refreshAll = positionsDirty;
         if (refreshAll)
         {
@@ -243,22 +239,9 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         moved.Clear();
         Metrics?.EndDrawing();
 
-        LinkRoute? preview = null;
-        if (origin != null && AdornedElement.IsAncestorOf(origin) && MeasureAnchor(origin) is { } start
-            && (originPort != null || !start.Contains(pointer)))
-        {
-            var from = originPort == null ? Attachment.Automatic(start, pointer) :
-                ports.Find(new EndpointKey(Links.GetId(origin)!, originPort));
-            if (from is { } source)
-            {
-                var target = Links.Session(host)?.Pick(pointer);
-                var snap = target is { PortId: not null } hit && hit.Owner != origin
-                    ? ports.Find(new(Links.GetId(hit.Owner)!, hit.PortId)) : null;
-                preview = LinkRoute.Create(source, snap ?? new Attachment(pointer, -source.Outward),
-                    Links.GetShape(host), Links.GetCurvature(host), surface: host.RenderSize);
-            }
-        }
-        guide.Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
+        if (updateTools)
+            RefreshTools();
+        DrawPreview();
 
         if (refreshAll)
         {
@@ -520,7 +503,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal void EnsureFresh()
     {
-        if (positionsDirty || selectionDirty || moved.Count != 0)
+        if (positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty)
             Refresh();
     }
 
@@ -600,12 +583,6 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
             Index(child);
         }
-    }
-
-    internal bool IsUniquePair(UIElement source, string from, UIElement target, string to)
-    {
-        EnsureFresh();
-        return endpoints.GetValueOrDefault(from) == source && endpoints.GetValueOrDefault(to) == target;
     }
 
     private Anchor? Resolve(string id)

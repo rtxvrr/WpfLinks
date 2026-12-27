@@ -29,7 +29,7 @@ public partial class ExplorerWindow
         Heading.Text = "5,000 rows";
         LeftCaption.Text = "SOURCES    /    2,500";
         RightCaption.Text = "DESTINATIONS    /    2,500";
-        StressActions.Visibility = ScrollTools.Visibility = Visibility.Visible;
+        StressActions.Visibility = ScrollTools.Visibility = JumpTools.Visibility = Visibility.Visible;
         StudioLeft.Visibility = StudioRight.Visibility = Visibility.Collapsed;
         StudioLeft.Content = StudioRight.Content = null;
         left = new StressColumn(StressLeft, Sources);
@@ -71,6 +71,7 @@ public partial class ExplorerWindow
 
     private void Generate(bool dense)
     {
+        Links.CancelEdit(Surface);
         Links.ClearResult(Surface);
         var links = StressData.Generate(Sources, Destinations, ++seed, dense);
         Connections.Clear();
@@ -84,6 +85,22 @@ public partial class ExplorerWindow
     private void Dense_Click(object sender, RoutedEventArgs e) => Generate(true);
     private void Collapse_Click(object sender, RoutedEventArgs e) => ExpandAll(false);
     private void Expand_Click(object sender, RoutedEventArgs e) => ExpandAll(true);
+
+    private void JumpEnd_Click(object sender, RoutedEventArgs e)
+    {
+        StopScrolling();
+        Reveal("Feed 2500");
+        Reveal("Output 2500");
+        left?.Show("Feed 2500");
+        right?.Show("Output 2500");
+    }
+
+    private void JumpTop_Click(object sender, RoutedEventArgs e)
+    {
+        StopScrolling();
+        left?.Viewer.ScrollToTop();
+        right?.Viewer.ScrollToTop();
+    }
 
     private void QueueBundleUpdate()
     {

@@ -52,7 +52,7 @@ public static partial class Links
 
     /// <summary>Identifies the <see cref="GetHintFilter"/> attached property.</summary>
     public static readonly DependencyProperty HintFilterProperty = DependencyProperty.RegisterAttached(
-        "HintFilter", typeof(Func<Link, LinkValidation>), typeof(Links), new PropertyMetadata(null));
+        "HintFilter", typeof(Func<Link, LinkValidation>), typeof(Links), new PropertyMetadata(null, GestureChanged));
 
     /// <summary>Gets the lightweight preview filter, which never runs during commit.</summary>
     public static Func<Link, LinkValidation>? GetHintFilter(FrameworkElement host) => (Func<Link, LinkValidation>?)host.GetValue(HintFilterProperty);
@@ -63,7 +63,7 @@ public static partial class Links
 
     /// <summary>Identifies the <see cref="GetUniqueness"/> attached property.</summary>
     public static readonly DependencyProperty UniquenessProperty = DependencyProperty.RegisterAttached(
-        "Uniqueness", typeof(LinkUniqueness), typeof(Links), new PropertyMetadata(LinkUniqueness.Undirected),
+        "Uniqueness", typeof(LinkUniqueness), typeof(Links), new PropertyMetadata(LinkUniqueness.Undirected, GestureChanged),
         value => value is LinkUniqueness mode && Enum.IsDefined(typeof(LinkUniqueness), mode));
 
     /// <summary>Gets the policy for repeated endpoint pairs.</summary>
@@ -75,7 +75,7 @@ public static partial class Links
 
     /// <summary>Identifies the <see cref="GetPortRules"/> attached property.</summary>
     public static readonly DependencyProperty PortRulesProperty = DependencyProperty.RegisterAttached(
-        "PortRules", typeof(Func<string, string?, PortRule?>), typeof(Links), new PropertyMetadata(null));
+        "PortRules", typeof(Func<string, string?, PortRule?>), typeof(Links), new PropertyMetadata(null, GestureChanged));
 
     /// <summary>Gets the rule provider by element and port ID, including virtualized rows.</summary>
     public static Func<string, string?, PortRule?>? GetPortRules(FrameworkElement host) => (Func<string, string?, PortRule?>?)host.GetValue(PortRulesProperty);

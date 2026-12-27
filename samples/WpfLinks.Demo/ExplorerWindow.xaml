@@ -319,6 +319,9 @@
             <Grid x:Name="Surface" Background="Transparent" Focusable="True"
                   wl:Links.Connections="{Binding Connections}" wl:Links.Parents="{Binding Parents}"
                   wl:Links.AllowElementDrag="{Binding IsChecked, ElementName=BodyToggle}"
+                  wl:Links.TwoStep="{Binding IsChecked, ElementName=TwoStepToggle}"
+                  wl:Links.AllowReconnect="{Binding IsChecked, ElementName=ReconnectToggle}"
+                  wl:Links.HighlightTargets="{Binding IsChecked, ElementName=HintToggle}"
                   wl:Links.ShowOffscreenLinks="{Binding IsChecked, ElementName=OffscreenToggle}"
                   wl:Links.BundleGroupLinks="{Binding IsChecked, ElementName=BundleToggle}"
                   wl:Links.ConnectionFilter="{Binding ConnectionFilter}"
@@ -403,6 +406,69 @@
                         </Style>
                     </StackPanel.Resources>
                     <TextBlock Text="Editing" FontSize="18" FontWeight="SemiBold" />
+                    <CheckBox x:Name="TwoStepToggle" Content="Two clicks" IsChecked="False"
+                              ToolTip="Click a source port, scroll if needed, then click a destination port." />
+                    <CheckBox x:Name="ReconnectToggle" Content="Reconnect handles" IsChecked="True"
+                              ToolTip="Select a line and drag either handle to a different port." />
+                    <CheckBox x:Name="HintToggle" Content="Target hints" IsChecked="True"
+                              ToolTip="Highlight available ports and show why a target is unavailable." />
+                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Text" Value="Drag an orange handle to move one end. Esc cancels." />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=ReconnectToggle}" Value="False">
+                                        <Setter Property="Text" Value="Drag between ports. Esc cancels." />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=TwoStepToggle}" Value="True">
+                                        <Setter Property="Text" Value="Click a port, scroll, then click another port. Esc cancels." />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Margin="0,6,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ElementName=Surface, Path=(wl:Links.PendingSource)}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock x:Name="PendingLabel" Foreground="#184C87" FontWeight="SemiBold"
+                                   TextWrapping="Wrap">
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="From {0} · {1}">
+                                    <Binding ElementName="Surface" Path="(wl:Links.PendingSource)" />
+                                    <Binding ElementName="Surface" Path="(wl:Links.PendingPort)" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                        <Button x:Name="CancelEditButton" Content="Cancel edit" Margin="0,6,0,0" Click="CancelEdit_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="HintLabel" Foreground="#A53441" FontSize="12" TextWrapping="Wrap"
+                               Text="{Binding ElementName=Surface, Path=(wl:Links.TargetHint).Message}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ElementName=Surface, Path=(wl:Links.TargetHint).IsAllowed}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Setter Property="Margin" Value="0,6,0,0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <UniformGrid x:Name="JumpTools" Columns="2" Visibility="Collapsed" Margin="0,8,0,0">
+                        <Button x:Name="JumpEndButton" Content="Last rows" Margin="0,0,4,0" Padding="4,6"
+                                ToolTip="Show Feed 2500 and Output 2500 in the two columns." Click="JumpEnd_Click" />
+                        <Button x:Name="JumpTopButton" Content="Top" Margin="4,0,0,0" Padding="4,6"
+                                ToolTip="Return both columns to the top." Click="JumpTop_Click" />
+                    </UniformGrid>
+                    <Separator Margin="0,10,0,0" />
                     <TextBlock Text="Pair policy" Style="{StaticResource Caption}" Margin="0,10,0,0" />
                     <ComboBox x:Name="PairPicker" SelectedIndex="0" AutomationProperties.Name="Pair policy"
                               ToolTip="Directed permits reverse pairs. Parallel permits multiple links on the same pair of ports.">

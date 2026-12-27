@@ -20,9 +20,8 @@ internal sealed class LinkSession : IDisposable
     private readonly LinkAdorner overlay;
     private readonly Window? window;
     private readonly UIElement inputRoot;
-    private UIElement? source;
-    private string? sourceId;
-    private string? sourcePort;
+    private LinkDraft? draft;
+    private bool dragging;
     private MouseButton dragButton;
     private BodyPress? press;
     private bool disposed;
@@ -74,11 +73,35 @@ internal sealed class LinkSession : IDisposable
 
     internal void RefreshStyle() => overlay.RequestRefresh();
 
-    internal void SelectionChanged() => overlay.SelectionChanged();
+    internal void SelectionChanged()
+    {
+        if (draft?.Original is { } original && !ReferenceEquals(Links.GetSelectedLink(host), original))
+            Cancel();
+        overlay.SelectionChanged();
+    }
 
-    internal void ModelChanged() => overlay.ModelChanged();
+    internal void GestureChanged()
+    {
+        if (draft != null && (!dragging && !Links.GetTwoStep(host) ||
+            draft.Original != null && !Links.GetAllowReconnect(host)))
+            Cancel();
+        Links.Hint(host, null);
+        overlay.InvalidateTools();
+    }
 
-    internal void VirtualLayoutChanged() => overlay.VirtualLayoutChanged();
+    internal void ModelChanged()
+    {
+        if (draft != null)
+            overlay.InvalidateTools();
+        overlay.ModelChanged();
+    }
+
+    internal void VirtualLayoutChanged()
+    {
+        overlay.VirtualLayoutChanged();
+        if (draft != null && Links.GetEndpointExists(host)?.Invoke(draft.Fixed.Id, draft.Fixed.Port) == false)
+            Cancel();
+    }
 
     internal void Synchronize() => overlay.EnsureFresh();
 
@@ -96,6 +119,8 @@ internal sealed class LinkSession : IDisposable
 
     private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+            Cancel();
         ModelChanged();
         if (e.Action != NotifyCollectionChangedAction.Add)
             CheckSelection();
@@ -110,7 +135,7 @@ internal sealed class LinkSession : IDisposable
 
     private void HostKeyDown(object sender, KeyEventArgs e)
     {
-        if (source != null || !host.IsKeyboardFocused || Keyboard.Modifiers != ModifierKeys.None
+        if (draft != null || !host.IsKeyboardFocused || Keyboard.Modifiers != ModifierKeys.None
             || !Links.GetIsSelectionEnabled(host) || Links.GetSelectedLink(host) == null)
             return;
         if (e.Key == Key.Delete)
@@ -129,9 +154,30 @@ internal sealed class LinkSession : IDisposable
         var point = e.GetPosition(host);
         if (!new Rect(host.RenderSize).Contains(point))
             return;
-        if (Links.MatchesGesture(host, e.ChangedButton, Keyboard.Modifiers, Keyboard.IsKeyDown)
-            && Pick(point, out var fromBody) is { } endpoint)
+        bool plain = e.ChangedButton == MouseButton.Left && Keyboard.Modifiers == ModifierKeys.None;
+        bool gesture = Links.MatchesGesture(host, e.ChangedButton, Keyboard.Modifiers, Keyboard.IsKeyDown);
+        if (plain && draft == null && Links.GetAllowReconnect(host) &&
+            overlay.GetHandle(true) is { } a && overlay.GetHandle(false) is { } b)
         {
+            double first = (point - a).LengthSquared, second = (point - b).LengthSquared;
+            if (Math.Min(first, second) <= 81 && Hit(point) == null && IsGap(point) &&
+                BeginReconnect(first <= second, point))
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+        bool clicks = Links.GetTwoStep(host);
+        if ((gesture || plain && clicks) && Pick(point, out var fromBody) is { } endpoint)
+        {
+            if (clicks && !fromBody && (endpoint.PortId != null ? plain : gesture))
+            {
+                Choose(new(Links.GetId(endpoint.Owner)!, endpoint.PortId));
+                e.Handled = true;
+                return;
+            }
+            if (!gesture || draft != null)
+                return;
             if (fromBody)
             {
                 // Leave the down event with the control until the pointer crosses the drag threshold.
@@ -268,9 +314,61 @@ internal sealed class LinkSession : IDisposable
 
     internal bool Begin(UIElement element, Point point, string? port = null)
     {
-        if (disposed || capturing || source != null || Links.GetId(element) is not { } id)
-            return false;
+        return Links.GetId(element) is { } id && Capture(new LinkDraft(new(id, port)), point,
+            Links.GetDragButton(host));
+    }
 
+    internal bool BeginReconnect(bool source, Point point)
+    {
+        if (!Links.GetAllowReconnect(host) || Links.GetSelectedLink(host) is not { } link ||
+            overlay.GetHandle(source) == null)
+            return false;
+        var fixedEnd = source ? new EndpointKey(link.Target, link.TargetPort) :
+            new EndpointKey(link.Source, link.SourcePort);
+        var edit = new LinkDraft(fixedEnd, link, source);
+        return overlay.StillValid(edit) && Capture(edit, point, MouseButton.Left);
+    }
+
+    internal bool Choose(EndpointKey key)
+    {
+        if (disposed || dragging || capturing || !Links.GetTwoStep(host))
+            return false;
+        var pending = draft;
+        var target = overlay.VisibleEndpoint(key);
+        if (target == null || disposed || !ReferenceEquals(pending, draft))
+            return false;
+        if (pending != null)
+            return Submit(pending, target, key);
+        draft = new LinkDraft(key);
+        inputRoot.PreviewKeyDown += PendingKey;
+        inputRoot.PreviewMouseMove += Hover;
+        if (window != null)
+            window.Deactivated += Cancel;
+        overlay.SetDraft(draft);
+        Links.ClearResult(host);
+        Links.Pending(host, key);
+        return draft != null;
+    }
+
+    private void PendingKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            Cancel();
+            e.Handled = true;
+        }
+    }
+
+    private void Hover(object sender, MouseEventArgs e)
+    {
+        if (Links.GetHighlightTargets(host))
+            overlay.Hover(Pick(e.GetPosition(host)));
+    }
+
+    private bool Capture(LinkDraft edit, Point point, MouseButton button)
+    {
+        if (disposed || capturing || draft != null)
+            return false;
         capturing = true;
         try
         {
@@ -290,17 +388,16 @@ internal sealed class LinkSession : IDisposable
             return false;
         }
 
-        source = element;
-        sourceId = id;
-        sourcePort = port;
-        dragButton = Links.GetDragButton(host);
+        draft = edit;
+        dragging = true;
+        dragButton = button;
         host.LostMouseCapture += LostCapture;
         host.PreviewMouseMove += Move;
         host.PreviewMouseUp += Finish;
         InputManager.Current.PreProcessInput += CheckEscape;
         if (window != null)
             window.Deactivated += Cancel;
-        overlay.Preview(element, point, port);
+        overlay.SetDraft(edit, point);
         return true;
     }
 
@@ -319,7 +416,7 @@ internal sealed class LinkSession : IDisposable
         if (!IsPressed(e, dragButton))
             Cancel();
         else
-            overlay.Preview(source, e.GetPosition(host), sourcePort);
+            overlay.MovePreview(e.GetPosition(host));
         e.Handled = true;
     }
 
@@ -335,24 +432,30 @@ internal sealed class LinkSession : IDisposable
 
     internal void Complete(UIElement? target, string? targetPort = null)
     {
-        var origin = source;
-        var from = sourceId;
-        var fromPort = sourcePort;
-        Cancel();
-        if (origin == null || target == null || disposed || !origin.IsVisible || !origin.IsEnabled
-            || !origin.IsHitTestVisible || !target.IsHitTestVisible || !host.IsAncestorOf(target)
-            || !target.IsVisible || !target.IsEnabled || from == null || !host.IsAncestorOf(origin)
-            || Links.GetId(origin) != from || Links.GetId(target) is not { } to
-            || !overlay.IsUniquePair(origin, from, target, to)
-            || !overlay.PortExists(from, fromPort) || !overlay.PortExists(to, targetPort))
-            return;
+        if (dragging && draft is { } edit && target != null && Links.GetId(target) is { } id)
+            Submit(edit, target, new(id, targetPort));
+        else
+            Cancel();
+    }
 
-        var proposal = new Link(from, to)
+    private bool Submit(LinkDraft edit, UIElement target, EndpointKey key)
+    {
+        Cancel();
+        if (disposed || draft != null)
+            return false;
+        // Releasing capture and querying virtual rows can both run application code.
+        if (!overlay.StillValid(edit) || overlay.VisibleEndpoint(key) != target || disposed || draft != null)
+            return false;
+        var proposal = edit.Propose(key);
+        if (edit.Original is { } existing)
         {
-            SourcePort = fromPort, TargetPort = targetPort, Id = Links.GetNewLinkId(host)?.Invoke()
-        };
-        if (!disposed)
-            Links.Create(host, proposal);
+            if (proposal == existing)
+                return false;
+            return Links.Reconnect(host, existing, proposal).IsAllowed;
+        }
+
+        proposal = proposal with { Id = Links.GetNewLinkId(host)?.Invoke() };
+        return !disposed && Links.Create(host, proposal).IsAllowed;
     }
 
     // Mouse capture redirects OriginalSource. Ask the root which control is actually on top.
@@ -399,21 +502,26 @@ internal sealed class LinkSession : IDisposable
     internal void Cancel()
     {
         ClearBodyPress();
-        if (source == null)
+        if (draft == null)
             return;
 
-        source = null;
-        sourceId = null;
-        sourcePort = null;
+        draft = null;
+        bool captured = dragging;
+        dragging = false;
+        inputRoot.PreviewKeyDown -= PendingKey;
+        inputRoot.PreviewMouseMove -= Hover;
         host.LostMouseCapture -= LostCapture;
         host.PreviewMouseMove -= Move;
         host.PreviewMouseUp -= Finish;
         InputManager.Current.PreProcessInput -= CheckEscape;
         if (window != null)
             window.Deactivated -= Cancel;
-        overlay.Preview(null, default);
-        if (host.IsMouseCaptured)
+        overlay.SetDraft(null);
+        if (captured && host.IsMouseCaptured)
             host.ReleaseMouseCapture();
+        if (!captured)
+            Links.Pending(host, null);
+        Links.Hint(host, null);
     }
 
     public void Dispose()

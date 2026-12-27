@@ -74,6 +74,14 @@ internal sealed class PortScene
 
     internal Attachment? Find(EndpointKey key) => markers.GetValueOrDefault(key)?.Anchor;
 
+    internal void Highlight(LinkHints? hints, LinkDraft? draft)
+    {
+        foreach (var (key, marker) in markers)
+            marker.Highlight(key, marker.Owner.IsEnabled && marker.Owner.IsHitTestVisible ? hints : null, draft);
+    }
+
+    internal LinkValidation? Hint(EndpointKey key) => markers.GetValueOrDefault(key)?.Result;
+
     internal PortHit? Hit(Point point, UIElement? onTop, bool includeBody = false)
     {
         PortHit? result = null;
@@ -95,6 +103,35 @@ internal sealed class PortScene
 
     private sealed class Marker
     {
+        private static readonly Pen Eligible = Ring(Brushes.SeaGreen);
+        private static readonly Pen Rejected = Ring(Brushes.IndianRed);
+        private static readonly Pen Selected = Ring(Brushes.DarkOrange);
+        private LinkHints? snapshot;
+        private Pen? ring;
+        internal LinkValidation? Result { get; private set; }
+
+        private static Pen Ring(Brush brush)
+        {
+            var pen = new Pen(brush, 2);
+            pen.Freeze();
+            return pen;
+        }
+
+        internal void Highlight(EndpointKey key, LinkHints? hints, LinkDraft? draft)
+        {
+            if (ReferenceEquals(snapshot, hints))
+                return;
+            snapshot = hints;
+            Result = hints?.Check(draft!.Propose(key));
+            var next = Result == null ? null : key == draft!.Fixed ? Selected :
+                Result.IsAllowed ? Eligible : Rejected;
+            if (next != ring)
+            {
+                ring = next;
+                Draw();
+            }
+        }
+
         internal readonly DrawingVisual Visual = new();
         internal UIElement Owner { get; private set; } = null!;
         internal Attachment Anchor { get; private set; }
@@ -113,8 +150,19 @@ internal sealed class PortScene
                 return;
             Radius = radius;
             fill = brush;
+            Draw();
+        }
+
+        private void Draw()
+        {
             using var drawing = Visual.RenderOpen();
-            drawing.DrawEllipse(brush, Outline, default, radius, radius);
+            drawing.DrawEllipse(fill, Outline, default, Radius, Radius);
+            if (ring == null)
+                return;
+            double r = Radius + 2.5;
+            drawing.DrawEllipse(null, ring, default, r, r);
+            if (ring == Rejected)
+                drawing.DrawLine(ring, new Point(-r * .7, r * .7), new Point(r * .7, -r * .7));
         }
     }
 }

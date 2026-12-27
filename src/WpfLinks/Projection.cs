@@ -20,6 +20,7 @@ internal sealed class Projection
 
     internal Edge? this[int index] => edges[index];
     internal int Owner(int index) => owners[index];
+    internal EndpointKey Project(EndpointKey key) => cache.GetValueOrDefault(key) ?? key;
     internal int OwnerOf(Link? link) =>
         link != null && indices.TryGetValue(link, out var index) ? owners[index] : -1;
 

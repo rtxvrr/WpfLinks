@@ -185,6 +185,47 @@ internal static class DemoCheck
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
     }
 
+    private static async Task CheckTwoClicks(ExplorerWindow demo)
+    {
+        var host = demo.Surface;
+        var initial = demo.Connections.ToArray();
+        bool Realized(string id) => ExplorerWindow.Descendants(host).Any(row => Links.GetId(row) == id);
+        Require(!Links.GetTwoStep(host) && Links.GetAllowReconnect(host) && Links.GetHighlightTargets(host),
+            "The editing options did not load.");
+        demo.TwoStepToggle.IsChecked = true;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(Links.GetTwoStep(host) && Realized("Feed 1"), "The first source is unavailable.");
+        Require(Links.ChooseEndpoint(host, "Feed 1", "Out"), "Could not start a two-click connection.");
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(Links.GetPendingSource(host) == "Feed 1" && Links.GetPendingPort(host) == "Out" &&
+            demo.PendingLabel.Text.Contains("Feed 1") && demo.Connections.Count == initial.Length,
+            "The first click did not leave a draft.");
+        demo.CancelEditButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(Links.GetPendingSource(host) == null && demo.Connections.Count == initial.Length,
+            "Cancel did not discard the draft.");
+
+        Require(Links.ChooseEndpoint(host, "Feed 1", "Out"), "Could not restart the draft.");
+        demo.JumpEndButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(!Realized("Feed 1") && Realized("Output 2500") && Links.GetPendingSource(host) == "Feed 1",
+            "Recycling the source row lost the draft.");
+        Require(Links.ChooseEndpoint(host, "Output 2500", "In"), "The second click failed.");
+        var link = demo.Connections[^1];
+        Require(demo.Connections.Count == initial.Length + 1 && link.Source == "Feed 1" && link.SourcePort == "Out" &&
+            link.Target == "Output 2500" && link.TargetPort == "In" && Links.GetPendingSource(host) == null,
+            "The two clicks did not create exactly one route between the intended ports.");
+        demo.UndoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(initial.SequenceEqual(demo.Connections, ReferenceEqualityComparer.Instance),
+            "Undo did not restore the original stress data.");
+        demo.History.Clear();
+        demo.TwoStepToggle.IsChecked = false;
+        demo.RoutePicker.SelectedIndex = 0;
+        demo.JumpTopButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(Realized("Feed 1") && !Realized("Output 2500") && !Links.GetTwoStep(host),
+            "The original viewport or gesture was not restored.");
+    }
+
     private static async Task CheckStress()
     {
         var demo = new ExplorerWindow(stress: true);
@@ -214,6 +255,7 @@ internal static class DemoCheck
         Require(demo.Connections.Count == 200 && demo.Connections.Distinct().Count() == 200,
             "Expected 200 unique pairs.");
         await CheckEdits(demo);
+        await CheckTwoClicks(demo);
         Require(demo.ConnectionFilter(new Link("Rack 1", "Hub 1")) &&
             !demo.ConnectionFilter(new Link("Hub 1", "Rack 1")), "Group direction check failed.");
         Require(Links.GetShowOffscreenLinks(host) && Links.GetAllowElementDrag(host) &&
