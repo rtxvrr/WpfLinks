@@ -87,9 +87,9 @@ See [measurements](profiling.md) and [route diagnostics](visibility.md).
 
 | ID | Task | Outcome | Acceptance checks | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
-| P31 | Resolve styles from data | Resource keys and custom port markers support domain states, with selection as a temporary override. | Change one record from pending to confirmed and count one changed route drawing. Select and deselect it to restore the resolved style. Verify host defaults with no rule. | P02, P23, P28 | Planned |
-| P30 | Style each line end | Independent arrows, rings, dots and diamonds follow endpoint tangents. Dashed strokes and trimmed ends preserve port clearance. | Test all five shapes in both directions at two scales and on short links. Check tangent alignment and zero marker overlap with the target port. | P10, P31 | Planned |
-| P29 | Place labels along curves | Labels follow a fraction of path length with an offset, truncation and an optional selected-only mode. | On a strongly curved route, compare the midpoint with an independently sampled half-length point within 1 DIP. Verify truncation and click-through to an editor under a dense label. | P30, P31 | Planned |
+| P31 | Resolve styles from data | Resource keys and custom port markers support domain states, with selection as a temporary override. | Change one record from pending to confirmed and count one changed route drawing. Select and deselect it to restore the resolved style. Verify host defaults with no rule. | P02, P23, P28 | Verified 057 |
+| P30 | Style each line end | Independent arrows, rings, dots and diamonds follow endpoint tangents. Dashed strokes and trimmed ends preserve port clearance. | Test all five shapes in both directions at two scales and on short links. Check tangent alignment and zero marker overlap with the target port. | P10, P31 | Verified 058 |
+| P29 | Place labels along curves | Labels follow a fraction of path length with an offset, truncation and an optional selected-only mode. | On a strongly curved route, compare the midpoint with an independently sampled half-length point within 1 DIP. Verify truncation and click-through to an editor under a dense label. | P30, P31 | Verified 059 |
 
 ## 7. Evaluate editing and navigation experiments
 

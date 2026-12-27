@@ -65,3 +65,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 057 | Resolve link styles from application data | 0.2.0 | Cache styles on visible drawings, refresh a single record on demand and allow custom port geometry. |
 | 058 | Trim decorated strokes to port boundaries | 0.2.0 | Align independent arrowheads, rings, dots and diamonds with the route and reserve room for each connector. |
 | 059 | Place captions by route length | 0.2.0 | Measure curved paths once, offset and truncate single-line labels and leave the underlying editor clickable. |
+| 060 | Check decorated paths in package clients | 0.2.0 | Exercise vector ports, arrowheads, captions and live style changes from a classic C# client and document the Style tab. |

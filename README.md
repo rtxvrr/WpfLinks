@@ -52,6 +52,9 @@ to work without a modifier. Press **Esc** during a drag to cancel.
 - **Keys** connects and moves ports from the keyboard. See
   [navigation and accessibility](docs/navigation.md) for shortcuts,
   contrast settings and UI Automation support.
+- **Style** changes port symbols, line ends and labels. Try a ring at the
+  source and an arrow at the destination. See [styling](docs/styling.md)
+  to map a connection state to a resource.
 - Choose a shape and run **Test scroll**. It scrolls both lists for ten
   seconds and reports WPF rendering intervals. Compare the same dataset
   with bundling enabled and disabled. See [measurements](docs/verification.md).

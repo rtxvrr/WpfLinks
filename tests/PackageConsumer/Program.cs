@@ -105,6 +105,19 @@ internal static class Program
                 Links.IsKeyboardEditing(view), "Keyboard source");
             Links.CancelEdit(view);
             Require(!Links.IsKeyboardEditing(view), "Cancel keyboard edit");
+            var appearance = new LinkAppearance
+            {
+                EndMarker = LinkMarker.Arrow, StartMarker = LinkMarker.Diamond, Label = "Patched",
+                LabelPosition = .5, Stroke = System.Windows.Media.Brushes.ForestGreen
+            };
+            Links.SetStyleResolver(view, item => appearance);
+            Links.Synchronize(view);
+            var label = Links.GetLabel(view, model.Connections[0]);
+            Require(label.HasValue && label.Value.Text == "Patched" &&
+                label.Value.Bounds.Contains(new Point(160, 70)), "Label placement");
+            appearance.Label = null;
+            Links.InvalidateStyle(view, model.Connections[0]);
+            Require(!Links.GetLabel(view, model.Connections[0]).HasValue, "Style refresh");
             var heights = new RowHeightIndex(5, 40);
             heights[1] = 100;
             Require(heights.Offset(2) == 140 && heights.Find(90) == 1, "Variable rows");
