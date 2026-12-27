@@ -46,7 +46,18 @@ internal static partial class DemoCheck
             await CheckApprovals(gallery);
             await CheckComparison(gallery);
             await CheckTrace(gallery);
+            var fan = await Page<FanPage>(gallery, "fan");
+            fan.Count.SelectedIndex = 1;
+            Click(fan.LoadGraph);
+            await Idle();
+            var model = Links.GetConnections(fan.Host)!;
+            Require(model.Count == 100_000 && Links.GetStatus(fan.Host, model[999]) == LinkStatus.Visible
+                && Links.GetStatus(fan.Host, model[1_000]) == LinkStatus.Unrealized, "Fan visibility changed.");
+            Click(fan.Change);
+            Require(model[333].Color == Colors.OrangeRed, "The fan changed the wrong record.");
+            Click(fan.Run);
             await CheckAudit(gallery);
+            Require((string)fan.Run.Content == "Start motion", "Leaving the page retained the frame handler.");
             await CheckContacts(gallery, input);
             await CheckRoutes(gallery);
             await CheckMaze(gallery);

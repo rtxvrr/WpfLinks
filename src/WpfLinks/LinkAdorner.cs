@@ -98,6 +98,28 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         Schedule();
     }
 
+    internal bool Replace(int index, Link previous, Link next)
+    {
+        if (projectionDirty || parentsDirty || trunks != null || !projection.Replace(index, previous, next))
+            return false;
+        focusDirty |= focusing || Links.GetFocusFilter(host) != null;
+        selectionDirty = true;
+        int owner = projection.OwnerOf(next);
+        if (lines.TryGetValue(owner, out var drawing))
+            drawing.InvalidateStyle();
+        // A newly connected element may need transform and clip observers.
+        if (previous.Source != next.Source || previous.Target != next.Target ||
+            previous.SourcePort != next.SourcePort || previous.TargetPort != next.TargetPort)
+            RequestRefresh();
+        else
+        {
+            if (drawing != null)
+                styleChanges.Add(owner);
+            Schedule();
+        }
+        return true;
+    }
+
     internal void ModelChanged()
     {
         projectionDirty = true;

@@ -14,6 +14,7 @@ internal sealed class Projection
     private readonly Dictionary<string, List<int>> incident = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> collapsedGroups = new(StringComparer.Ordinal);
     private readonly Dictionary<Link, int> indices = new(new ByReference());
+    private bool repeatedInstance;
     private Edge?[] edges = [];
     private int[] owners = [];
     private readonly Dictionary<PortPair, int> bundles = [];
@@ -69,6 +70,54 @@ internal sealed class Projection
 
     internal void SetParents(IEnumerable<LinkParent>? parents) => hierarchy.Reset(parents);
 
+    // A replacement keeps all collection positions. Only isolated pairs can change
+    // endpoints without assigning lanes to their former or new neighbours.
+    internal bool Replace(int index, Link before, Link after)
+    {
+        if (repeatedInstance || !indices.TryGetValue(before, out var position) || position != index ||
+            indices.ContainsKey(after))
+            return false;
+
+        if (before.Source != after.Source || before.Target != after.Target ||
+            before.SourcePort != after.SourcePort || before.TargetPort != after.TargetPort)
+        {
+            if (hierarchy.HasParents || edges[index] is not { } edge ||
+                Compatibility.IsBlank(after.Source) || Compatibility.IsBlank(after.Target) ||
+                after.Source == after.Target ||
+                after.SourcePort != null && Compatibility.IsBlank(after.SourcePort) ||
+                after.TargetPort != null && Compatibility.IsBlank(after.TargetPort))
+                return false;
+            var oldPair = Pair(edge.Start, edge.End);
+            var start = new EndpointKey(after.Source, after.SourcePort);
+            var end = new EndpointKey(after.Target, after.TargetPort);
+            var pair = Pair(start, end);
+            if (counts[oldPair] != 1 || pair != oldPair && counts.ContainsKey(pair))
+                return false;
+            counts.Remove(oldPair);
+            counts[pair] = 1;
+            RemoveIfUnused(edge.Start.Id);
+            RemoveIfUnused(edge.End.Id);
+            if (start.Id != edge.Start.Id && start.Id != edge.End.Id)
+                Register(start.Id, index);
+            if (end.Id != edge.Start.Id && end.Id != edge.End.Id)
+                Register(end.Id, index);
+            edges[index] = new Edge(start, end, 0);
+
+            void RemoveIfUnused(string id)
+            {
+                if (id == start.Id || id == end.Id)
+                    return;
+                var list = incident[id];
+                list.Remove(index);
+                if (list.Count == 0)
+                    incident.Remove(id);
+            }
+        }
+        indices.Remove(before);
+        indices.Add(after, index);
+        return true;
+    }
+
     internal void Update(ObservableCollection<Link> links, Func<string, bool> collapsed, bool bundle)
     {
         if (edges.Length != links.Count)
@@ -81,6 +130,7 @@ internal sealed class Projection
         cache.Clear();
         incident.Clear();
         indices.Clear();
+        repeatedInstance = false;
         collapsedGroups.Clear();
         Func<string, bool> state = GroupState;
         for (int i = 0; i < links.Count; i++)
@@ -90,7 +140,7 @@ internal sealed class Projection
             var link = links[i];
             if (link == null)
                 continue;
-            indices.TryAdd(link, i);
+            repeatedInstance |= !indices.TryAdd(link, i);
             if (Resolve(new(link.Source, link.SourcePort)) is not { } a
                 || Resolve(new(link.Target, link.TargetPort)) is not { } b || a.Id == b.Id)
                 continue;
@@ -123,6 +173,8 @@ internal sealed class Projection
 
         EndpointKey? Resolve(EndpointKey key)
         {
+            if (!hierarchy.HasParents)
+                return hierarchy.Resolve(key, state);
             if (!cache.TryGetValue(key, out var value))
                 cache[key] = value = hierarchy.Resolve(key, state);
             return value;

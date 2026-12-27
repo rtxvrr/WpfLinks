@@ -139,7 +139,11 @@ internal sealed partial class LinkSession : IDisposable
     {
         if (e.Action == NotifyCollectionChangedAction.Reset)
             Cancel();
-        ModelChanged();
+        if (e.Action != NotifyCollectionChangedAction.Replace || draft != null ||
+            e.OldItems is not { Count: 1 } || e.NewItems is not { Count: 1 } ||
+            e.OldItems[0] is not Link previous || e.NewItems[0] is not Link next ||
+            !overlay.Replace(e.NewStartingIndex, previous, next))
+            ModelChanged();
         if (e.Action != NotifyCollectionChangedAction.Add)
             CheckSelection();
     }
