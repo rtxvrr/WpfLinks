@@ -18,7 +18,18 @@ internal static partial class DemoCheck
         window.Open(key);
         await Idle();
         Require(window.Body.Content is T, $"Example {key} did not open.");
-        return (T)window.Body.Content;
+        var page = (T)window.Body.Content;
+        if (window.SavePaths.IsVisible)
+        {
+            var bytes = window.CapturePaths();
+            var doc = System.Xml.Linq.XDocument.Parse(Encoding.UTF8.GetString(bytes!));
+            Require(doc.Root?.Name.LocalName == "svg" && !doc.Descendants().Any(n => n.Name.LocalName == "text"),
+                $"The gallery export included text or invalid markup for {key}.");
+        }
+        else
+            Require(key is "svg" or "windows" or "diagnostics" or "xaml" && window.CapturePaths() == null,
+                $"Missing shared export for {key}.");
+        return page;
     }
 
     private static async Task CheckGallery(bool quick, bool input)

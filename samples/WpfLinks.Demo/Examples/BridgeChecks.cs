@@ -11,7 +11,7 @@ internal static partial class DemoCheck
         var page = await Page<BridgePage>(gallery, "bridge");
         var host = page.Host;
         await WaitForGap();
-        var svgData = System.Text.Encoding.UTF8.GetString(SceneSvg.Render(LinkScene.Capture(host)));
+        var svgData = System.Text.Encoding.UTF8.GetString(gallery.CapturePaths()!);
         Require(svgData.Contains("<clipPath") && svgData.Contains("clip-path="), "SVG omitted the bridge clip.");
         var bounds = Links.GetPath(host, page.Second)!.Bounds;
         var point = bounds.TopLeft + (bounds.BottomRight - bounds.TopLeft) * .5;

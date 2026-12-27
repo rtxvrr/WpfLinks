@@ -85,7 +85,14 @@
         </Border>
         <DockPanel Grid.Column="1" Margin="24,18">
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-                <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="25" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" x:Name="SavePaths" Content="Save paths as SVG…" Click="Export"
+                            Margin="10,0,0,0" ToolTip="Save the visible geometry without any labels or control text" />
+                    <TextBlock DockPanel.Dock="Right" x:Name="ExportResult" VerticalAlignment="Center"
+                               Margin="8,0,0,0" Style="{StaticResource Caption}" MaxWidth="190"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="25" />
+                </DockPanel>
                 <TextBlock x:Name="Instructions" Style="{StaticResource Caption}" Margin="0,5,0,0" />
             </StackPanel>
             <ContentControl x:Name="Body" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />

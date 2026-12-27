@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Windows;
 using System.Windows.Controls;
+using WpfLinks.Experimental;
 
 namespace WpfLinks.Demo;
 
@@ -99,5 +100,19 @@ public partial class GalleryWindow : Window
         Heading.Text = example.Title;
         Instructions.Text = example.Instructions;
         Body.Content = view;
+        SavePaths.Visibility = Drawing == null ? Visibility.Collapsed : Visibility.Visible;
+        ExportResult.Text = "";
+    }
+
+    // Only examples with one named host share this action. The SVG example owns its label policy.
+    private FrameworkElement? Drawing => Body.Content is UserControl view and not SvgPage
+        ? view.FindName("Host") as FrameworkElement : null;
+
+    internal byte[]? CapturePaths() => Drawing is { } host ? SceneSvg.Render(LinkScene.Capture(host)) : null;
+
+    private void Export(object sender, RoutedEventArgs e)
+    {
+        if (CapturePaths() is { } bytes)
+            ExportResult.Text = SceneSvg.Save(this, bytes);
     }
 }
