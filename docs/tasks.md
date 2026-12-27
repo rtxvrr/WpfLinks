@@ -43,3 +43,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 035 | Verify the stable API contract | 0.2.0 | Compare all six builds against the stable public surface and run a v0.1.0 client with the candidate DLL. |
 | 036 | Explain link visibility | 0.2.0 | Report why a specific link is hidden, pinned or grouped without retaining view objects or forcing layout. |
 | 037 | Measure curve picking costs | 0.2.0 | Compare bounded stroke selection with an exhaustive search at ten thousand reproducible points. |
+| 038 | Track the staged implementation plan | 0.2.0 | Map all 48 proposals to dependencies, acceptance checks and measured outcomes, including the outstanding physical input matrix. |

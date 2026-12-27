@@ -14,7 +14,7 @@ archive on `windows-2025`. For package comparisons, see [Contributing](../CONTRI
 ## What the checks exercise
 
 Run the [build commands](../CONTRIBUTING.md). The window tests run on STA
-threads. Four cases briefly request actual mouse capture. Use a free
+threads. Five cases briefly request actual mouse capture. Use a free
 desktop or a Windows runner for the full suite. The following demo check
 uses the real application entry point and off-screen windows without
 activation or input capture.
@@ -29,7 +29,9 @@ dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 | Layout | Real Grid, Canvas, ItemsControl, TreeViewItem, StackPanel and ScrollViewer instances, including a plain UIElement added after load. |
 | Input | Exact modifier checks, an activation key, capture loss, Escape, capture reentrancy, connection filtering, hit tests over a text editor, a crossing and 81 links between two collapsed groups. |
 | Hierarchy | Independent collapse on both sides, removal and recreation of children, restoration to the same port, nested groups, cycles, duplicate parents and an iterative walk of 50,000 parent records. |
-| Lifetime | Collection replacement, reload, stale selection, duplicate IDs and a weak-reference check while the collection stays alive. |
+| Lifetime | Two windows, 100 reloads and collection replacements. Verify subscriptions and collection of retired sessions, transforms, publishers and containers. |
+| Compatibility | Compare 27 public signatures in six builds. Compile a .NET 10 client with v0.1.0, substitute the new DLL, check the unchanged client and load its XAML. |
+| Workload | Compare [recycling costs](profiling.md), 5,000 parent additions, 300 preview moves and 10,000 seeded hit tests. |
 | Demo | Three windows load. The checks exercise gestures, five shapes, group links, selection, reveal, deletion, Undo, Reset, recycling and scrolling. |
 
 ## Compare scroll loads
@@ -77,7 +79,8 @@ The overlay batches changes until the next rendering event and removes
 the callback after that frame. Moving the pointer updates the guide.
 A transform change marks affected IDs and the links incident to them.
 A layout change can require measuring all visible endpoints. Changes to
-the hierarchy, endpoint IDs or collection can require a new index.
+the hierarchy or collection can require a new projection. Reusing a row
+alone updates the visual ID map.
 Picking a curve checks bounds before testing the actual stroke.
 
 ## Manual follow-up
@@ -88,6 +91,6 @@ wheel input in the audio example. Repeat on displays with different
 DPI settings and on the target application's own control templates.
 
 The automated suite exercises WPF methods and routed events. The physical
-mouse pass remains open. The virtualized demo uses fixed-height rows.
+mouse pass remains [open](physical-input.md). The virtualized demo uses fixed-height rows.
 Variable-height recycling, custom clip shapes, cross-window links,
 popups, stylus and touch are unverified.

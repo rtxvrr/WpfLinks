@@ -107,13 +107,18 @@ window templates normally provide the layer. With a custom template,
 wrap the host in an `AdornerDecorator` if needed. A host without a layer
 stays inactive. Endpoints can be ordinary `UIElement` instances.
 
+Use `Links.GetStatus(host, link)` to [explain a missing path](docs/visibility.md).
+The query observes pending collection edits. A burst of parent changes
+normally needs just one index rebuild on the next frame.
+
 The overlay follows rectangular bounds and 2D transforms within one
 visual tree. Links pass over intervening controls. Automatic obstacle
 routing, arbitrary clip paths, touch, stylus, popups and links across
 separate windows are outside the tested scope.
 
 [Gestures, ports and nested lists](docs/interaction.md) ·
-[Tests and timings](docs/verification.md) · [Proposals](docs/roadmap.md) ·
+[Tests and timings](docs/verification.md) · [Roadmap](docs/roadmap.md) ·
+[Backlog](docs/backlog.md) ·
 [Contributing](CONTRIBUTING.md) · [Task register](docs/tasks.md)
 
 [Mozilla Public License 2.0](LICENSE) · [Copyright and dependencies](NOTICE.md)

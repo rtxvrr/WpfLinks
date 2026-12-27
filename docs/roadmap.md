@@ -1,27 +1,31 @@
-# What to try next
+# WpfLinks roadmap
 
-These proposals have no assigned version. Reserve a number in the
-[task register](tasks.md) when work begins. Keep core changes small enough
-to use with an existing view, its own layout and its own data model.
+The [backlog](backlog.md) tracks all 48 proposals in eight stages. The
+first stage covers rendering work. The second covers compatibility,
+visibility diagnostics and picking. Physical input and mixed DPI remain
+[open](physical-input.md). The next editing changes start with optional
+commands and validation before adding more ways to start a connection.
 
-## Make the visible workload measurable
+## What changes during a scroll
 
-The load test has 5,000 rows but only 200 links. Increasing row count
-alone misses several costs. Use the same seed, window, scroll offsets,
-theme and DPI for each comparison. Record the runtime and CPU alongside
-p50, p95, p99 and allocations. Keep the optional counters disabled outside
-tests or a diagnostic session.
+Projection maps the logical records to their current group endpoints and
+lanes. Reusing an item container updates the visual ID map. As long as
+the effective group states, records and bundling mode stay unchanged,
+the existing projection remains valid. An adapter with virtual groups
+still needs to answer state queries for tracked ancestors.
 
-| Question | Current behavior | Experiment and acceptance check |
-| --- | --- | --- |
-| What if data arrives incrementally? | Each notification on the attached parent collection calls `LinkHierarchy.Reset`. Appending 5,000 edges individually visits 12,502,500 entries in the input loops alone. | Invalidate the snapshot, rebuild on the next read or frame. Test one rebuild for an uninterrupted batch, including a hit test before rendering. |
-| What if most links have two hidden ends? | `LinkAdorner.RefreshLines` visits every model index on a layout refresh. | Reuse the incident index for endpoints entering and leaving the viewport. Compare 10,000 and 100,000 links with the same 40 relevant paths and count visits. |
-| What if groups contain thousands of links? | Each link keeps its own drawing even when many project onto one path. | Assign drawings to visible paths, bound the spare pool and test that 60 paths need 60 active drawings plus the guide. Check selection and z-order after recycling. |
-| How costly is picking a curve? | Picking tests bounds, then the stroke and distance for overlapping hits. | Count candidates first. If warranted, compare a spatial index to the linear reference at 10,000 points, including crossings and selected links. Include the cost of maintaining the index. |
+A full layout refresh measures realized endpoints. An incident index
+yields routes with a visible end. The previous drawing order identifies
+routes to retire. The overlay retains a drawing per visible path, a guide,
+a separate port layer and at most 64 cleared spare drawings. Moving a
+transform only visits its incident paths. Selection restyles at most the
+old and new visible owners. Moving a guide on an unchanged surface leaves
+committed paths untouched.
 
-Two sets of tests matter. Hold the visible workload constant as the model
-grows. Then hold the model constant and expose increasingly dense paths.
-Measure both before choosing a larger cache or a new data structure.
+Initial indexing, editing the graph and changing collapse states can
+still take time proportional to the model. A single visible endpoint
+may also have many incident records. See [measurements](profiling.md)
+for the workload and [diagnostics](visibility.md) for individual paths.
 
 ## Connect distant rows without holding a button
 
@@ -44,10 +48,6 @@ whose container no longer exists.
 - Offer optional create, reconnect and delete commands. Let a view model
   own mutation when it handles a command. Test for double insertion,
   undo, redo and a synchronous collection reset during execution.
-- Let a host ask why a specific link is invisible. Distinguish invalid
-  IDs, ambiguous ports, cycles, group projection, clipping, recycling
-  and a missing adorner layer. A diagnostic result must not retain
-  controls or subscribe to application events.
 - At a continuation marker, list all destinations sharing that boundary
   point. Scroll only the far column on selection. Preserve the near
   column's offset and avoid materializing the full dataset.
