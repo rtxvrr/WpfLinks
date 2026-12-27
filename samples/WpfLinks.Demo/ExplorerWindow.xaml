@@ -210,6 +210,9 @@
                 <ComboBox x:Name="ShapePicker" SelectedIndex="0" AutomationProperties.Name="Line shape">
                     <ComboBoxItem Content="Bézier" Tag="{x:Static wl:LinkShape.Bezier}" />
                     <ComboBoxItem Content="Straight" Tag="{x:Static wl:LinkShape.Straight}" />
+                    <ComboBoxItem Content="Arc" Tag="{x:Static wl:LinkShape.Arc}" />
+                    <ComboBoxItem Content="Wave" Tag="{x:Static wl:LinkShape.Wave}" />
+                    <ComboBoxItem Content="Rounded step" Tag="{x:Static wl:LinkShape.RoundedStep}" />
                 </ComboBox>
             </StackPanel>
             <StackPanel Grid.Column="2" Margin="0,0,18,0">
