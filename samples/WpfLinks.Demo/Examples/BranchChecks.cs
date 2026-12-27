@@ -13,6 +13,9 @@ internal static partial class DemoCheck
         var stem = Branches.GetTrunk(host, source[0]);
         var label = Branches.GetCountLabel(host, source[0]);
         Require(stem != null && label is { Text: "100" }, "The trunk does not represent every input.");
+        var snapshot = LinkScene.Capture(host);
+        Require(snapshot.Paths.Count == 101 && snapshot.Paths.All(p => p.Label == null),
+            "An unlabeled SVG should have exactly 100 branches and one shared trunk.");
         var point = label!.Value.Bounds.TopLeft + (label.Value.Bounds.BottomRight - label.Value.Bounds.TopLeft) * .5;
         var choices = Links.InspectAt(host, point);
         Require(choices.Count == 100 && choices.Select(c => c.Link).SequenceEqual(source), "Incomplete branch list.");

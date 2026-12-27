@@ -306,6 +306,11 @@ internal static partial class DemoCheck
         CheckVirtualization();
         int controls = Realized();
         int initial = CountPaths();
+        var exported = System.Xml.Linq.XDocument.Parse(System.Text.Encoding.UTF8.GetString(demo.VisibleSvg()));
+        System.Xml.Linq.XNamespace svg = "http://www.w3.org/2000/svg";
+        Require(exported.Descendants(svg + "g").Count() == initial &&
+            exported.Descendants(svg + "circle").Any() && !exported.Descendants(svg + "text").Any(),
+            "Export must contain exactly the visible paths and their continuations.");
         Require(demo.Connections.Count(link => Links.GetStatus(host, link) is
             LinkStatus.Visible or LinkStatus.Continuation) == initial, "Route status disagrees with the drawing.");
         Require(initial >= 12, $"Expected visible routes plus continuations, got {initial}.");
@@ -356,6 +361,8 @@ internal static partial class DemoCheck
             demo.ShapePicker.SelectedIndex = i;
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             Require(CountPaths() == 200, $"Missing paths for shape {i}.");
+            var document = System.Xml.Linq.XDocument.Parse(System.Text.Encoding.UTF8.GetString(demo.VisibleSvg()));
+            Require(document.Descendants(svg + "g").Count() == 200, $"SVG lost paths for shape {i}.");
         }
         demo.ReduceMotion.IsChecked = true;
         demo.ScrollButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

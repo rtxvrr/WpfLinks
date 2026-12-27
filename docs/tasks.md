@@ -78,3 +78,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 070 | Mark crossings after motion settles | 0.2.0 | Open a visual gap under the selected path without changing picking or processing hidden routes. |
 | 071 | Share a trunk across visible branches | 0.2.0 | Draw a counted stem for a named source port, expose every original record on click and highlight the selected path end to end. |
 | 072 | Edit waypoints in host or endpoint coordinates | 0.2.0 | Move independent route points, rebase them without a jump and restore the automatic curve when the last point is removed. |
+| 073 | Export a privacy filtered route snapshot | 0.2.0 | Capture visible geometry and approved labels, then write deterministic SVG without retaining controls or record identifiers. |

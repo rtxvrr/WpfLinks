@@ -1,0 +1,46 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="WpfLinks.Demo.SvgPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
+             xmlns:demo="clr-namespace:WpfLinks.Demo">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top">
+            <Button Content="Refresh preview" x:Name="Preview" Click="Refresh" />
+            <Button Content="Save SVG…" Click="Export" />
+            <CheckBox x:Name="Allow" Content="Allow upper caption" />
+            <CheckBox x:Name="Hide" Content="Hide upper route" />
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" Style="{DynamicResource Caption}"
+                   x:Name="Message" AutomationProperties.LiveSetting="Polite" />
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="1.1*" /></Grid.RowDefinitions>
+            <Border Style="{DynamicResource Sheet}" Padding="18,4" Margin="0,0,0,10">
+                <Grid x:Name="Host" Background="Transparent">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="145" /><ColumnDefinition /><ColumnDefinition Width="145" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                    <Border Style="{DynamicResource Endpoint}" wl:Links.Id="redactedSource">
+                        <TextBlock Text="Studio control" />
+                    </Border>
+                    <Border Style="{DynamicResource Endpoint}" Grid.Row="1" wl:Links.Id="internalSource">
+                        <TextBox Text="Local notes" AutomationProperties.Name="Private control text" />
+                    </Border>
+                    <Border Style="{DynamicResource Endpoint}" x:Name="Upper" Grid.Column="2" wl:Links.Id="redactedTarget">
+                        <TextBlock Text="Distribution" />
+                    </Border>
+                    <Border Style="{DynamicResource Endpoint}" Grid.Row="1" Grid.Column="2" wl:Links.Id="internalTarget">
+                        <TextBlock Text="Private monitor" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Border Grid.Row="1" Style="{DynamicResource Sheet}" Padding="14,10">
+                <DockPanel>
+                    <TextBlock Text="File preview" Style="{DynamicResource Title}" DockPanel.Dock="Top" Margin="0,0,0,6" />
+                    <TextBox x:Name="Markup" IsReadOnly="True" BorderThickness="0" FontFamily="Consolas" FontSize="13"
+                             Foreground="{DynamicResource Ink}" Background="{DynamicResource Paper}"
+                             AutomationProperties.Name="SVG source" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

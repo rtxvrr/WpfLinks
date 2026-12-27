@@ -10,6 +10,11 @@ public partial class ExplorerWindow
     private readonly Dictionary<Link, int> states = new(ReferenceEqualityComparer.Instance);
     private bool reflecting;
 
+    internal byte[] VisibleSvg() => SceneSvg.Render(Experimental.LinkScene.Capture(Surface));
+
+    private void ExportSvg_Click(object sender, RoutedEventArgs e) =>
+        ExportStatus.Text = SceneSvg.Save(this, VisibleSvg());
+
     private void ConfigureStyles()
     {
         StartPicker.ItemsSource = EndPicker.ItemsSource = Enum.GetValues<LinkMarker>();

@@ -54,6 +54,9 @@ public partial class GalleryWindow : Window
         new("points", "Waypoints",
             "Drag a numbered point or move it with the arrow keys. Choose its origin, scroll the source or resize the drawing. Delete removes one point. Automatic restores the curve.",
             () => new PointsPage()),
+        new("svg", "Export SVG",
+            "Inspect the file before saving. Only the upper caption can be shared. Hide its route and even that caption disappears. The main demo also exports a drawing from Style.",
+            () => new SvgPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];
