@@ -11,6 +11,15 @@ internal static partial class DemoCheck
         await Settled();
         Require(page.Path?.Status == ObstacleStatus.Found && page.Path.Points.Count >= 4 &&
             Routing.GetResult(page.Host, page.Item) == RouteResult.Custom, "The maze path did not reach the other port.");
+        await AtVisualScales(gallery, async dpi =>
+        {
+            await Settled();
+            Require(Routing.GetRequest(page.Host, page.Item)?.PixelsPerDip == dpi &&
+                Routing.GetResult(page.Host, page.Item) == RouteResult.Custom &&
+                page.Path?.Status == ObstacleStatus.Found,
+                $"The obstacle search left stale walls or a fallback at {dpi:P0}.");
+        });
+        await Settled();
         page.Block.IsChecked = true;
         await Settled();
         Require(page.Path?.Status == ObstacleStatus.Blocked &&

@@ -43,6 +43,12 @@ public partial class MazePage : UserControl
         Unloaded += (_, _) => { Cancel(); Release(); };
     }
 
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        QueueSearch();
+    }
+
     private void ChangeCorridor(object sender, RoutedEventArgs e)
     {
         Grid.SetRow(Middle, Block.IsChecked == true ? 0 : 1);
