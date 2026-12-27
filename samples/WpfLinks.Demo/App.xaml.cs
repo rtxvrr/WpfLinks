@@ -16,6 +16,6 @@ public partial class App : Application
         else if (e.Args is ["--audio"])
             new MainWindow().Show();
         else
-            new ExplorerWindow().Show();
+            new ExplorerWindow(stress: e.Args is not ["--studio"]).Show();
     }
 }

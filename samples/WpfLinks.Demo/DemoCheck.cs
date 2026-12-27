@@ -61,6 +61,7 @@ internal static class DemoCheck
                 Require(Lines().Length < 3, "The viewport should hide scrolled-out endpoints.");
                 window.Close();
                 await CheckExplorer();
+                await CheckStress();
                 Application.Current.Shutdown(0);
             }
             catch (Exception error)
@@ -119,6 +120,91 @@ internal static class DemoCheck
         Require(demo.Connections.Count == 3 && !demo.Connections.Contains(original),
             "Delete removed the wrong connection.");
         demo.Close();
+    }
+
+    private static async Task CheckStress()
+    {
+        var demo = new ExplorerWindow(stress: true);
+        ShowOffScreen(demo);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var host = demo.Surface;
+        var overlay = AdornerLayer.GetAdornerLayer(host).GetAdorners(host)
+            .Single(a => a.GetType().Assembly == typeof(Links).Assembly);
+        int CountPaths() => Enumerable.Range(0, demo.Connections.Count)
+            .Count(i => !((DrawingVisual)VisualTreeHelper.GetChild(overlay, i)).ContentBounds.IsEmpty);
+        int Realized() => ExplorerWindow.Descendants(host).Count(x => Links.GetId(x) != null);
+        void CheckVirtualization()
+        {
+            var count = Realized();
+            Require(count is > 5 and < 150, $"Unexpected number of realized endpoints: {count}.");
+        }
+        bool RealizedId(string id) => ExplorerWindow.Descendants(host).Any(x => Links.GetId(x) == id);
+        Require(demo.StressLeft.Items.Count == 2600 && demo.StressRight.Items.Count == 2600,
+            "Expected 2,500 rows and 100 headers per side.");
+        Require(demo.Connections.Count == 200 && demo.Connections.Distinct().Count() == 200,
+            "Expected 200 unique pairs.");
+        Require(demo.ConnectionFilter(new Link("Rack 1", "Hub 1")) &&
+            !demo.ConnectionFilter(new Link("Hub 1", "Rack 1")), "Group direction check failed.");
+        Require(Links.GetShowOffscreenLinks(host) && Links.GetAllowElementDrag(host) &&
+            Links.GetBundleGroupLinks(host), "Stress settings did not load.");
+        CheckVirtualization();
+        int controls = Realized();
+        int initial = CountPaths();
+        Require(initial >= 12, $"Expected visible routes plus continuations, got {initial}.");
+        demo.OffscreenToggle.IsChecked = false;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        int inside = CountPaths();
+        Require(inside >= 6 && inside < initial, $"Expected fewer visible paths, got {inside} of {initial}.");
+        demo.OffscreenToggle.IsChecked = true;
+        var direct = new Link("Rack 1", "Hub 1") { SourcePort = "Group", TargetPort = "Group" };
+        demo.Connections.Add(direct);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(CountPaths() == initial + 1, "The group-to-group route is missing.");
+        demo.Sources[0].IsExpanded = demo.Destinations[0].IsExpanded = false;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(Links.GetBundleMembers(host, direct).Count >= 7, "Group links did not join the same path.");
+        demo.Connections.Remove(direct);
+        demo.Sources[0].IsExpanded = demo.Destinations[0].IsExpanded = true;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(CountPaths() == initial, "Group expansion did not restore the original rows.");
+        demo.RoutePicker.SelectedIndex = 6;
+        var distant = demo.Connections[6];
+        Require(!RealizedId(distant.Target), "Expected a distant endpoint.");
+        demo.ShowButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(RealizedId(distant.Source) && RealizedId(distant.Target), "Show endpoints did not realize both rows.");
+        Require(!((DrawingVisual)VisualTreeHelper.GetChild(overlay, 6)).ContentBounds.IsEmpty,
+            "The selected path is missing after recycling.");
+        CheckVirtualization();
+        demo.DenseButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var bundles = CountPaths();
+        Require(bundles is > 1 and <= 25 && demo.StressLeft.Items.Count == 100,
+            $"Expected a dense set of bundled links, got {bundles}.");
+        var members = Links.GetBundleMembers(host, demo.Connections[0]);
+        Require(members.Count > 1 && demo.NextButton.IsVisible, "Expected a bundle picker.");
+        demo.NextButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(ReferenceEquals(Links.GetSelectedLink(host), members[1]), "Bundle selection failed.");
+        demo.BundleToggle.IsChecked = false;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(!demo.NextButton.IsVisible, "A stale bundle picker is still visible.");
+        Require(CountPaths() == 200, $"Expected all 200 paths, got {CountPaths()}.");
+        for (int i = 0; i < demo.ShapePicker.Items.Count; i++)
+        {
+            demo.ShapePicker.SelectedIndex = i;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Require(CountPaths() == 200, $"Missing paths for shape {i}.");
+        }
+        demo.ScrollButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(180);
+        if (Equals(demo.ScrollButton.Content, "Stop"))
+            demo.ScrollButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(Equals(demo.ScrollButton.Content, "Test scroll"), "Could not stop the scroll test.");
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        CheckVirtualization();
+        demo.Close();
+        Console.WriteLine($"Stress demo: {controls} realized, {initial} paths, {inside} on screen, {bundles} bundles, 200 separate paths.");
     }
 
     private static void Require(bool condition, string message)

@@ -2,12 +2,13 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
 namespace WpfLinks.Demo;
 
-public partial class ExplorerWindow : Window
+public partial class ExplorerWindow : Window, IVirtualLinkLayout
 {
     public ObservableCollection<Link> Connections { get; } =
     [
@@ -49,15 +50,28 @@ public partial class ExplorerWindow : Window
     private readonly HashSet<string> inputs = [];
     private readonly HashSet<string> outputs = [];
 
-    public ExplorerWindow()
+    public ExplorerWindow(bool stress = false)
     {
+        if (stress)
+        {
+            Sources = StressData.Build(false);
+            Destinations = StressData.Build(true);
+            Connections = new(StressData.Generate(Sources, Destinations, seed, false));
+        }
         foreach (var group in Sources)
             Register(group, inputs);
         foreach (var group in Destinations)
             Register(group, outputs);
 
         InitializeComponent();
+        if (stress)
+            EnableStressMode();
         DataContext = this;
+        RoutePicker.SelectionChanged += (_, _) => QueueBundleUpdate();
+        BundleToggle.Checked += (_, _) => QueueBundleUpdate();
+        BundleToggle.Unchecked += (_, _) => QueueBundleUpdate();
+        Connections.CollectionChanged += (_, _) => QueueBundleUpdate();
+        Closed += (_, _) => StopScrolling();
     }
 
     public Predicate<Link> ConnectionFilter => link =>
@@ -65,6 +79,9 @@ public partial class ExplorerWindow : Window
 
     private void Register(Group group, HashSet<string> endpoints)
     {
+        endpoints.Add(group.Id);
+        groups.Add(group.Id, group);
+        group.PropertyChanged += GroupChanged;
         foreach (var child in group.Children)
         {
             Parents.Add(new LinkParent(child.Id, group.Id, "Group"));
@@ -81,10 +98,17 @@ public partial class ExplorerWindow : Window
         if (RoutePicker.SelectedItem is not Link link)
             return;
 
+        StopScrolling();
         Reveal(link.Source);
         Reveal(link.Target);
         Dispatcher.InvokeAsync(() =>
         {
+            if (left != null && right != null)
+            {
+                left.Show(link.Source);
+                right.Show(link.Target);
+                return;
+            }
             BringIntoView(SourceList, link.Source);
             BringIntoView(DestinationList, link.Target);
         }, System.Windows.Threading.DispatcherPriority.Loaded);
@@ -111,7 +135,7 @@ public partial class ExplorerWindow : Window
         }
     }
 
-    private static IEnumerable<FrameworkElement> Descendants(DependencyObject root)
+    internal static IEnumerable<FrameworkElement> Descendants(DependencyObject root)
     {
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
         {
@@ -136,6 +160,7 @@ public abstract class Entry(string id)
 public sealed class Group(string id, bool isDestination, params Entry[] children) : Entry(id), INotifyPropertyChanged
 {
     private bool isExpanded = true;
+    public bool IsFlat { get; init; }
 
     public bool IsDestination { get; } = isDestination;
     public IReadOnlyList<Entry> Children { get; } = children;

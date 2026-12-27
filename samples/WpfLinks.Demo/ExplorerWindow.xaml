@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:demo="clr-namespace:WpfLinks.Demo"
         xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
-        Title="WpfLinks · Studio routing" Width="1060" Height="740" MinWidth="860" MinHeight="560"
+        Title="WpfLinks · Studio routing" Width="1120" Height="790" MinWidth="990" MinHeight="620"
         WindowStartupLocation="CenterScreen" Background="#F3F6FA" Foreground="#1F334C"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
@@ -23,19 +23,58 @@
             <Setter Property="Margin" Value="0,6,0,0" />
             <Setter Property="BorderBrush" Value="#BFCDDB" />
         </Style>
-        <Style TargetType="Button">
+        <Style x:Key="Action" TargetType="Button">
             <Setter Property="Padding" Value="14,6" />
             <Setter Property="Margin" Value="10,0,0,0" />
             <Setter Property="Background" Value="White" />
             <Setter Property="BorderBrush" Value="#BFCDDB" />
             <Setter Property="Foreground" Value="#254567" />
             <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style TargetType="Button" BasedOn="{StaticResource Action}" />
+        <Style x:Key="SelectedAction" TargetType="Button" BasedOn="{StaticResource Action}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding SelectedItem, ElementName=RoutePicker}" Value="{x:Null}">
                     <Setter Property="IsEnabled" Value="False" />
                     <Setter Property="Opacity" Value="0.5" />
                 </DataTrigger>
             </Style.Triggers>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,20,0" />
+            <Setter Property="Foreground" Value="#254567" />
+        </Style>
+        <Style x:Key="VirtualList" TargetType="ItemsControl">
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+            <Setter Property="VirtualizingPanel.CacheLength" Value="0.5" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Height" Value="{x:Static demo:StressColumn.RowHeight}" />
+                        <Setter Property="FlowDirection" Value="LeftToRight" />
+                        <Setter Property="Margin" Value="12,0" />
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer Focusable="False" CanContentScroll="True"
+                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Visible">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="Row" TargetType="Border">
             <Setter Property="Background" Value="White" />
@@ -46,6 +85,10 @@
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="Height" Value="42" />
             <Style.Triggers>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl}, Path=Tag}" Value="Stress">
+                    <Setter Property="Height" Value="34" />
+                    <Setter Property="Margin" Value="0,0,0,6" />
+                </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="BorderBrush" Value="#447DB9" />
                     <Setter Property="Background" Value="#F2F7FF" />
@@ -135,7 +178,7 @@
                         <Border x:Name="Header" Background="#EAF0F7" CornerRadius="6">
                             <Grid>
                                 <ContentPresenter />
-                                <Path x:Name="Arrow" Data="M 0,0 L 4,4 L 8,0" Stroke="#536982"
+                                <Path x:Name="Arrow" Data="M 0,0 L 4,4 L 8,0" Stroke="#536982" IsHitTestVisible="False"
                                       StrokeThickness="1.7" HorizontalAlignment="Right"
                                       VerticalAlignment="Center" Margin="0,0,14,0" />
                             </Grid>
@@ -153,7 +196,7 @@
             </Setter>
         </Style>
         <DataTemplate DataType="{x:Type demo:Group}">
-            <StackPanel Margin="0,0,0,9">
+            <StackPanel x:Name="Container" Margin="0,0,0,9">
                 <ToggleButton x:Name="Toggle" Style="{StaticResource GroupToggle}"
                               IsChecked="{Binding IsExpanded, Mode=TwoWay}" Content="{Binding}" />
                 <ItemsControl x:Name="Children" ItemsSource="{Binding Children}" Margin="16,8,0,0" />
@@ -165,6 +208,12 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsExpanded}" Value="False">
                     <Setter TargetName="Children" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsFlat}" Value="True">
+                    <Setter TargetName="Toggle" Property="Height" Value="34" />
+                    <Setter TargetName="Container" Property="Margin" Value="0,0,0,6" />
+                    <Setter TargetName="Children" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Children" Property="ItemsSource" Value="{x:Null}" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -178,66 +227,93 @@
             </StackPanel>
         </DataTemplate>
     </Window.Resources>
-    <Grid Margin="28,20">
+    <Grid Margin="24,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <StackPanel>
-            <TextBlock Text="Studio routing" FontSize="27" FontWeight="SemiBold" />
-            <TextBlock Foreground="#536982" Margin="0,4,0,0" TextWrapping="Wrap">
-                <Run FontWeight="SemiBold" Text="{Binding SelectedItem.Name, ElementName=GesturePicker, Mode=OneWay}" />
-                <Run Text="from a source port to a destination. Click a line to inspect it. Esc cancels a drag." />
-            </TextBlock>
+        <DockPanel>
+            <StackPanel x:Name="StressActions" DockPanel.Dock="Right" Orientation="Horizontal"
+                        VerticalAlignment="Center" Visibility="Collapsed">
+                <Button Content="Shuffle 200" Click="Shuffle_Click" ToolTip="Replace the connections with 200 new pairs across all groups" />
+                <Button x:Name="DenseButton" Content="Dense 200" Click="Dense_Click"
+                        ToolTip="Replace the connections with 200 pairs in five groups per side and collapse the groups" />
+                <Button Content="Collapse all" Click="Collapse_Click" />
+                <Button Content="Expand all" Click="Expand_Click" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock x:Name="Heading" Text="Studio routing" FontSize="25" FontWeight="SemiBold" />
+                <TextBlock Foreground="#536982" Margin="0,4,0,0" TextWrapping="Wrap">
+                    <Run FontWeight="SemiBold" Text="{Binding SelectedItem.Name, ElementName=GesturePicker, Mode=OneWay}" />
+                    <Run Text="from left to right. Connect rows or group headers." />
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+        <StackPanel Grid.Row="1" Margin="0,12,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,18,0">
+                    <TextBlock Text="Gesture" Style="{StaticResource Caption}" />
+                    <ComboBox x:Name="GesturePicker" ItemsSource="{Binding Gestures}" SelectedIndex="1"
+                              DisplayMemberPath="Name" AutomationProperties.Name="Gesture" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,18,0">
+                    <TextBlock Text="Line shape" Style="{StaticResource Caption}" />
+                    <ComboBox x:Name="ShapePicker" SelectedIndex="0" AutomationProperties.Name="Line shape">
+                        <ComboBoxItem Content="Bézier" Tag="{x:Static wl:LinkShape.Bezier}" />
+                        <ComboBoxItem Content="Straight" Tag="{x:Static wl:LinkShape.Straight}" />
+                        <ComboBoxItem Content="Arc" Tag="{x:Static wl:LinkShape.Arc}" />
+                        <ComboBoxItem Content="Wave" Tag="{x:Static wl:LinkShape.Wave}" />
+                        <ComboBoxItem Content="Rounded step" Tag="{x:Static wl:LinkShape.RoundedStep}" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,18,0">
+                    <TextBlock Text="Line color" Style="{StaticResource Caption}" />
+                    <ComboBox x:Name="ColorPicker" SelectedIndex="0" AutomationProperties.Name="Line color">
+                        <ComboBoxItem Content="Blue" Foreground="{StaticResource Blue}" Tag="{StaticResource Blue}" />
+                        <ComboBoxItem Content="Teal" Foreground="{StaticResource Teal}" Tag="{StaticResource Teal}" />
+                        <ComboBoxItem Content="Plum" Foreground="{StaticResource Plum}" Tag="{StaticResource Plum}" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="3" Margin="0,0,22,0">
+                    <TextBlock Text="Thickness" Style="{StaticResource Caption}" />
+                    <Slider x:Name="ThicknessSlider" Minimum="1" Maximum="6" Value="2.5" Height="34"
+                            Margin="0,6,0,0" VerticalContentAlignment="Center" AutomationProperties.Name="Thickness" />
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="Curvature" Style="{StaticResource Caption}" />
+                    <Slider x:Name="CurveSlider" Minimum="0.1" Maximum="0.7" Value="0.42" Height="34"
+                            Margin="0,6,0,0" VerticalContentAlignment="Center" AutomationProperties.Name="Curvature" />
+                </StackPanel>
+            </Grid>
+            <DockPanel Margin="0,10,0,0" Height="32">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" x:Name="ScrollTools" Visibility="Collapsed">
+                    <TextBlock x:Name="Timing" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                    <Button x:Name="ScrollButton" Content="Test scroll" Padding="12,4" Click="Scroll_Click"
+                            ToolTip="Scroll both lists for ten seconds and sample rendering intervals" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <CheckBox x:Name="OffscreenToggle" Content="Show offscreen links" IsChecked="True" />
+                    <CheckBox x:Name="BodyToggle" Content="Drag from rows" IsChecked="True" />
+                    <CheckBox x:Name="BundleToggle" Content="Bundle group links" />
+                </StackPanel>
+            </DockPanel>
         </StackPanel>
-        <Grid Grid.Row="1" Margin="0,18,0,18">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.4*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Margin="0,0,18,0">
-                <TextBlock Text="Gesture" Style="{StaticResource Caption}" />
-                <ComboBox x:Name="GesturePicker" ItemsSource="{Binding Gestures}" SelectedIndex="1"
-                          DisplayMemberPath="Name" AutomationProperties.Name="Gesture" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Margin="0,0,18,0">
-                <TextBlock Text="Line shape" Style="{StaticResource Caption}" />
-                <ComboBox x:Name="ShapePicker" SelectedIndex="0" AutomationProperties.Name="Line shape">
-                    <ComboBoxItem Content="Bézier" Tag="{x:Static wl:LinkShape.Bezier}" />
-                    <ComboBoxItem Content="Straight" Tag="{x:Static wl:LinkShape.Straight}" />
-                    <ComboBoxItem Content="Arc" Tag="{x:Static wl:LinkShape.Arc}" />
-                    <ComboBoxItem Content="Wave" Tag="{x:Static wl:LinkShape.Wave}" />
-                    <ComboBoxItem Content="Rounded step" Tag="{x:Static wl:LinkShape.RoundedStep}" />
-                </ComboBox>
-            </StackPanel>
-            <StackPanel Grid.Column="2" Margin="0,0,18,0">
-                <TextBlock Text="Line color" Style="{StaticResource Caption}" />
-                <ComboBox x:Name="ColorPicker" SelectedIndex="0" AutomationProperties.Name="Line color">
-                    <ComboBoxItem Content="Blue" Foreground="{StaticResource Blue}" Tag="{StaticResource Blue}" />
-                    <ComboBoxItem Content="Teal" Foreground="{StaticResource Teal}" Tag="{StaticResource Teal}" />
-                    <ComboBoxItem Content="Plum" Foreground="{StaticResource Plum}" Tag="{StaticResource Plum}" />
-                </ComboBox>
-            </StackPanel>
-            <StackPanel Grid.Column="3" Margin="0,0,22,0">
-                <TextBlock Text="Thickness" Style="{StaticResource Caption}" />
-                <Slider x:Name="ThicknessSlider" Minimum="1" Maximum="6" Value="2.5" Height="34"
-                        Margin="0,6,0,0" VerticalContentAlignment="Center" AutomationProperties.Name="Thickness" />
-            </StackPanel>
-            <StackPanel Grid.Column="4">
-                <TextBlock Text="Curvature" Style="{StaticResource Caption}" />
-                <Slider x:Name="CurveSlider" Minimum="0.1" Maximum="0.7" Value="0.42" Height="34"
-                        Margin="0,6,0,0" VerticalContentAlignment="Center" AutomationProperties.Name="Curvature" />
-            </StackPanel>
-        </Grid>
         <Border Grid.Row="2" Background="White" BorderBrush="#D4DFEB" BorderThickness="1"
                 CornerRadius="10" Padding="12,16,12,8">
             <Grid x:Name="Surface" Background="Transparent" Focusable="True"
                   wl:Links.Connections="{Binding Connections}" wl:Links.Parents="{Binding Parents}"
+                  wl:Links.AllowElementDrag="{Binding IsChecked, ElementName=BodyToggle}"
+                  wl:Links.ShowOffscreenLinks="{Binding IsChecked, ElementName=OffscreenToggle}"
+                  wl:Links.BundleGroupLinks="{Binding IsChecked, ElementName=BundleToggle}"
                   wl:Links.ConnectionFilter="{Binding ConnectionFilter}"
                   wl:Links.SelectedLink="{Binding SelectedItem, ElementName=RoutePicker, Mode=TwoWay}"
                   wl:Links.Modifiers="{Binding SelectedItem.Modifiers, ElementName=GesturePicker}"
@@ -255,14 +331,18 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="SOURCES" Style="{StaticResource Caption}" Margin="12,0,0,12" />
-                <TextBlock Grid.Column="2" Text="DESTINATIONS" Style="{StaticResource Caption}" Margin="12,0,0,12" />
-                <ScrollViewer Grid.Row="1" FlowDirection="RightToLeft"
+                <TextBlock x:Name="LeftCaption" Text="SOURCES" Style="{StaticResource Caption}" Margin="12,0,0,12" />
+                <TextBlock x:Name="RightCaption" Grid.Column="2" Text="DESTINATIONS" Style="{StaticResource Caption}" Margin="12,0,0,12" />
+                <ItemsControl x:Name="StressLeft" Grid.Row="1" Tag="Stress" Style="{StaticResource VirtualList}"
+                              Visibility="Collapsed" FlowDirection="RightToLeft" />
+                <ItemsControl x:Name="StressRight" Grid.Row="1" Grid.Column="2" Tag="Stress"
+                              Style="{StaticResource VirtualList}" Visibility="Collapsed" />
+                <ScrollViewer x:Name="StudioLeft" Grid.Row="1" FlowDirection="RightToLeft"
                               VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl x:Name="SourceList" FlowDirection="LeftToRight"
                                   ItemsSource="{Binding Sources}" Margin="12,0" />
                 </ScrollViewer>
-                <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                <ScrollViewer x:Name="StudioRight" Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl x:Name="DestinationList" ItemsSource="{Binding Destinations}" Margin="12,0" />
                 </ScrollViewer>
@@ -270,8 +350,9 @@
         </Border>
         <DockPanel Grid.Row="3" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
-                <Button x:Name="ShowButton" Content="_Show endpoints" Click="Show_Click" />
-                <Button x:Name="DeleteButton" Content="_Delete" Click="Delete_Click" Foreground="#A53441" />
+                <Button x:Name="NextButton" Content="Next in bundle" Visibility="Collapsed" Click="Next_Click" />
+                <Button x:Name="ShowButton" Style="{StaticResource SelectedAction}" Content="_Show endpoints" Click="Show_Click" />
+                <Button x:Name="DeleteButton" Style="{StaticResource SelectedAction}" Content="_Delete" Click="Delete_Click" Foreground="#A53441" />
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="{Binding Connections.Count, StringFormat='Connections ({0})'}"
