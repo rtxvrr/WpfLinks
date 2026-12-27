@@ -33,6 +33,7 @@ internal static partial class DemoCheck
             await CheckInputScales(gallery);
             await CheckBatch(gallery);
             await CheckApprovals(gallery);
+            await CheckComparison(gallery);
         }
         finally { gallery.Close(); }
     }

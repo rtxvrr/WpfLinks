@@ -27,6 +27,9 @@ public partial class GalleryWindow : Window
         new("approve", "Delayed validation",
             "Shift-drag to submit a connection or send a test request. The simulated server can approve, reject or reply out of order. Dashes mark the pending route.",
             () => new ApprovalPage()),
+        new("compare", "Compare diagrams",
+            "Compare the saved diagram with an edit. Shift-drag to add another connection. Turn off stable IDs to count a move as a removal and an addition.",
+            () => new ComparePage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

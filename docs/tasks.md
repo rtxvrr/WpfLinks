@@ -68,3 +68,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 060 | Check decorated paths in package clients | 0.2.0 | Exercise vector ports, arrowheads, captions and live style changes from a classic C# client and document the Style tab. |
 | 061 | Preview bulk connections before applying them | 0.2.0 | Classify selected rows, reserve capacity in order and apply or undo the batch as one model change. |
 | 062 | Ignore late validation replies | 0.2.0 | Correlate pending proposals with a model revision and simulate delayed, rejected, cancelled and reordered replies in the gallery. |
+| 063 | Compare connections by stable identity | 0.2.0 | Match ordered port pairs with multiplicity and distinguish a reconnection from removal and addition when IDs survive. |
