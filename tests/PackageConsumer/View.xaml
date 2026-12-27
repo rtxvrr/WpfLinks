@@ -10,7 +10,7 @@
              HorizontalAlignment="Left" VerticalAlignment="Center">
         <wl:Links.Ports>
             <wl:PortCollection>
-                <wl:Port Id="out" Side="Right" Symbol="M0,6 L6,0 12,6 6,12 Z" />
+                <wl:Port Id="out" DataType="sound" Side="Right" Symbol="M0,6 L6,0 12,6 6,12 Z" />
             </wl:PortCollection>
         </wl:Links.Ports>
     </TextBox>
@@ -18,7 +18,7 @@
             HorizontalAlignment="Right" VerticalAlignment="Center">
         <wl:Links.Ports>
             <wl:PortCollection>
-                <wl:Port Id="in" Side="Left" />
+                <wl:Port Id="in" DataType="sound" Side="Left" />
             </wl:PortCollection>
         </wl:Links.Ports>
     </Button>

@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Threading;
 using WpfLinks;
+using WpfLinks.Experimental;
 
 public sealed class Model
 {
@@ -133,6 +134,7 @@ internal static class Program
             WpfLinks.Experimental.DirectInput.SetGripRadius(view, 18);
             Require(!WpfLinks.Experimental.DirectInput.HasContact(view), "Contact adapter idle");
             WpfLinks.Experimental.DirectInput.SetIsEnabled(view, false);
+            CheckRoutes(view, model.Connections);
             var heights = new RowHeightIndex(5, 40);
             heights[1] = 100;
             Require(heights.Offset(2) == 140 && heights.Find(90) == 1, "Variable rows");
@@ -154,6 +156,41 @@ internal static class Program
             Console.Error.WriteLine(error);
             return 1;
         }
+    }
+
+    private static void CheckRoutes(Grid host, ObservableCollection<Link> records)
+    {
+        var link = records[0];
+        Routing.SetBuilder(host, (item, request) => new Point[] { new Point(160, 30) });
+        var r = Routing.GetRequest(host, link).Value;
+        Require(Routing.GetResult(host, link) == RouteResult.Custom &&
+            ReferenceEquals(Links.HitTest(host, new Point(160, 30)), link), "Custom route");
+        var point = Waypoint.Nearest(r, new Point(120, 25));
+        Require(point.Origin == WaypointOrigin.Source && point.Resolve(r) == new Point(120, 25), "Route point");
+        var route = ObstacleRouter.Find(r, new Rect[] { new Rect(140, 50, 40, 35) }, TimeSpan.FromSeconds(1), null);
+        Require(route.Status == ObstacleStatus.Found && route.Points.Count >= 2, "Route around obstacle");
+        var scene = LinkScene.Capture(host, null);
+        Require(scene.Paths.Count == 1 && scene.Paths[0].Stroke.IsFrozen && scene.Paths[0].Label == null,
+            "Geometry snapshot");
+        Routing.SetBuilder(host, null);
+        var extra = new Border { Width = 40, Height = 20, HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top };
+        Links.SetId(extra, "extra");
+        host.Children.Add(extra);
+        var extension = new ConnectExtension { Source = "source", SourcePort = "out", Target = "extra" };
+        var incoming = new ConnectionList { (Link)extension.ProvideValue(null) };
+        records.Add(incoming[0]);
+        Branches.SetLength(host, 50);
+        Crossings.SetIsEnabled(host, true);
+        Drain();
+        Require(Branches.GetCountLabel(host, link).Value.Text == "2" &&
+            ReferenceEquals(Branches.GetTrunk(host, link), Branches.GetTrunk(host, incoming[0])), "Common segment");
+        Require(Links.GetPorts(host.Children[0])[0].DataType == "sound" &&
+            LinkDiagnostics.Inspect(host).Count == 0, "Declared signal types");
+        Crossings.SetIsEnabled(host, false);
+        Branches.SetLength(host, 0);
+        records.RemoveAt(1);
+        host.Children.Remove(extra);
     }
 
     private static void Drain()
