@@ -57,6 +57,9 @@ public partial class GalleryWindow : Window
         new("svg", "Export SVG",
             "Inspect the file before saving. Only the upper caption can be shared. Hide its route and even that caption disappears. The main demo also exports a drawing from Style.",
             () => new SvgPage()),
+        new("windows", "Window boundaries",
+            "Open a second view, then press Send and Receive. Each half draws to the same named handoff. Compare focus, hit testing and DPI before trying a temporary overlay.",
+            () => new WindowsPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];
