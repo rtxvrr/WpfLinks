@@ -30,3 +30,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 022 | Build the stress demo | 0.2.0 | Virtualize 5,000 rows, generate 200 links, connect group headers and exercise offscreen routes and bundles. |
 | 023 | Keep dense routes readable | 0.2.0 | Raise the selected curve, keep bends inside the host and honor visual order at crossings. |
 | 024 | Document the load test | 0.2.0 | Explain the data distribution, scroll timing, virtualization adapter and group selection rules. |
+| 025 | Target legacy WPF frameworks | 0.2.0 | Build the same controls and routing code for full .NET Framework, .NET Core and Windows .NET consumers. |

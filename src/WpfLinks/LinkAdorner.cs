@@ -165,7 +165,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                     Links.GetShape(host), Links.GetCurvature(host), surface: host.RenderSize);
             }
         }
-        lines[^1].Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
+        lines[lines.Count - 1].Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
 
         if (refreshAll)
         {
@@ -232,17 +232,17 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         return -1;
     }
 
-    internal IReadOnlyList<Link> Members(Link link)
+    internal BundleLinks Members(Link link)
     {
         EnsureFresh();
         var index = OwnerOf(link);
         if (index < 0 || projection[index] == null)
-            return [];
+            return Links.NoMembers;
         var result = new List<Link>();
         for (int i = 0; i < links.Count; i++)
             if (projection.Owner(i) == index)
                 result.Add(links[i]);
-        return result;
+        return result.AsReadOnly();
     }
 
     private void UpdatePorts(string id, UIElement element, Brush stroke)
@@ -291,7 +291,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             }
         }
 
-        var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
+        var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
         if (i == highlighted)
             lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd);
         else
@@ -336,8 +336,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 return null;
             (raw, outward) = Attachment.OnSide(anchor, match.Side, match.Offset);
         }
-        var position = new Point(Math.Clamp(raw.X, viewport.Left, viewport.Right),
-            Math.Clamp(raw.Y, viewport.Top, viewport.Bottom));
+        var position = new Point(Compatibility.Clamp(raw.X, viewport.Left, viewport.Right),
+            Compatibility.Clamp(raw.Y, viewport.Top, viewport.Bottom));
         if (key.Port == null)
         {
             outward = position - raw;
@@ -448,7 +448,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     private Anchor? Resolve(string id)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if (Compatibility.IsBlank(id))
             return null;
         if (bounds.TryGetValue(id, out var value))
             return value;

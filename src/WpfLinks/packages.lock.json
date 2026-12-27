@@ -1,6 +1,32 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows7.0": {}
+    ".NETCoreApp,Version=v3.0": {},
+    ".NETFramework,Version=v3.5": {
+      "Microsoft.NETFramework.ReferenceAssemblies.net35": {
+        "type": "Direct",
+        "requested": "[1.0.3, )",
+        "resolved": "1.0.3",
+        "contentHash": "Mhbr13IGgsW4AHj50uAiVNMPWdvUPWePRsI4x1NiTkhHUc4rqi9XvY5xxBC4d56bJypQbxAZ8bPuZIpz+TjBVQ=="
+      }
+    },
+    ".NETFramework,Version=v4.0": {
+      "Microsoft.NETFramework.ReferenceAssemblies.net40": {
+        "type": "Direct",
+        "requested": "[1.0.3, )",
+        "resolved": "1.0.3",
+        "contentHash": "3ctXnCpHdoYJNH9ATfXKwckkkdHvHc1Xls12QB9kf1tjh3b+VzxtiwpkZN4GxOawakfH6CJAkqhlDKSiz6Ujbg=="
+      }
+    },
+    ".NETFramework,Version=v4.5": {
+      "Microsoft.NETFramework.ReferenceAssemblies.net45": {
+        "type": "Direct",
+        "requested": "[1.0.3, )",
+        "resolved": "1.0.3",
+        "contentHash": "dcSLNuUX2rfZejsyta2EWZ1W5U6ucbFt697lRg1qiTlTM5ZlYv4uAvuxE6ROy6xLWWhLhOaReCDxkhxcajRYtQ=="
+      }
+    },
+    "net10.0-windows7.0": {},
+    "net5.0-windows7.0": {}
   }
 }

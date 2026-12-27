@@ -12,7 +12,7 @@ internal readonly record struct Anchor(Point Origin, Vector Horizontal, Vector V
     public bool IsValid =>
         IsFinite(Origin) && IsFinite(Origin + Horizontal) && IsFinite(Origin + Vertical)
         && IsFinite(Origin + Horizontal + Vertical) && IsFinite(Center)
-        && double.IsFinite(Determinant) && Determinant != 0;
+        && Compatibility.IsFinite(Determinant) && Determinant != 0;
 
     public bool Contains(Point point)
     {
@@ -35,7 +35,7 @@ internal readonly record struct Anchor(Point Origin, Vector Horizontal, Vector V
         var direction = target - center;
         var local = ToLocal(direction);
         var extent = Math.Max(Math.Abs(local.X), Math.Abs(local.Y));
-        if (extent == 0 || !double.IsFinite(extent))
+        if (extent == 0 || !Compatibility.IsFinite(extent))
             return center;
 
         // The first local coordinate to reach ±0.5 determines the intersected side.
@@ -47,5 +47,5 @@ internal readonly record struct Anchor(Point Origin, Vector Horizontal, Vector V
         Vector.CrossProduct(Horizontal, offset) / Determinant);
 
     private static bool IsFinite(Point point) =>
-        double.IsFinite(point.X) && double.IsFinite(point.Y);
+        Compatibility.IsFinite(point.X) && Compatibility.IsFinite(point.Y);
 }

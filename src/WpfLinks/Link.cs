@@ -22,4 +22,19 @@ public sealed record Link(string Source, string Target)
 
     /// <summary>Overrides the host route type.</summary>
     public LinkShape? Shape { get; init; }
+
+#if NET35
+    // The synthesized class record comparison calls Type.op_Equality, added in CLR 4.
+    /// <inheritdoc />
+    public bool Equals(Link? other) => other is not null &&
+        Source == other.Source && Target == other.Target &&
+        SourcePort == other.SourcePort && TargetPort == other.TargetPort &&
+        Nullable.Equals(Color, other.Color) && Nullable.Equals(Thickness, other.Thickness) &&
+        Shape == other.Shape;
+
+    /// <inheritdoc />
+    public override int GetHashCode() => unchecked(
+        ((Source?.GetHashCode() ?? 0) * 397 ^ (Target?.GetHashCode() ?? 0)) * 397 ^
+        (SourcePort?.GetHashCode() ?? 0) * 31 ^ (TargetPort?.GetHashCode() ?? 0));
+#endif
 }

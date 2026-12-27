@@ -1,20 +1,29 @@
 # SPDX-License-Identifier: MPL-2.0
 # Run in PowerShell 7 from the repository root after dotnet pack.
+param([string]$Directory = 'artifacts')
 $ErrorActionPreference = 'Stop'
-$packages = @(Get-ChildItem artifacts -File -Filter '*.nupkg')
-if ($packages.Count -ne 1) { throw 'Expected a single package in artifacts.' }
+$version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.VersionPrefix
+$package = Get-Item -LiteralPath (Join-Path $Directory "WpfLinks.$version.nupkg")
 
-$lib = 'src/WpfLinks/bin/Release/net10.0-windows'
 $expected = @{
     'README.md' = 'README.md'
     'NOTICE.md' = 'NOTICE.md'
     'LICENSE' = 'LICENSE'
-    'lib/net10.0-windows7.0/WpfLinks.dll' = "$lib/WpfLinks.dll"
-    'lib/net10.0-windows7.0/WpfLinks.xml' = "$lib/WpfLinks.xml"
+}
+foreach ($tfm in 'net35','net40','net45','netcoreapp3.0','net5.0-windows','net10.0-windows') {
+    $folder = $tfm -replace '-windows$', '-windows7.0'
+    foreach ($file in 'WpfLinks.dll', 'WpfLinks.xml') {
+        $expected["lib/$folder/$file"] = "src/WpfLinks/bin/Release/$tfm/$file"
+    }
 }
 
-$archive = [IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
+$archive = [IO.Compression.ZipFile]::OpenRead($package.FullName)
 try {
+    $reader = [IO.StreamReader]::new($archive.GetEntry('WpfLinks.nuspec').Open())
+    try { $metadata = ([xml]$reader.ReadToEnd()).package.metadata } finally { $reader.Dispose() }
+    if ($metadata.version -ne $version -or $metadata.SelectNodes("//*[local-name()='dependency']").Count) {
+        throw 'Unexpected version or package dependency.'
+    }
     foreach ($entry in $archive.Entries) {
         $path = $entry.FullName
         $stream = $entry.Open()

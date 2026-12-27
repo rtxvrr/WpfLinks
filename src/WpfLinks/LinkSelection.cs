@@ -6,6 +6,21 @@ namespace WpfLinks;
 
 public static partial class Links
 {
+    internal static readonly BundleLinks NoMembers = new List<Link>().AsReadOnly();
+
+    internal static void UpdateSelection(FrameworkElement host, Link? link)
+    {
+#if NET35
+        // WPF 3.5 has no SetCurrentValue. Never replace a read-only binding with a local value.
+        var binding = System.Windows.Data.BindingOperations.GetBinding(host, SelectedLinkProperty);
+        if (binding != null && binding.Mode is System.Windows.Data.BindingMode.OneTime or System.Windows.Data.BindingMode.OneWay)
+            return;
+        host.SetValue(SelectedLinkProperty, link);
+#else
+        host.SetCurrentValue(SelectedLinkProperty, link);
+#endif
+    }
+
     /// <summary>Identifies the option to combine routes between two group ports.</summary>
     public static readonly DependencyProperty BundleGroupLinksProperty = DependencyProperty.RegisterAttached(
         "BundleGroupLinks", typeof(bool), typeof(Links),
@@ -19,8 +34,8 @@ public static partial class Links
         host.SetValue(BundleGroupLinksProperty, value);
 
     /// <summary>Returns the original records represented by a route, in collection order.</summary>
-    public static IReadOnlyList<Link> GetBundleMembers(FrameworkElement host, Link link) =>
-        Session(host)?.Members(link) ?? [];
+    public static BundleLinks GetBundleMembers(FrameworkElement host, Link link) =>
+        Session(host)?.Members(link) ?? NoMembers;
 
     /// <summary>Identifies the <see cref="GetSelectedLink"/> attached property.</summary>
     public static readonly DependencyProperty SelectedLinkProperty = DependencyProperty.RegisterAttached(
@@ -71,7 +86,7 @@ public static partial class Links
                 continue;
             links.RemoveAt(i);
             if (ReferenceEquals(GetSelectedLink(host), selected))
-                host.SetCurrentValue(SelectedLinkProperty, null);
+                Links.UpdateSelection(host, null);
             return true;
         }
         return false;

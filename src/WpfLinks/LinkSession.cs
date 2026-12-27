@@ -73,7 +73,7 @@ internal sealed class LinkSession : IDisposable
 
     internal void RefreshStyle() => overlay.RequestRefresh();
 
-    internal IReadOnlyList<Link> Members(Link link) => overlay.Members(link);
+    internal BundleLinks Members(Link link) => overlay.Members(link);
 
     private void GroupChanged(object sender, RoutedEventArgs args) => QueueRefresh();
 
@@ -94,7 +94,7 @@ internal sealed class LinkSession : IDisposable
     {
         if (Links.GetSelectedLink(host) is { } selected
             && !links.Any(link => ReferenceEquals(link, selected)))
-            host.SetCurrentValue(Links.SelectedLinkProperty, null);
+            Links.UpdateSelection(host, null);
     }
 
     private void HostKeyDown(object sender, KeyEventArgs e)
@@ -106,7 +106,7 @@ internal sealed class LinkSession : IDisposable
             e.Handled = Links.DeleteSelected(host);
         else if (e.Key == Key.Escape)
         {
-            host.SetCurrentValue(Links.SelectedLinkProperty, null);
+            Links.UpdateSelection(host, null);
             e.Handled = true;
         }
     }
@@ -159,7 +159,7 @@ internal sealed class LinkSession : IDisposable
             return false;
         var link = HitLink(point);
         if (link != null || (new Rect(host.RenderSize).Contains(point) && Hit(point) == null && IsGap(point)))
-            host.SetCurrentValue(Links.SelectedLinkProperty, link);
+            Links.UpdateSelection(host, link);
         return link != null;
     }
 
@@ -333,7 +333,7 @@ internal sealed class LinkSession : IDisposable
     internal static void Connect(ObservableCollection<Link> links, string from, string to,
         string? fromPort = null, string? toPort = null)
     {
-        if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) || from == to)
+        if (Compatibility.IsBlank(from) || Compatibility.IsBlank(to) || from == to)
             return;
 
         foreach (var link in links)
@@ -357,7 +357,7 @@ internal sealed class LinkSession : IDisposable
             if (hit is FrameworkElement nested && Links.GetConnections(nested) != null)
                 return null;
             if (endpoint == null && hit is UIElement element && element.IsEnabled
-                && !string.IsNullOrWhiteSpace(Links.GetId(element)))
+                && !Compatibility.IsBlank(Links.GetId(element)))
                 endpoint = element;
 
             hit = hit switch

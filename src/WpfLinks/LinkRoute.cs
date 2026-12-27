@@ -28,16 +28,15 @@ internal readonly record struct Attachment(Point Position, Vector Outward)
 {
     public static Attachment OnSide(Anchor anchor, Dock side, double offset)
     {
-        var (origin, tangent) = side switch
+        var origin = side switch
         {
-            Dock.Left => (anchor.Origin, anchor.Vertical),
-            Dock.Right => (anchor.Origin + anchor.Horizontal, anchor.Vertical),
-            Dock.Top => (anchor.Origin, anchor.Horizontal),
-            Dock.Bottom => (anchor.Origin + anchor.Vertical, anchor.Horizontal),
+            Dock.Left or Dock.Top => anchor.Origin,
+            Dock.Right => anchor.Origin + anchor.Horizontal,
+            Dock.Bottom => anchor.Origin + anchor.Vertical,
             _ => throw new ArgumentOutOfRangeException(nameof(side))
         };
-
-        var position = origin + tangent * Math.Clamp(offset, 0, 1);
+        var tangent = side is Dock.Left or Dock.Right ? anchor.Vertical : anchor.Horizontal;
+        var position = origin + tangent * Compatibility.Clamp(offset, 0, 1);
         if (!anchor.IsValid)
             return new(position, default);
 
@@ -134,7 +133,7 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
                 return start;
             if (distance <= room / 2)
                 return value;
-            return start + Math.CopySign(room * (1 - room / (4 * distance)), value - start);
+            return start + (value < start ? -room : room) * (1 - room / (4 * distance));
         }
     }
 
@@ -171,7 +170,13 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
             + (Control2 - Start) * (3 * u * t * t) + (End - Start) * (t * t * t);
     }
 
-    private sealed record Step(StepHalf First, StepHalf Second);
+    private sealed record Step(StepHalf First, StepHalf Second)
+    {
+#if NET35
+        public bool Equals(Step? other) => other is not null && First == other.First && Second == other.Second;
+        public override int GetHashCode() => unchecked(First.GetHashCode() * 397 ^ Second.GetHashCode());
+#endif
+    }
 
     // Each half has three straight runs and two quadratic corners.
     private readonly record struct StepHalf(Point Start, Point Corner1, Point Corner2,

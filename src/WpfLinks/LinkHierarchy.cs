@@ -5,7 +5,19 @@ namespace WpfLinks;
 /// <param name="Child">The child's ID.</param>
 /// <param name="Parent">The parent group's ID.</param>
 /// <param name="ParentPort">The port on the parent, or null to use the parent itself.</param>
-public sealed record LinkParent(string Child, string Parent, string? ParentPort = null);
+public sealed record LinkParent(string Child, string Parent, string? ParentPort = null)
+{
+#if NET35
+    /// <inheritdoc />
+    public bool Equals(LinkParent? other) => other is not null && Child == other.Child &&
+        Parent == other.Parent && ParentPort == other.ParentPort;
+
+    /// <inheritdoc />
+    public override int GetHashCode() => unchecked(
+        ((Child?.GetHashCode() ?? 0) * 397 ^ (Parent?.GetHashCode() ?? 0)) * 397 ^
+        (ParentPort?.GetHashCode() ?? 0));
+#endif
+}
 
 internal sealed class LinkHierarchy
 {
@@ -21,12 +33,12 @@ internal sealed class LinkHierarchy
         {
             foreach (var edge in parents)
             {
-                if (edge == null || string.IsNullOrWhiteSpace(edge.Child))
+                if (edge == null || Compatibility.IsBlank(edge.Child))
                     continue;
 
                 // Keep invalid entries so a broken chain cannot look like a root.
-                if (!next.TryAdd(edge.Child, edge) || string.IsNullOrWhiteSpace(edge.Parent)
-                    || (edge.ParentPort != null && string.IsNullOrWhiteSpace(edge.ParentPort)))
+                if (!next.TryAdd(edge.Child, edge) || Compatibility.IsBlank(edge.Parent)
+                    || (edge.ParentPort != null && Compatibility.IsBlank(edge.ParentPort)))
                     next[edge.Child] = null;
             }
         }
@@ -39,8 +51,8 @@ internal sealed class LinkHierarchy
 
     internal EndpointKey? Resolve(EndpointKey original, Func<string, bool> isCollapsed)
     {
-        if (string.IsNullOrWhiteSpace(original.Id)
-            || (original.Port != null && string.IsNullOrWhiteSpace(original.Port)))
+        if (Compatibility.IsBlank(original.Id)
+            || (original.Port != null && Compatibility.IsBlank(original.Port)))
             return null;
 
         var parents = byChild;

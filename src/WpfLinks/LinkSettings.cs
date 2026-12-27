@@ -12,7 +12,7 @@ public static partial class Links
     public static readonly DependencyProperty ActivationKeyProperty = DependencyProperty.RegisterAttached(
         "ActivationKey", typeof(Key), typeof(Links),
         new PropertyMetadata(Key.None),
-        value => value is Key k && Enum.IsDefined(k) && k != Key.Escape);
+        value => value is Key k && Enum.IsDefined(typeof(Key), k) && k != Key.Escape);
 
     /// <summary>Gets the extra key to hold at mouse down, or Key.None for modifiers only.</summary>
     public static Key GetActivationKey(FrameworkElement element) => (Key)element.GetValue(ActivationKeyProperty);
@@ -24,7 +24,7 @@ public static partial class Links
     public static readonly DependencyProperty DragButtonProperty = DependencyProperty.RegisterAttached(
         "DragButton", typeof(MouseButton), typeof(Links),
         new PropertyMetadata(MouseButton.Left),
-        value => value is MouseButton button && Enum.IsDefined(button));
+        value => value is MouseButton button && Enum.IsDefined(typeof(MouseButton), button));
 
     /// <summary>Gets the mouse button that starts a link.</summary>
     public static MouseButton GetDragButton(FrameworkElement element) => (MouseButton)element.GetValue(DragButtonProperty);
@@ -36,7 +36,7 @@ public static partial class Links
     public static readonly DependencyProperty ShapeProperty = DependencyProperty.RegisterAttached(
         "Shape", typeof(LinkShape), typeof(Links),
         new PropertyMetadata(LinkShape.Bezier, StyleChanged),
-        value => value is LinkShape shape && Enum.IsDefined(shape));
+        value => value is LinkShape shape && Enum.IsDefined(typeof(LinkShape), shape));
 
     /// <summary>Gets the default route for links and the preview.</summary>
     public static LinkShape GetShape(FrameworkElement element) => (LinkShape)element.GetValue(ShapeProperty);
@@ -60,7 +60,7 @@ public static partial class Links
     public static readonly DependencyProperty ThicknessProperty = DependencyProperty.RegisterAttached(
         "Thickness", typeof(double), typeof(Links),
         new PropertyMetadata(2.25, StyleChanged),
-        value => value is double d && d > 0 && double.IsFinite(d));
+        value => value is double d && d > 0 && Compatibility.IsFinite(d));
 
     /// <summary>Gets the default line width in device-independent units.</summary>
     public static double GetThickness(FrameworkElement element) => (double)element.GetValue(ThicknessProperty);

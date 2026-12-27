@@ -15,7 +15,7 @@ public sealed class Port : Freezable
     /// <summary>Identifies the side in the owner's local coordinates.</summary>
     public static readonly DependencyProperty SideProperty =
         DependencyProperty.Register(nameof(Side), typeof(Dock), typeof(Port), new PropertyMetadata(Dock.Right),
-            v => v is Dock side && Enum.IsDefined(side));
+            v => v is Dock side && Enum.IsDefined(typeof(Dock), side));
 
     /// <summary>Identifies the fractional position along the side.</summary>
     public static readonly DependencyProperty OffsetProperty =
@@ -25,7 +25,7 @@ public sealed class Port : Freezable
     /// <summary>Identifies the radius in device-independent units.</summary>
     public static readonly DependencyProperty RadiusProperty =
         DependencyProperty.Register(nameof(Radius), typeof(double), typeof(Port), new PropertyMetadata(5.5),
-            v => v is double d && d > 0 && double.IsFinite(d));
+            v => v is double d && d > 0 && Compatibility.IsFinite(d));
 
     /// <summary>Identifies the connector brush.</summary>
     public static readonly DependencyProperty FillProperty =

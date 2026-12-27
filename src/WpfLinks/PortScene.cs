@@ -37,7 +37,7 @@ internal sealed class PortScene
         for (int i = 0; i < ports.Count; i++)
         {
             var port = ports[i];
-            if (string.IsNullOrWhiteSpace(port.Id))
+            if (Compatibility.IsBlank(port.Id))
                 continue;
             var key = new EndpointKey(id, port.Id);
             var position = bounds.HasValue ? Attachment.OnSide(bounds.Value, port.Side, port.Offset) : default;

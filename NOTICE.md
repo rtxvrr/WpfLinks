@@ -16,8 +16,13 @@ The corresponding source for a released package is the matching
 notice with the package. For private builds, give recipients the exact
 source tree as well. Check access to the matching source before distribution.
 
-The library uses the Windows Desktop shared framework supplied by .NET.
-It has no third-party NuGet dependencies. The test executable uses
+The library uses WPF from .NET Framework or the Windows Desktop shared
+framework. It has no third-party runtime packages. The build references
+Microsoft.NETFramework.ReferenceAssemblies.net35, net40 and net45 from
+[Microsoft](https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies/).
+These reference assemblies are build inputs and are excluded from the
+distributed package. See each package for its own license terms.
+The test executable uses
 [xUnit.net](https://github.com/xunit/xunit) and
 [Microsoft.Testing.Platform](https://github.com/microsoft/testfx).
 Their dependencies and hashes are recorded in the test project's

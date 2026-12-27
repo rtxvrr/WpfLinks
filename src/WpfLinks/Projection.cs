@@ -9,12 +9,12 @@ internal sealed class Projection
 {
     internal readonly record struct Edge(EndpointKey Start, EndpointKey End, double Lane);
     private readonly LinkHierarchy hierarchy = new();
-    private readonly Dictionary<(EndpointKey, EndpointKey), int> counts = [];
+    private readonly Dictionary<PortPair, int> counts = [];
     private readonly Dictionary<EndpointKey, EndpointKey?> cache = [];
     private readonly Dictionary<string, List<int>> incident = new(StringComparer.Ordinal);
     private Edge?[] edges = [];
     private int[] owners = [];
-    private readonly Dictionary<(EndpointKey, EndpointKey), int> bundles = [];
+    private readonly Dictionary<PortPair, int> bundles = [];
 
     internal Edge? this[int index] => edges[index];
     internal int Owner(int index) => owners[index];
@@ -77,7 +77,7 @@ internal sealed class Projection
                 continue;
             var spacing = Math.Min(18, 140.0 / (total - 1));
             var lane = (edge.Lane - (total - 1) / 2.0) * spacing;
-            edges[i] = edge with { Lane = key.Item1 == edge.Start ? lane : -lane };
+            edges[i] = edge with { Lane = key.First == edge.Start ? lane : -lane };
         }
 
         EndpointKey? Resolve(EndpointKey key)
@@ -88,6 +88,8 @@ internal sealed class Projection
         }
     }
 
-    private static (EndpointKey, EndpointKey) Pair(EndpointKey a, EndpointKey b) =>
-        string.CompareOrdinal(a.Id, b.Id) < 0 ? (a, b) : (b, a);
+    private readonly record struct PortPair(EndpointKey First, EndpointKey Second);
+
+    private static PortPair Pair(EndpointKey a, EndpointKey b) =>
+        string.CompareOrdinal(a.Id, b.Id) < 0 ? new(a, b) : new(b, a);
 }
