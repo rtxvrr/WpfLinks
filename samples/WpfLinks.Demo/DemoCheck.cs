@@ -256,6 +256,23 @@ internal static class DemoCheck
             "Expected 200 unique pairs.");
         await CheckEdits(demo);
         await CheckTwoClicks(demo);
+        Require(Links.GetAutoScroll(host) && Links.GetExpandOnHover(host) &&
+            Links.GetHoverDelay(host) == TimeSpan.FromMilliseconds(550), "Missing drag assistance.");
+        demo.AutoScrollToggle.IsChecked = demo.ExpandToggle.IsChecked = false;
+        demo.DelaySlider.Value = 850;
+        Require(!Links.GetAutoScroll(host) && !Links.GetExpandOnHover(host) &&
+            Links.GetHoverDelay(host) == TimeSpan.FromMilliseconds(850), "Drag settings did not change.");
+        demo.AutoScrollToggle.IsChecked = demo.ExpandToggle.IsChecked = true;
+        demo.DelaySlider.Value = 550;
+        var groupState = Links.GetGroupExpanded(host)!;
+        var expand = Links.GetGroupExpansionChanged(host)!;
+        expand("Hub 1", false);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(groupState("Hub 1") == false && groupState("Output 1") == null && !RealizedId("Output 1"),
+            "The hover adapter did not collapse a group.");
+        expand("Hub 1", true);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(groupState("Hub 1") == true && RealizedId("Output 1"), "The hover adapter did not reveal a child.");
         Require(demo.ConnectionFilter(new Link("Rack 1", "Hub 1")) &&
             !demo.ConnectionFilter(new Link("Hub 1", "Rack 1")), "Group direction check failed.");
         Require(Links.GetShowOffscreenLinks(host) && Links.GetAllowElementDrag(host) &&

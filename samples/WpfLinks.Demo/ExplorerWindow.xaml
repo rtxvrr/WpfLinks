@@ -322,6 +322,8 @@
                   wl:Links.TwoStep="{Binding IsChecked, ElementName=TwoStepToggle}"
                   wl:Links.AllowReconnect="{Binding IsChecked, ElementName=ReconnectToggle}"
                   wl:Links.HighlightTargets="{Binding IsChecked, ElementName=HintToggle}"
+                  wl:Links.AutoScroll="{Binding IsChecked, ElementName=AutoScrollToggle}"
+                  wl:Links.ExpandOnHover="{Binding IsChecked, ElementName=ExpandToggle}"
                   wl:Links.ShowOffscreenLinks="{Binding IsChecked, ElementName=OffscreenToggle}"
                   wl:Links.BundleGroupLinks="{Binding IsChecked, ElementName=BundleToggle}"
                   wl:Links.ConnectionFilter="{Binding ConnectionFilter}"
@@ -495,8 +497,32 @@
                     <CheckBox x:Name="LockToggle" Content="Lock edits" IsChecked="{Binding History.IsLocked, Mode=TwoWay}" />
                     <CheckBox x:Name="ConflictToggle" Content="Reject next edit"
                               ToolTip="Simulate a version conflict after a valid proposal reaches final validation." />
+                    <Separator Margin="0,10,0,6" />
+                    <TextBlock Text="While dragging" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <CheckBox x:Name="AutoScrollToggle" Content="Scroll near edges" IsChecked="True"
+                              ToolTip="Hold the pointer near the top or bottom of a list. Move closer to scroll faster." />
+                    <CheckBox x:Name="ExpandToggle" Content="Open on hover" IsChecked="True"
+                              ToolTip="Hold over a closed group to reveal its rows. Esc restores the original groups." />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,4"
+                               Text="{Binding Value, ElementName=DelaySlider, StringFormat='Open after {0:0} ms'}" />
+                    <Slider x:Name="DelaySlider" Minimum="100" Maximum="1500" Value="550" TickFrequency="50"
+                            IsSnapToTickEnabled="True" IsEnabled="{Binding IsChecked, ElementName=ExpandToggle}"
+                            AutomationProperties.Name="Hover delay in milliseconds" />
                 </StackPanel>
             </ScrollViewer>
         </Border>
+        <TextBlock Grid.Row="4" Padding="0,6" Background="#F3F6FA" Foreground="#184C87"
+                   FontWeight="SemiBold" TextWrapping="Wrap" IsHitTestVisible="False"
+                   Text="{Binding ElementName=Surface, Path=(wl:Links.HoverGroup), StringFormat='Hold to open {0}. Drop on its port to connect the group.'}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ElementName=Surface, Path=(wl:Links.HoverGroup)}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
     </Grid>
 </Window>

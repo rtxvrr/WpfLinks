@@ -13,6 +13,13 @@ public partial class ExplorerWindow
         Links.SetNewLinkId(Surface, () => $"L{++sequence:D3}");
         Links.SetValidator(Surface, ValidateEdit);
         Links.SetEndpointExists(Surface, EndpointExists);
+        Links.SetGroupExpanded(Surface, id => groups.TryGetValue(id, out var group) ? group.IsExpanded : null);
+        Links.SetGroupExpansionChanged(Surface, (id, expanded) =>
+        {
+            if (groups.TryGetValue(id, out var group))
+                group.IsExpanded = expanded;
+        });
+        DelaySlider.ValueChanged += (_, e) => Links.SetHoverDelay(Surface, TimeSpan.FromMilliseconds(e.NewValue));
         Links.SetHintFilter(Surface, CheckTarget);
         PairPicker.SelectionChanged += (_, _) => UpdateRules();
         DirectionPicker.SelectionChanged += (_, _) => UpdateRules();

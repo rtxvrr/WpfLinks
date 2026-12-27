@@ -22,6 +22,7 @@ internal sealed class LinkSession : IDisposable
     private readonly UIElement inputRoot;
     private LinkDraft? draft;
     private bool dragging;
+    internal DragAssist? Assistance { get; private set; }
     private MouseButton dragButton;
     private BodyPress? press;
     private bool disposed;
@@ -398,8 +399,13 @@ internal sealed class LinkSession : IDisposable
         if (window != null)
             window.Deactivated += Cancel;
         overlay.SetDraft(edit, point);
+        if (Links.GetAutoScroll(host) || Links.GetExpandOnHover(host))
+            Assistance = new DragAssist(host, HoverOwner, overlay.MovePreview);
         return true;
     }
+
+    private UIElement? HoverOwner(Point point) =>
+        Hit(point) ?? (IsGap(point) ? overlay.PickPort(point, null)?.Owner : null);
 
     private static bool IsPressed(MouseEventArgs e, MouseButton button) =>
         (button switch
@@ -416,8 +422,16 @@ internal sealed class LinkSession : IDisposable
         if (!IsPressed(e, dragButton))
             Cancel();
         else
-            overlay.MovePreview(e.GetPosition(host));
+            MoveTo(e.GetPosition(host));
         e.Handled = true;
+    }
+
+    internal void MoveTo(Point point)
+    {
+        if (!dragging)
+            return;
+        overlay.MovePreview(point);
+        Assistance?.Move(point);
     }
 
     private void Finish(object sender, MouseButtonEventArgs e)
@@ -432,10 +446,27 @@ internal sealed class LinkSession : IDisposable
 
     internal void Complete(UIElement? target, string? targetPort = null)
     {
-        if (dragging && draft is { } edit && target != null && Links.GetId(target) is { } id)
-            Submit(edit, target, new(id, targetPort));
-        else
+        if (!dragging || draft is not { } edit || target == null || Links.GetId(target) is not { } id)
+        {
             Cancel();
+            return;
+        }
+
+        // Freeze scrolling before releasing capture. Keep the temporary expansion
+        // until validation and the application command have seen the drop.
+        var assist = Assistance;
+        Assistance = null;
+        bool committed = false;
+        try
+        {
+            assist?.Pause();
+            if (ReferenceEquals(draft, edit))
+                committed = Submit(edit, target, new(id, targetPort));
+        }
+        finally
+        {
+            assist?.Stop(committed);
+        }
     }
 
     private bool Submit(LinkDraft edit, UIElement target, EndpointKey key)
@@ -506,6 +537,8 @@ internal sealed class LinkSession : IDisposable
             return;
 
         draft = null;
+        var assist = Assistance;
+        Assistance = null;
         bool captured = dragging;
         dragging = false;
         inputRoot.PreviewKeyDown -= PendingKey;
@@ -517,11 +550,13 @@ internal sealed class LinkSession : IDisposable
         if (window != null)
             window.Deactivated -= Cancel;
         overlay.SetDraft(null);
+        assist?.Pause();
         if (captured && host.IsMouseCaptured)
             host.ReleaseMouseCapture();
         if (!captured)
             Links.Pending(host, null);
         Links.Hint(host, null);
+        assist?.Stop(false);
     }
 
     public void Dispose()

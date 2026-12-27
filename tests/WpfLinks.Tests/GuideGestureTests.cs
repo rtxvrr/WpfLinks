@@ -14,6 +14,52 @@ public partial class WindowTests
 {
     [Fact]
     [Trait("Category", "Capture")]
+    public Task CiDragRollsBackOnDeactivationOrRejection() => WithWindow(_ =>
+    {
+        var host = new Canvas();
+        using var window = new DeactivationWindow { Content = new AdornerDecorator { Child = host } };
+        var source = AddPort(host, "source", 10, 20);
+        var group = AddPort(host, "group", 240, 20);
+        bool expanded = false;
+        Links.SetConnections(host, []);
+        Links.SetExpandOnHover(host, true);
+        Links.SetGroupExpanded(host, id => id == "group" ? expanded : null);
+        Links.SetGroupExpansionChanged(host, (_, value) => expanded = value);
+        window.Show();
+        GetAdorner(host);
+        var session = Assert.IsType<LinkSession>(Links.Session(host));
+        DragAssist Open()
+        {
+            Assert.True(session.Begin(source, new Point(50, 35), "p"));
+            session.MoveTo(new Point(260, 35));
+            Assert.Equal("group", Links.GetHoverGroup(host));
+            var assist = Assert.IsType<DragAssist>(session.Assistance);
+            assist.Tick(TimeSpan.FromMilliseconds(600));
+            Assert.True(expanded);
+            return assist;
+        }
+
+        var cancelled = Open();
+        window.DeactivateForTest();
+        cancelled.Tick(TimeSpan.FromSeconds(1));
+        Assert.False(expanded);
+        Assert.Null(session.Assistance);
+        Assert.False(host.IsMouseCaptured);
+        Open();
+        Links.SetConnectionFilter(host, _ => false);
+        session.Complete(group, "p");
+        Assert.False(expanded);
+        Assert.Empty(Links.GetConnections(host)!);
+        Open();
+        Links.SetConnectionFilter(host, null);
+        session.Complete(group, "p");
+        Assert.True(expanded);
+        Assert.Single(Links.GetConnections(host)!);
+        Assert.Null(session.Assistance);
+    });
+
+    [Fact]
+    [Trait("Category", "Capture")]
     public Task CiDragEscapeClearsThePendingSource() => WithWindow(decorator =>
     {
         var fixture = new CiDragFixture(decorator);
