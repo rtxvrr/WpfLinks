@@ -2,12 +2,10 @@
 
 ## Environment
 
-The library targets `net10.0-windows` with `UseWPF`. .NET 10 is the
-supported LTS baseline for a new WPF library in December 2026. Its
-support window runs through November 14, 2028. .NET 8 and 9 reached end
-of support on November 10, 2026. This project makes no test claim for
-.NET 11 or .NET Framework. Check Microsoft's [support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
-and [Windows matrix](https://learn.microsoft.com/en-us/dotnet/core/install/windows).
+The library ships six assemblies for [22 consumer targets](compatibility.md).
+The main WPF test suite and demo use `net10.0-windows`. Package consumers
+exercise the other targets in a separate application. The per-target
+test has a narrower scope than the regression suite.
 
 The development machine ran Windows 11 Pro 26H1 x64, SDK 10.0.401 and
 Microsoft.WindowsDesktop.App 10.0.12. Windows CI uses the isolated SDK

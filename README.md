@@ -4,8 +4,10 @@ Draw editable connections between existing WPF controls. Mark the controls
 with attached properties and bind a collection of links to their common
 ancestor. You can keep a Grid, a form, or two independently scrolling lists.
 
-WpfLinks targets `net10.0-windows` and uses the WPF shared framework.
-It has no third-party runtime packages.
+One package covers WPF projects on .NET Framework 3.5 and 4.x, .NET
+Core 3.0 and 3.1, and .NET 5–11 on Windows. The demo uses .NET 10.
+The library has no third-party runtime packages. Check the
+[target matrix and legacy limits](docs/compatibility.md) before deploying.
 
 ## Try the demo
 
@@ -111,7 +113,7 @@ routing, arbitrary clip paths, touch, stylus, popups and links across
 separate windows are outside the tested scope.
 
 [Gestures, ports and nested lists](docs/interaction.md) ·
-[Tests and timings](docs/verification.md) ·
+[Tests and timings](docs/verification.md) · [Proposals](docs/roadmap.md) ·
 [Contributing](CONTRIBUTING.md) · [Task register](docs/tasks.md)
 
 [Mozilla Public License 2.0](LICENSE) · [Copyright and dependencies](NOTICE.md)

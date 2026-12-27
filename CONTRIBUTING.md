@@ -31,9 +31,19 @@ dotnet test --solution WpfLinks.slnx -c Release --no-build
 dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
 dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
-Get-FileHash artifacts/*.nupkg
+Get-FileHash artifacts/WpfLinks.0.2.0.nupkg
 ./eng/Verify-Package.ps1
+./eng/Test-Consumers.ps1
 ```
+
+The consumer script copies the test project to a package-specific
+directory under `artifacts` and creates a local feed. It builds for three
+Framework versions and the Core and Windows targets through .NET 10.
+It reports which desktop runtimes are available locally. Windows CI
+adds the other Framework versions and archived runtime packages with
+`-Set Windows`. The `-Set Next` pass needs SDK 11.0.101. Details are in
+the [compatibility matrix](docs/compatibility.md). To select a different
+package folder, pass `-Directory` to both scripts.
 
 Run packaging in a fresh PowerShell session at the clean commit you want
 to distribute. The SDK uses `SOURCE_DATE_EPOCH` for the ZIP entry times.
