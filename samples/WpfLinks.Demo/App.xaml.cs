@@ -8,10 +8,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (e.Args is ["--check"])
+        if (e.Args is ["--check"] or ["--check-quick"])
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            DemoCheck.Run(new MainWindow());
+            DemoCheck.Run(new MainWindow(), e.Args[0] == "--check-quick");
         }
         else if (e.Args is ["--audio"])
             new MainWindow().Show();

@@ -21,6 +21,11 @@ public interface IVirtualLinkLayout
 
 public static partial class Links
 {
+    /// <summary>Returns the frozen centerline in host coordinates, or null for a hidden record.
+    /// A bundled member returns the common path in the owner's direction.</summary>
+    public static System.Windows.Media.Geometry? GetPath(FrameworkElement host, Link link) =>
+        Session(host)?.PathFor(link);
+
     /// <summary>Identifies the option to keep a link when one end scrolls out of view.</summary>
     public static readonly DependencyProperty ShowOffscreenLinksProperty = DependencyProperty.RegisterAttached(
         "ShowOffscreenLinks", typeof(bool), typeof(Links), new PropertyMetadata(false, StyleChanged));

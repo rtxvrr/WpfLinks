@@ -110,6 +110,8 @@ internal sealed class LinkSession : IDisposable
 
     internal LinkStatus Status(Link link) => overlay.Status(link);
 
+    internal StreamGeometry? PathFor(Link link) => overlay.PathFor(link);
+
     private void GroupChanged(object sender, RoutedEventArgs args) => QueueRefresh();
 
     private void LayoutUpdated(object? sender, EventArgs e)

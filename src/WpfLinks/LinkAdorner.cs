@@ -531,6 +531,12 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     }
 
     internal LinkRoute? RouteAt(int index) => lines.GetValueOrDefault(index)?.Route;
+
+    internal StreamGeometry? PathFor(Link link)
+    {
+        EnsureFresh();
+        return lines.GetValueOrDefault(projection.OwnerOf(link))?.Centerline;
+    }
     internal LinkRoute? PreviewRoute => guide.Route;
 
     internal Link? HitLink(Point point, bool useBounds = true)
@@ -670,6 +676,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         private Color? color;
         private Pen? pen;
         private StreamGeometry? path;
+        internal StreamGeometry? Centerline => path;
         private Rect hitBounds;
         private Pen? hitPen;
         private bool startMarker;

@@ -12,6 +12,9 @@ public partial class GalleryWindow : Window
         new("data", "Data and files",
             "Shift-drag between ports. Each line edits an application record. Save and reopen the versioned JSON file.",
             () => new RecordsPage()),
+        new("rows", "Variable rows",
+            "50,000 virtual rows wrap and expand. Jump to a row to connect it to Preview. Shift-drag to add another destination.",
+            () => new VariableRowsPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

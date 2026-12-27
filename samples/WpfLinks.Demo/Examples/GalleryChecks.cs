@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace WpfLinks.Demo;
@@ -20,15 +21,65 @@ internal static partial class DemoCheck
         return (T)window.Body.Content;
     }
 
-    private static async Task CheckGallery()
+    private static async Task CheckGallery(bool quick)
     {
         var gallery = new GalleryWindow();
         ShowOffScreen(gallery);
         try
         {
             await CheckRecords(gallery);
+            await CheckRows(gallery, quick ? 4 : 100);
         }
         finally { gallery.Close(); }
+    }
+
+    private static async Task CheckRows(GalleryWindow window, int jumps)
+    {
+        var page = await Page<VariableRowsPage>(window, "rows");
+        var first = page.Layout.Viewer;
+        Require(first != null && page.Rows.Items.Count == 50000, "Missing virtual scroll owner.");
+        var top = page.Layout.Heights[0];
+        var toggle = ExplorerWindow.Descendants(page.Rows).OfType<System.Windows.Controls.Primitives.ToggleButton>()
+            .First(button => button.DataContext == page.Rows.Items[0]);
+        toggle.IsChecked = true;
+        await Idle();
+        Require(page.Layout.Heights[0] > top && page.Layout.Locate("Take 50000", "out") != null,
+            "The measured detail height or virtual boundary is stale.");
+        double maximum = 0;
+        int peak = 0;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            if (pass == 1)
+            {
+                page.Narrow.IsChecked = true;
+                page.SwapTemplate();
+                await Idle();
+                Require(page.Layout.Viewer != null && page.Layout.Viewer != first,
+                    "The adapter retained the previous scroll owner.");
+            }
+            var seed = new Random(730);
+            for (int i = 0; i < jumps; i++)
+            {
+                int index = i == 0 ? 49999 : i == 1 ? 0 : seed.Next(50000);
+                var link = page.Jump(index);
+                await Idle();
+                if (i == 0)
+                    Require(page.Layout.Locate("Take 1", "out") is { } edge && edge.Position.Y < page.Host.ActualHeight / 2,
+                        "A recycled row was pinned to the wrong end of the viewport.");
+                var endpoint = ExplorerWindow.Descendants(page.Rows).FirstOrDefault(e => Links.GetId(e) == link.Source);
+                Require(endpoint != null && Links.GetStatus(page.Host, link) == LinkStatus.Visible,
+                    $"Reveal {pass}/{i} did not reach {link.Source} ({Links.GetStatus(page.Host, link)}).");
+                var expected = endpoint!.TranslatePoint(new Point(endpoint.ActualWidth, endpoint.ActualHeight / 2), page.Host);
+                var path = Links.GetPath(page.Host, link)!;
+                Require(path.IsFrozen, "The snapshot retained mutable geometry.");
+                var start = PathGeometry.CreateFromGeometry(path).Figures[0].StartPoint;
+                maximum = Math.Max(maximum, (start - expected).Length);
+                peak = Math.Max(peak, page.Layout.Realized);
+            }
+        }
+        Require(maximum <= 1 && peak is > 1 and < 150 && page.Layout.Measured > jumps,
+            $"Unexpected alignment, realized count or measured heights: {maximum}, {peak}, {page.Layout.Measured}.");
+        Console.WriteLine($"Variable rows: 50,000 rows, 2 x {jumps} jumps, maximum error {maximum:F3} DIP, peak {peak} containers.");
     }
 
     private static async Task CheckRecords(GalleryWindow window)
