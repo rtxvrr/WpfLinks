@@ -23,3 +23,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 015 | Keep port hits in sync | 0.2.0 | Pick the current port after edits, reloading, scroll or movement, and respect nested input boundaries. |
 | 016 | Document link interaction | 0.2.0 | Explain ports, collapse behavior and selection, and measure both sparse and shared-endpoint motion. |
 | 017 | Pick the nearest curve | 0.2.0 | Resolve overlapping click targets by distance so users can select individual links between collapsed groups. |
+| 018 | Bundle group links | 0.2.0 | Optionally draw one selectable path for links between the same two group ports without changing the model. |

@@ -9,6 +9,46 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task BundlesOnlyGroupPairsAndKeepsIndividualSelection() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = System.Windows.Media.Brushes.Transparent };
+        var left = new BareEndpoint();
+        var right = new BareEndpoint();
+        Place(host, left, "left", 10, 60);
+        Place(host, right, "right", 230, 60);
+        Place(host, new BareEndpoint(), "one", 10, 130);
+        Place(host, new BareEndpoint(), "two", 10, 170);
+        Place(host, new BareEndpoint(), "other", 230, 130);
+        Links.SetIsExpanded(left, false);
+        Links.SetIsExpanded(right, false);
+        Links.SetParents(host, [new("one", "left"), new("two", "left"), new("other", "right")]);
+        var links = new ObservableCollection<Link>
+        {
+            new("left", "right"), new("one", "other"), new("other", "two")
+        };
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        Assert.Equal(3, Lines(overlay).Length);
+        Links.SetBundleGroupLinks(host, true);
+        Assert.Single(Lines(overlay));
+        Assert.Equal(links.ToArray(), Links.GetBundleMembers(host, links[1]));
+        var point = overlay.RouteAt(0)!.Value.At(.5);
+        Assert.Same(links[0], Links.HitTest(host, point));
+        var second = links[1];
+        Links.SetSelectedLink(host, second);
+        Assert.Same(second, Links.HitTest(host, point));
+        Assert.True(Links.DeleteSelected(host));
+        Assert.DoesNotContain(second, links);
+        Assert.Single(Lines(overlay));
+        Links.SetIsExpanded(right, true);
+        Assert.Equal(2, Lines(overlay).Length);
+        Links.SetIsExpanded(right, false);
+        Links.SetBundleGroupLinks(host, false);
+        Assert.Equal(2, Lines(overlay).Length);
+    });
+
+    [Fact]
     public Task RestoresChildPortsAfterBothBranchesCollapse() => WithWindow(decorator =>
     {
         var host = new Canvas();

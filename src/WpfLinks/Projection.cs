@@ -13,8 +13,11 @@ internal sealed class Projection
     private readonly Dictionary<EndpointKey, EndpointKey?> cache = [];
     private readonly Dictionary<string, List<int>> incident = new(StringComparer.Ordinal);
     private Edge?[] edges = [];
+    private int[] owners = [];
+    private readonly Dictionary<(EndpointKey, EndpointKey), int> bundles = [];
 
     internal Edge? this[int index] => edges[index];
+    internal int Owner(int index) => owners[index];
 
     internal void Collect(string id, HashSet<int> indices)
     {
@@ -31,21 +34,32 @@ internal sealed class Projection
 
     internal void SetParents(IEnumerable<LinkParent>? parents) => hierarchy.Reset(parents);
 
-    internal void Update(ObservableCollection<Link> links, Func<string, bool> collapsed)
+    internal void Update(ObservableCollection<Link> links, Func<string, bool> collapsed, bool bundle)
     {
         if (edges.Length != links.Count)
+        {
             edges = new Edge?[links.Count];
+            owners = new int[links.Count];
+        }
+        bundles.Clear();
         counts.Clear();
         cache.Clear();
         incident.Clear();
         for (int i = 0; i < links.Count; i++)
         {
             edges[i] = null;
+            owners[i] = i;
             var link = links[i];
             if (link == null || Resolve(new(link.Source, link.SourcePort)) is not { } a
                 || Resolve(new(link.Target, link.TargetPort)) is not { } b || a.Id == b.Id)
                 continue;
             var key = Pair(a, b);
+            if (bundle && hierarchy.IsGroup(a.Id) && hierarchy.IsGroup(b.Id)
+                && !bundles.TryAdd(key, i))
+            {
+                owners[i] = bundles[key];
+                continue;
+            }
             Register(a.Id, i);
             Register(b.Id, i);
             var ordinal = counts.GetValueOrDefault(key);

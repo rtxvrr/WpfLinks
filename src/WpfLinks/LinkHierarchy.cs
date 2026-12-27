@@ -10,6 +10,9 @@ public sealed record LinkParent(string Child, string Parent, string? ParentPort 
 internal sealed class LinkHierarchy
 {
     private Dictionary<string, LinkParent?> byChild = new(StringComparer.Ordinal);
+    private readonly HashSet<string> groups = new(StringComparer.Ordinal);
+
+    internal bool IsGroup(string id) => groups.Contains(id);
 
     internal void Reset(IEnumerable<LinkParent>? parents)
     {
@@ -28,6 +31,10 @@ internal sealed class LinkHierarchy
             }
         }
         byChild = next;
+        groups.Clear();
+        foreach (var edge in next.Values)
+            if (edge != null)
+                groups.Add(edge.Parent);
     }
 
     internal EndpointKey? Resolve(EndpointKey original, Func<string, bool> isCollapsed)

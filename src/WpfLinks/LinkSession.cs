@@ -69,6 +69,8 @@ internal sealed class LinkSession : IDisposable
 
     internal void RefreshStyle() => overlay.RequestRefresh();
 
+    internal IReadOnlyList<Link> Members(Link link) => overlay.Members(link);
+
     private void GroupChanged(object sender, RoutedEventArgs args) => QueueRefresh();
 
     private void LayoutUpdated(object? sender, EventArgs e)

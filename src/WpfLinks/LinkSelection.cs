@@ -6,6 +6,21 @@ namespace WpfLinks;
 
 public static partial class Links
 {
+    /// <summary>Identifies the option to combine routes between two group ports.</summary>
+    public static readonly DependencyProperty BundleGroupLinksProperty = DependencyProperty.RegisterAttached(
+        "BundleGroupLinks", typeof(bool), typeof(Links),
+        new PropertyMetadata(false, (sender, _) => Session(sender)?.QueueRefresh()));
+
+    /// <summary>Gets whether links projected onto the same two group ports share a path.</summary>
+    public static bool GetBundleGroupLinks(FrameworkElement host) => (bool)host.GetValue(BundleGroupLinksProperty);
+
+    /// <summary>Combines group routes visually while keeping each original link selectable.</summary>
+    public static void SetBundleGroupLinks(FrameworkElement host, bool value) =>
+        host.SetValue(BundleGroupLinksProperty, value);
+
+    /// <summary>Returns the original records represented by a route, in collection order.</summary>
+    public static IReadOnlyList<Link> GetBundleMembers(FrameworkElement host, Link link) =>
+        Session(host)?.Members(link) ?? [];
 
     /// <summary>Identifies the <see cref="GetSelectedLink"/> attached property.</summary>
     public static readonly DependencyProperty SelectedLinkProperty = DependencyProperty.RegisterAttached(

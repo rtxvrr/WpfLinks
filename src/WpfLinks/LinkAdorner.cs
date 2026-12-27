@@ -29,6 +29,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private bool indexDirty = true;
     private bool positionsDirty = true;
     private bool scanOnLayout;
+    private int highlighted = -1;
 
     internal LinkAdorner(FrameworkElement host, ObservableCollection<Link> links) : base(host)
     {
@@ -120,7 +121,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             endpoints.Clear();
             scanOnLayout = false;
             Index(AdornedElement);
-            projection.Update(links, IsCollapsed);
+            projection.Update(links, IsCollapsed, Links.GetBundleGroupLinks(host));
             indexDirty = false;
         }
         var refreshAll = positionsDirty || lines.Count != links.Count + 1;
@@ -200,8 +201,31 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             children.Insert(children.Count - 1, line.Visual);
         }
 
+        highlighted = OwnerOf(Links.GetSelectedLink(host));
         for (int i = 0; i < links.Count; i++)
             RefreshLine(i);
+    }
+
+    private int OwnerOf(Link? link)
+    {
+        if (link != null)
+            for (int i = 0; i < links.Count; i++)
+                if (ReferenceEquals(link, links[i]))
+                    return projection.Owner(i);
+        return -1;
+    }
+
+    internal IReadOnlyList<Link> Members(Link link)
+    {
+        EnsureFresh();
+        var index = OwnerOf(link);
+        if (index < 0 || projection[index] == null)
+            return [];
+        var result = new List<Link>();
+        for (int i = 0; i < links.Count; i++)
+            if (projection.Owner(i) == index)
+                result.Add(links[i]);
+        return result;
     }
 
     private void UpdatePorts(string id, UIElement element, Brush stroke)
@@ -216,8 +240,12 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         var shape = Links.GetShape(host);
         var curvature = Links.GetCurvature(host);
         var thickness = Links.GetThickness(host);
-        var selected = Links.GetSelectedLink(host);
         var link = links[i];
+        if (link == null || projection.Owner(i) != i)
+        {
+            lines[i].Draw(null, stroke, thickness, null);
+            return;
+        }
         LinkRoute? route = null;
         if (projection[i] is { } edge && Resolve(edge.Start.Id) is { } a && Resolve(edge.End.Id) is { } b)
         {
@@ -230,7 +258,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         }
 
         var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
-        if (ReferenceEquals(selected, link))
+        if (i == highlighted)
             lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null);
         else
             lines[i].Draw(route, stroke, width, link.Color);
@@ -296,7 +324,9 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 distance = candidate;
             }
         }
-        return best < 0 ? null : links[best];
+        if (best < 0)
+            return null;
+        return best == highlighted ? Links.GetSelectedLink(host) : links[best];
     }
 
     private void Index(DependencyObject parent)
