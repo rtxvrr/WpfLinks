@@ -549,7 +549,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal LinkRoute? RouteAt(int index) => lines.GetValueOrDefault(index)?.Route;
 
-    internal Link? HitLink(Point point)
+    internal Link? HitLink(Point point, bool useBounds = true)
     {
         EnsureFresh();
         int best = -1;
@@ -557,7 +557,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         for (int slot = paintOrder.Count - 1; slot >= 0; slot--)
         {
             int i = paintOrder[slot];
-            if (!lines[i].Contains(point))
+            if (!lines[i].Contains(point, useBounds, Metrics))
                 continue;
             if (best < 0)
             {
@@ -710,10 +710,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             startMarker = endMarker = false;
         }
 
-        internal bool Contains(Point point)
+        internal bool Contains(Point point, bool useBounds, RefreshMetrics? metrics)
         {
-            if (path == null || !hitBounds.Contains(point))
+            if (metrics != null)
+                metrics.PickVisits++;
+            if (path == null || useBounds && !hitBounds.Contains(point))
                 return false;
+            if (metrics != null)
+                metrics.StrokeTests++;
             hitPen ??= new Pen(Brushes.Black, Math.Max(10, pen!.Thickness + 6));
             return path.StrokeContains(hitPen, point);
         }
