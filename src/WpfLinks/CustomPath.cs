@@ -80,6 +80,14 @@ internal sealed partial class LinkAdorner
         return lines.GetValueOrDefault(projection.OwnerOf(link))?.Result ?? RouteResult.Hidden;
     }
 
+#if !NETFRAMEWORK
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        RequestRefresh();
+    }
+#endif
+
     private double PixelsPerDip()
     {
 #if NETFRAMEWORK

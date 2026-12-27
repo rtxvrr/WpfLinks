@@ -86,3 +86,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 078 | Keep window overlays out of interactive sessions | 0.2.0 | Offer paired windows in the demo and retain the rejected overlay comparison only on the hosted Windows runner. |
 | 079 | Reuse frozen pens across recycled rows | 0.2.0 | Read host drawing options once per refresh and share immutable default pens without retaining recycled records or freezing application brushes. |
 | 080 | Preserve unchanged paths during row recycling | 0.2.0 | Reassign plain drawings within a single refresh and clear every unused spare before returning. |
+| 081 | Refresh routes on visual DPI changes | 0.2.0 | Exercise four WPF root scales offscreen across real controls and both custom routers, including picking and cancellation. |

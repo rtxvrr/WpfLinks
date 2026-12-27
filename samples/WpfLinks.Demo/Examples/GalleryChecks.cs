@@ -50,23 +50,44 @@ internal static partial class DemoCheck
         finally { gallery.Close(); }
     }
 
+    private static async Task AtVisualScales(GalleryWindow window, Func<double, Task> run)
+    {
+        // This only changes the offscreen WPF visual tree. The HWND keeps its real monitor DPI.
+        var original = VisualTreeHelper.GetDpi(window);
+        try
+        {
+            foreach (double scale in new[] { 1, 1.25, 1.5, 2 })
+            {
+                VisualTreeHelper.SetRootDpi(window, new DpiScale(scale, scale));
+                await Idle();
+                await run(scale);
+            }
+        }
+        finally { VisualTreeHelper.SetRootDpi(window, original); }
+        await Idle();
+    }
+
     private static async Task CheckInputScales(GalleryWindow window)
     {
         var fixture = await Page<InputPage>(window, "input");
         double maximum = 0;
-        for (int control = 0; control < fixture.Kind.Items.Count; control++)
+        await AtVisualScales(window, async dpi =>
         {
-            fixture.Kind.SelectedIndex = control;
-            for (int scale = 0; scale < fixture.Scale.Items.Count; scale++)
+            Require(VisualTreeHelper.GetDpi(fixture.Host).PixelsPerDip == dpi, "The fixture retained its old scale.");
+            for (int control = 0; control < fixture.Kind.Items.Count; control++)
             {
-                fixture.Scale.SelectedIndex = scale;
-                await Idle();
-                double error = fixture.MeasurePorts();
-                Require(error <= 1, $"{fixture.Kind.Text} at {fixture.Scale.Text} missed a port by {error} DIP.");
-                maximum = Math.Max(maximum, error);
+                fixture.Kind.SelectedIndex = control;
+                for (int scale = 0; scale < fixture.Scale.Items.Count; scale++)
+                {
+                    fixture.Scale.SelectedIndex = scale;
+                    await Idle();
+                    double error = fixture.MeasurePorts();
+                    Require(error <= 1, $"{fixture.Kind.Text} at {fixture.Scale.Text} missed a port by {error} DIP.");
+                    maximum = Math.Max(maximum, error);
+                }
             }
-        }
-        Console.WriteLine($"Input fixtures: 6 controls x 4 layout scales, max error {maximum:F3} DIP.");
+        });
+        Console.WriteLine($"Input fixtures: 6 controls x 4 layout scales x 4 visual DPI scales, max error {maximum:F3} DIP.");
     }
 
     private static async Task CheckRows(GalleryWindow window, int jumps)
