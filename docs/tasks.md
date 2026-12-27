@@ -96,3 +96,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 088 | Dim unrelated branch trunks | 0.2.0 | Apply focus and preview changes to a shared segment whenever any of its visible recipients is emphasized. |
 | 089 | Export paths from gallery examples | 0.2.0 | Save a label-free SVG directly from each single-host example and check the exported XML in the demo. |
 | 090 | Keep route markers inside short segments | 0.2.0 | Shrink or omit a marker before it crosses the first turn and verify obstacle paths remain orthogonal in SVG. |
+| 091 | Document routing experiments and integration limits | 0.2.0 | Describe routing, safe export, XAML checks and the evidence against a transparent cross-window overlay. |
