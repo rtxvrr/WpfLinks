@@ -212,6 +212,23 @@ public partial class WindowTests
     });
 
     [Fact]
+    public Task IgnoresAFrameAlreadyQueuedBeforeDetach() => WithWindow(decorator =>
+    {
+        var host = new Canvas();
+        var source = new BareEndpoint { RenderTransform = new TranslateTransform() };
+        Links.SetPorts(source, [new Port { Id = "out" }]);
+        Place(host, source, "a", 10, 20);
+        Place(host, new BareEndpoint(), "b", 220, 20);
+        var overlay = MotionHost(decorator, host, [new Link("a", "b").WithPorts("out", null)]);
+        Assert.NotEmpty(PortLayer(overlay).Children);
+        Links.SetShape(host, LinkShape.Wave);
+        Links.SetConnections(host, null);
+        Assert.Empty(PortLayer(overlay).Children);
+        overlay.Refresh();
+        Assert.Empty(PortLayer(overlay).Children);
+    });
+
+    [Fact]
     public Task ReleasesActiveTransitionsAndTemplatePresentersWhenUnloaded() => WithWindow(decorator =>
     {
         var links = new ObservableCollection<Link> { new("a", "b") };

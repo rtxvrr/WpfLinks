@@ -191,6 +191,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
     internal void Refresh()
     {
+        // A previous Rendering subscriber may have detached this host on the same frame.
+        if (retired)
+            return;
         if (pending)
         {
             CompositionTarget.Rendering -= OnFrame;

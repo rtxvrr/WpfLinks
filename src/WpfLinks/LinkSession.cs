@@ -146,6 +146,8 @@ internal sealed partial class LinkSession : IDisposable
 
     private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (disposed || !ReferenceEquals(sender, links))
+            return;
         if (e.Action == NotifyCollectionChangedAction.Reset)
             Cancel();
         if (e.Action != NotifyCollectionChangedAction.Replace || draft != null ||

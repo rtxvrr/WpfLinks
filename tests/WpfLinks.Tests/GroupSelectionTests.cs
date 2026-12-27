@@ -13,6 +13,22 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task DetachedCollectionCannotClearSelectionInTheNewSession() => WithWindow(decorator =>
+    {
+        var host = new Grid();
+        var link = new Link("source", "sink").WithId("a");
+        ObservableCollection<Link> old = [link];
+        old.CollectionChanged += (_, _) => Links.SetConnections(host, [link]);
+        Links.SetConnections(host, old);
+        decorator.Child = host;
+        DrainDispatcher();
+        Links.SelectLinks(host, [link]);
+        old.RemoveAt(0);
+        Assert.Same(link, Links.GetSelectedLink(host));
+        Assert.Same(link, Assert.Single(Links.GetSelectedLinks(host)));
+    });
+
+    [Fact]
     public Task RebindsByIdAndNeverByEqualEndpoints() => WithWindow(decorator =>
     {
         var host = new Grid();
@@ -232,6 +248,28 @@ public partial class WindowTests
         };
         row.Rename("third");
         Assert.Equal(["new", "third", "third", "third"], source.Select(x => x.Source));
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task DefersNestedChangesToRepeatedRecords(bool multipleListeners) => WithWindow(_ =>
+    {
+        var row = new Assignment("initial");
+        using var source = new LinkSource<Assignment>([row, row], Map);
+        bool changed = false;
+        source.CollectionChanged += (_, _) =>
+        {
+            if (changed)
+                return;
+            changed = true;
+            row.Rename("newest");
+        };
+        if (multipleListeners)
+            source.CollectionChanged += (_, _) => { };
+        row.Rename("outer");
+        Assert.All(source, link => Assert.Equal("newest", link.Source));
+        Assert.NotSame(source[0], source[1]);
     });
 
     [Fact]

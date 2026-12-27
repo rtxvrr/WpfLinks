@@ -100,10 +100,52 @@ public sealed class LinkSource<T> : ObservableCollection<Link>, IDisposable, ILi
         }
     }
 
+    private readonly Queue<T> pending = new();
+    private int notifying;
+    private bool draining;
+
+    /// <inheritdoc />
+    protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
+    {
+        notifying++;
+        try { base.OnCollectionChanged(e); }
+        finally { notifying--; }
+        DrainChanges();
+    }
+
     private void RecordChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (source == null || sender is not T item || !observed.ContainsKey(item))
             return;
+        pending.Enqueue(item);
+        DrainChanges();
+    }
+
+    private void DrainChanges()
+    {
+        if (draining || notifying != 0 || pending.Count == 0)
+            return;
+        // A collection listener can change a record during Replace. Wait for
+        // every listener to finish before publishing that record's new value.
+        draining = true;
+        try
+        {
+            while (pending.Count != 0)
+            {
+                var item = pending.Dequeue();
+                if (observed.ContainsKey(item))
+                    RefreshRecord(item);
+            }
+        }
+        finally
+        {
+            draining = false;
+            pending.Clear();
+        }
+    }
+
+    private void RefreshRecord(T item)
+    {
         var mapped = Read(item);
         // A subscriber can move or remove records during a Replace notification.
         // Restart against the new positions, skipping occurrences already updated.
@@ -114,6 +156,9 @@ public sealed class LinkSource<T> : ObservableCollection<Link>, IDisposable, ILi
             {
                 if (this[i] != mapped)
                     base.SetItem(i, mapped with { });
+                foreach (var queued in pending)
+                    if (ReferenceEquals(queued, item))
+                        return;
                 if (!ReferenceEquals(index, positions))
                     break;
             }
@@ -142,6 +187,7 @@ public sealed class LinkSource<T> : ObservableCollection<Link>, IDisposable, ILi
         foreach (var item in observed.Keys)
             ((INotifyPropertyChanged)item).PropertyChanged -= RecordChanged;
         observed.Clear();
+        pending.Clear();
         positions = null;
     }
 

@@ -92,7 +92,7 @@ internal sealed partial class LinkAdorner
             bool replaced = false;
             if (index < links.Count && ReferenceEquals(owner, links[index]) && projection.Owner(index) == index)
                 next = index;
-            if (next < 0 && owner?.Id is { Length: > 0 } id)
+            if (next < 0 && owner?.Id is { } id && !Compatibility.IsBlank(id))
             {
                 replacements ??= ReplacementIndices();
                 if (replacements.TryGetValue(id, out var replacement) && replacement >= 0)
@@ -129,11 +129,11 @@ internal sealed partial class LinkAdorner
     {
         var ids = new Dictionary<string, int>(StringComparer.Ordinal);
         for (int i = 0; i < links.Count; i++)
-            if (links[i]?.Id is { Length: > 0 } id && !ids.TryAdd(id, i))
+            if (links[i]?.Id is { } id && !Compatibility.IsBlank(id) && !ids.TryAdd(id, i))
                 ids[id] = -1;
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var line in lines.Values)
-            if (line.MotionOwner?.Id is { Length: > 0 } id && !seen.Add(id))
+            if (line.MotionOwner?.Id is { } id && !Compatibility.IsBlank(id) && !seen.Add(id))
                 ids[id] = -1;
         return ids;
     }
@@ -261,6 +261,8 @@ internal sealed partial class LinkAdorner
 
         internal void Tick()
         {
+            if (owner.motion != this)
+                return;
             owner.EnsureFresh();
             if (owner.motion == this)
                 Advance(Now);

@@ -107,3 +107,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 099 | Verify the public package contract | 1.0.0 | Freeze the supported signatures across all six assemblies and exercise binary replacement and XAML clients. |
 | 100 | Publish the integration guide | 1.0.0 | Lead with the running demo, explain setup and link to practical recipes and measured limits. |
 | 101 | Validate the release candidate | 1.0.0 | Run the release suite and record the results and outstanding hardware checks. |
+| 102 | Ignore retired frames and stale notifications | 1.0.0 | Prevent a late frame from reviving a detached overlay and keep repeated records current during nested notifications. |
