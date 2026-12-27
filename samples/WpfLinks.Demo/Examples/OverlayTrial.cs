@@ -42,6 +42,8 @@ internal static class OverlayTrial
 
     internal static async Task<string> Compare(Window owner, Handoff local, Handoff remote)
     {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true")
+            throw new InvalidOperationException("The overlay comparison requires the hosted test desktop.");
         if (local.Source is not { } left || remote.Source is not { } right || left == right)
             return "Open the popup or second window first.";
         var area = new Rect(owner.RenderSize);

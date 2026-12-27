@@ -31,20 +31,22 @@ internal static partial class DemoCheck
             var page = await Page<WindowsPage>(runner, "windows");
             foreach (var button in new[] { page.ShowPopup, page.ShowWindow })
             {
-                Keyboard.Focus(page.Local.Port);
+                Require(Keyboard.Focus(page.Local.Port) == page.Local.Port, "The local button could not acquire focus.");
                 await Idle();
                 Click(button);
                 await Idle();
                 Require(page.Local.Source != page.Remote.Source && page.Local.VerifyLocal() && page.Remote.VerifyLocal(),
                     "A separate presentation source lost its route, DPI round trip, hit or automation peer.");
+                Require(page.FocusPreserved && OverlayTrial.ReceivesPointer(page.Local) &&
+                    OverlayTrial.ReceivesPointer(page.Remote), "A paired window stole focus or blocked a native pointer hit.");
                 var peer = UIElementAutomationPeer.CreatePeerForElement(page.Remote.Port);
                 ((IInvokeProvider)peer!.GetPattern(PatternInterface.Invoke)!).Invoke();
                 await Idle();
                 Require(page.Remote.Invocations == 1 && page.Local.Invocations == 0,
                     "UI Automation reached the wrong window.");
-                await page.CompareOverlay();
-                Require(page.Verdict.Text.StartsWith("Overlay ", StringComparison.Ordinal), "Missing overlay verdict.");
-                Console.WriteLine($"Boundary {button.Content}: {page.Results.Text}. {page.Verdict.Text}");
+                var comparison = await OverlayTrial.Compare(runner, page.Local, page.Remote);
+                Require(comparison.StartsWith("Overlay ", StringComparison.Ordinal), "Missing overlay verdict.");
+                Console.WriteLine($"Boundary {button.Content}: {page.Results.Text}. {comparison}");
                 Click(page.ClosePeer);
                 await Idle();
                 Require(page.Local.Source == page.Remote.Source && page.Remote.VerifyLocal(), "A peer remained attached.");

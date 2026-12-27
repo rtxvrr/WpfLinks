@@ -58,7 +58,7 @@ public partial class GalleryWindow : Window
             "Inspect the file before saving. Only the upper caption can be shared. Hide its route and even that caption disappears. The main demo also exports a drawing from Style.",
             () => new SvgPage()),
         new("windows", "Window boundaries",
-            "Open a second view, then press Send and Receive. Each half draws to the same named handoff. Compare focus, hit testing and DPI before trying a temporary overlay.",
+            "Open a second view, then press Send and Receive. Each half draws to the same named handoff. Check focus, hit testing and DPI in the report.",
             () => new WindowsPage()),
         new("diagnostics", "Runtime diagnostics",
             "These live controls contain three configuration errors. Repair them one at a time. The checks read the current view and leave the connection collection alone.",

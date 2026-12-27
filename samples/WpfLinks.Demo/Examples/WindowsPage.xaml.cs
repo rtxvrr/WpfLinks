@@ -15,7 +15,6 @@ public partial class WindowsPage : UserControl
     private readonly Handoff inline;
     private Window? child;
     private Popup? popup;
-    private bool comparing;
     private bool Separate => popup != null || child != null;
 
     public WindowsPage()
@@ -27,7 +26,7 @@ public partial class WindowsPage : UserControl
         RightCard.Content = inline;
         Loaded += (_, _) => RefreshAfterLayout();
         Unloaded += (_, _) => ClosePeerView();
-        Verdict.Text = "The two views start in one window. The optional overlay lasts less than a second.";
+        Verdict.Text = "Each view draws its own line. A transparent window changed the stacking order in the popup test.";
     }
 
     private void OpenPopup(object sender, RoutedEventArgs e) => Open(true);
@@ -66,7 +65,6 @@ public partial class WindowsPage : UserControl
             child.Closed += ChildClosed;
             child.Show();
         }
-        Verdict.Text = "Both views have their own route. Press each button to confirm delivery.";
         RefreshAfterLayout(focus);
     }
 
@@ -110,7 +108,6 @@ public partial class WindowsPage : UserControl
 
     private void Report()
     {
-        Overlay.IsEnabled = Separate && !comparing;
         ClosePeer.IsEnabled = Separate;
         if (Local.Source == null || Remote.Source == null)
             return;
@@ -122,26 +119,5 @@ public partial class WindowsPage : UserControl
         Results.Text = $"Paths, button hits and automation {(paths ? "passed" : "unavailable")}" +
             $"   ·   DPI {Local.Scale:P0} / {Remote.Scale:P0}   ·   Native hits {pointer}" +
             (distinct ? $"   ·   Focus on open {(FocusPreserved ? "preserved" : "changed")}" : "");
-    }
-
-    private async void Trial(object sender, RoutedEventArgs e) => await CompareOverlay();
-
-    internal async Task CompareOverlay()
-    {
-        comparing = true;
-        Overlay.IsEnabled = false;
-        try
-        {
-            Verdict.Text = await OverlayTrial.Compare(Window.GetWindow(this), Local, Remote);
-        }
-        catch (InvalidOperationException)
-        {
-            Verdict.Text = "Overlay rejected. A view closed before the comparison completed.";
-        }
-        finally
-        {
-            comparing = false;
-            Report();
-        }
     }
 }

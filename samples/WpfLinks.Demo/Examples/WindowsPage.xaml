@@ -10,7 +10,6 @@
             <Button Content="Open window" x:Name="ShowWindow" Click="OpenChild" />
             <Button Content="Close peer" x:Name="ClosePeer" Click="CloseRemote" />
             <Button Content="Check local paths" x:Name="MeasureViews" Click="Check" />
-            <Button Content="Test overlay" x:Name="Overlay" Click="Trial" ToolTip="Briefly compare a transparent test window over these two endpoints" />
         </WrapPanel>
         <Border Style="{DynamicResource Sheet}" DockPanel.Dock="Bottom" Margin="0,12,0,0">
             <StackPanel>
