@@ -73,3 +73,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 065 | Audit all rows before filtering the view | 0.2.0 | Report missing matches, multiple destinations and application conflicts over the entire model while paging and collapsing rows. |
 | 066 | Reserve explicit grips for touch and pen | 0.2.0 | Separate pen and touch sessions from promoted mouse input, leave the row body to scrolling and expose a hardware fixture. |
 | 067 | Verify model operations in package clients | 0.2.0 | Test bulk preview, request identity, comparison, traversal and contact attachment across the package matrix. |
+| 068 | Validate custom routes before drawing | 0.2.0 | Use one validated path for rendering, hit testing and labels with fallback to the built-in route for invalid geometry. |

@@ -67,7 +67,8 @@ internal readonly record struct Attachment(Point Position, Vector Outward)
 internal readonly record struct LinkRoute(Point Start, Point Control1, Point Control2, Point End)
 {
     private Step? Steps { get; init; }
-    internal int MeasurementPieces => Steps != null ? 10 : IsLine ? 1 : 4;
+    internal CustomPath? Custom { get; init; }
+    internal int MeasurementPieces => Custom?.Segments ?? (Steps != null ? 10 : IsLine ? 1 : 4);
     private bool IsLine => Steps is null && Control1 == Start && Control2 == End;
 
     public static LinkRoute Create(Attachment start, Attachment end, LinkShape shape,
@@ -144,7 +145,9 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
         using (var context = geometry.Open())
         {
             context.BeginFigure(Start, isFilled: false, isClosed: false);
-            if (Steps is { } steps)
+            if (Custom != null)
+                Custom.Draw(context);
+            else if (Steps is { } steps)
             {
                 steps.First.Draw(context);
                 steps.Second.Draw(context);
@@ -161,6 +164,8 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
 
     public Point At(double t)
     {
+        if (Custom != null)
+            return Custom.At(t);
         if (Steps is { } steps)
             return t <= 0.5 ? steps.First.At(2 * t) : steps.Second.At(2 * t - 1);
         if (IsLine)

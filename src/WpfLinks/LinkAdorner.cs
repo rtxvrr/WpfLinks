@@ -423,6 +423,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         var curvature = Links.GetCurvature(host);
         var thickness = Links.GetThickness(host);
         LinkRoute? route = null;
+        var builder = Experimental.Routing.GetBuilder(host);
+        Experimental.RouteRequest? request = null;
         bool clipStart = false, clipEnd = false;
         if (projection[i] is { } edge)
         {
@@ -438,7 +440,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 var end = to ?? Attachment.Automatic(b!.Value, a!.Value.Center);
                 if (start.Position != end.Position && (from != null || to != null ||
                     Vector.Multiply(end.Position - start.Position, b!.Value.Center - a!.Value.Center) > 0))
-                    route = LinkRoute.Create(start, end, shape, curvature, edge.Lane, host.RenderSize);
+                    Build(start, end, edge.Lane);
             }
             else if (clipStart != clipEnd && Links.GetShowOffscreenLinks(host) &&
                      Boundary(clipStart ? edge.Start : edge.End) is { } boundary)
@@ -446,8 +448,16 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 var start = clipStart ? boundary : from ?? Attachment.Automatic(a!.Value, boundary.Position);
                 var end = clipEnd ? boundary : to ?? Attachment.Automatic(b!.Value, boundary.Position);
                 if (start.Position != end.Position)
-                    route = LinkRoute.Create(start, end, shape, curvature, edge.Lane, host.RenderSize);
+                    Build(start, end, edge.Lane);
             }
+        }
+
+        void Build(Attachment start, Attachment end, double lane)
+        {
+            route = LinkRoute.Create(start, end, shape, curvature, lane, host.RenderSize);
+            if (builder != null)
+                request = new Experimental.RouteRequest(start.Position, start.Outward, end.Position, end.Outward,
+                    new Rect(host.RenderSize), Experimental.Routing.GetClearance(host), lane, PixelsPerDip());
         }
 
         if (route == null)
@@ -464,6 +474,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             lines.Add(i, line);
             orderDirty = true;
         }
+        if (builder != null && request is { } parameters)
+            route = line.RouteWith(builder, link, parameters, route.Value);
         if (focusing)
             SetEmphasis(i, line);
         var ends = default(EndStyle);
@@ -477,11 +489,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
         if (appearance is { Thickness: > 0 } && Compatibility.IsFinite(appearance.Thickness))
             width = appearance.Thickness;
-        double dpi = 1;
-#if !NETFRAMEWORK
-        if (appearance?.Label != null)
-            dpi = VisualTreeHelper.GetDpi(host).PixelsPerDip;
-#endif
+        double dpi = appearance?.Label == null ? 1 : PixelsPerDip();
         var label = LabelStyle.For(appearance, i == previewIndex || i == highlighted, dpi, paper, ink);
         if (i == previewIndex)
             line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics, ends, label);

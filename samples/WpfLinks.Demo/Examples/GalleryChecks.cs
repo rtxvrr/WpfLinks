@@ -37,6 +37,7 @@ internal static partial class DemoCheck
             await CheckTrace(gallery);
             await CheckAudit(gallery);
             await CheckContacts(gallery, input);
+            await CheckRoutes(gallery);
         }
         finally { gallery.Close(); }
     }

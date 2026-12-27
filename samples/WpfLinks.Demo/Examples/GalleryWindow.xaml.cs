@@ -39,6 +39,9 @@ public partial class GalleryWindow : Window
         new("contact", "Touch and pen",
             "Drag a circular grip or enable two taps. Swipe the row body to scroll. Each successful gesture should add exactly one route. This example needs a real pen or touchscreen for hardware checks.",
             () => new ContactPage()),
+        new("routes", "Custom routes",
+            "Switch between two application routers and a built-in curve. Move the endpoint or change the clearance. The invalid example falls back to the automatic path.",
+            () => new RoutesPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];
@@ -57,8 +60,11 @@ public partial class GalleryWindow : Window
         };
     }
 
-    internal void Open(string key) =>
+    internal void Open(string key)
+    {
         Menu.SelectedItem = Pages.FirstOrDefault(e => e.Key == key) ?? Pages[0];
+        Menu.ScrollIntoView(Menu.SelectedItem);
+    }
 
     private void ExampleChanged(object sender, SelectionChangedEventArgs e)
     {

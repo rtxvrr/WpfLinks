@@ -69,6 +69,7 @@ internal sealed partial class LinkAdorner
 
         internal void InvalidateStyle()
         {
+            ResetRouting();
             record = null;
             resolved = null;
         }
