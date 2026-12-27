@@ -24,6 +24,9 @@ public partial class GalleryWindow : Window
         new("batch", "Bulk edit",
             "Select tracks and a destination. Preview counts all selected pairs. Dashed lines are proposals. Apply only valid links or require the entire batch to pass.",
             () => new BatchPage()),
+        new("approve", "Delayed validation",
+            "Shift-drag to submit a connection or send a test request. The simulated server can approve, reject or reply out of order. Dashes mark the pending route.",
+            () => new ApprovalPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];
