@@ -433,14 +433,15 @@
         <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="4" Margin="14,10,0,0" Background="{DynamicResource Paper}"
                 BorderBrush="{DynamicResource Rule}" BorderThickness="1" CornerRadius="10">
             <DockPanel>
-                <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="9,9,9,2">
+                <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="6,9,6,2">
                     <UniformGrid.Resources>
                         <Style TargetType="RadioButton">
+                            <Setter Property="FontSize" Value="13" />
                             <Setter Property="Foreground" Value="{DynamicResource Ink}" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="RadioButton">
-                                        <Border x:Name="Pill" Padding="4,7" Margin="1,0" Background="Transparent" CornerRadius="5"
+                                        <Border x:Name="Pill" Padding="1,7" Margin="1,0" Background="Transparent" CornerRadius="5"
                                                 BorderThickness="1" BorderBrush="Transparent">
                                             <ContentPresenter HorizontalAlignment="Center" RecognizesAccessKey="True" />
                                         </Border>
@@ -466,8 +467,34 @@
                     <RadioButton x:Name="FindTab" GroupName="Sidebar" Content="_Find" AutomationProperties.HelpText="List and reveal connections by name or port" />
                     <RadioButton x:Name="KeysTab" GroupName="Sidebar" Content="_Keys" />
                     <RadioButton x:Name="StylesTab" GroupName="Sidebar" Content="Style" />
+                    <RadioButton x:Name="StatsTab" GroupName="Sidebar" Content="Stats" Checked="ReadStats" />
                 </UniformGrid>
                 <Grid>
+                    <ScrollViewer Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding IsChecked, ElementName=StatsTab, Converter={StaticResource VisibleIf}}">
+                        <StackPanel>
+                            <TextBlock Text="VIEW SNAPSHOT" Style="{StaticResource Caption}" />
+                            <TextBlock x:Name="PathCount" FontSize="21" FontWeight="SemiBold" Margin="0,6" />
+                            <TextBlock x:Name="PathReport" TextWrapping="Wrap" />
+                            <Border Background="{DynamicResource Wash}" Padding="9" CornerRadius="5" Margin="0,8">
+                                <TextBlock x:Name="SelectedReport" TextWrapping="Wrap" FontSize="13" />
+                            </Border>
+                            <Button x:Name="Snapshot" Content="Refresh snapshot" Margin="0,0,0,6" Click="ReadStats"
+                                    ToolTip="Recount the paths after changing the selection, filters or scroll position" />
+                            <StackPanel x:Name="Runs" Visibility="{Binding Visibility, ElementName=ScrollTools}">
+                                <TextBlock Text="SCROLL INTERVALS" Margin="0,9,0,6" Style="{StaticResource Caption}" />
+                                <TextBlock x:Name="CurrentRun" Text="Choose Test scroll to measure both lists."
+                                           TextWrapping="Wrap" FontSize="13" AutomationProperties.LiveSetting="Polite" />
+                                <Button x:Name="PinRun" Content="Pin this run" IsEnabled="False" Click="Pin_Click" Margin="0,8,0,4" />
+                                <StackPanel x:Name="ReferenceRun" Visibility="Collapsed">
+                                    <TextBlock Text="PINNED RUN" Style="{StaticResource Caption}" Margin="0,8,0,4" />
+                                    <TextBlock x:Name="PinnedRun" TextWrapping="Wrap" FontSize="13" />
+                                </StackPanel>
+                                <TextBlock Text="Times are gaps between WPF callbacks on the UI thread. Keep the seed, size and scroll position fixed when comparing styles."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
                     <ScrollViewer Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   Visibility="{Binding IsChecked, ElementName=StylesTab, Converter={StaticResource VisibleIf}}">
                         <StackPanel>

@@ -335,6 +335,13 @@ internal static partial class DemoCheck
             "Export must contain exactly the visible paths and their continuations.");
         Require(demo.Connections.Count(link => Links.GetStatus(host, link) is
             LinkStatus.Visible or LinkStatus.Continuation) == initial, "Route status disagrees with the drawing.");
+        demo.StatsTab.IsChecked = true;
+        await Idle();
+        Require(demo.PathCount.Text == $"{initial} paths" && demo.PathReport.Text.Contains("Continuation"),
+            "The snapshot dropped the continuation paths.");
+        var sample = ExplorerWindow.Intervals.Measure(Enumerable.Range(1, 100).Reverse().Select(i => (double)i).ToList());
+        Require(sample is { P50: 50, P95: 95, P99: 99, Peak: 100, Slow: 67, Mean: 50.5 },
+            "Callback interval percentiles must use nearest ranks.");
         Require(initial >= 12, $"Expected visible routes plus continuations, got {initial}.");
         demo.OffscreenToggle.IsChecked = false;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -374,6 +381,9 @@ internal static partial class DemoCheck
         demo.NextButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(ReferenceEquals(Links.GetSelectedLink(host), members[1]), "Bundle selection failed.");
+        Click(demo.Snapshot);
+        Require(demo.SelectedReport.Text.Contains("Bundled") && demo.PathCount.Text == $"{bundles} paths",
+            "The selected member lost its shared drawing in the snapshot.");
         demo.BundleToggle.IsChecked = false;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(!demo.NextButton.IsVisible, "A stale bundle picker is still visible.");
@@ -395,7 +405,15 @@ internal static partial class DemoCheck
         await Task.Delay(180);
         if (Equals(demo.ScrollButton.Content, "Stop"))
             demo.ScrollButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Require(Equals(demo.ScrollButton.Content, "Test scroll"), "Could not stop the scroll test.");
+        Require(Equals(demo.ScrollButton.Content, "Test scroll") && demo.Snapshot.IsEnabled,
+            "Could not stop the scroll test.");
+        if (demo.PinRun.IsEnabled)
+        {
+            Click(demo.PinRun);
+            Require(demo.PinnedRun.Text.Contains("p99") && demo.PinnedRun.Text == demo.CurrentRun.Text,
+                "The pinned intervals differ from the selected sample.");
+        }
+        demo.EditTab.IsChecked = true;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         CheckVirtualization();
         demo.Close();

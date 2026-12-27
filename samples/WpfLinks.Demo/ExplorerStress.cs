@@ -16,7 +16,8 @@ public partial class ExplorerWindow
     private bool batch;
     private bool updateQueued;
     private readonly Stopwatch timer = new();
-    private readonly List<double> frames = [];
+    private readonly List<double> frames = new(2048);
+    private string runConditions = "";
     private double previousFrame;
     private double startLeft;
     private double startRight;
@@ -149,6 +150,9 @@ public partial class ExplorerWindow
         lastRender = TimeSpan.MinValue;
         frames.Clear();
         previousFrame = 0;
+        runConditions = DescribeRun();
+        Snapshot.IsEnabled = PinRun.IsEnabled = false;
+        CurrentRun.Text = "Sampling for ten seconds…";
         Timing.Text = "Sampling 10 s…";
         ScrollButton.Content = "Stop";
         timer.Restart();
@@ -189,8 +193,18 @@ public partial class ExplorerWindow
         left?.Viewer.ScrollToVerticalOffset(startLeft);
         right?.Viewer.ScrollToVerticalOffset(startRight);
         ScrollButton.Content = "Test scroll";
-        frames.Sort();
-        Timing.Text = frames.Count == 0 ? "" :
-            $"Mean {frames.Average():F1} ms   ·   p95 {frames[(int)Math.Ceiling(frames.Count * .95) - 1]:F1} ms";
+        Snapshot.IsEnabled = true;
+        if (frames.Count == 0)
+        {
+            CurrentRun.Text = "No intervals recorded.";
+            Timing.Text = "";
+            return;
+        }
+        var result = Intervals.Measure(frames);
+        PinRun.IsEnabled = true;
+        Timing.Text = $"Mean {result.Mean:F1} ms   ·   p95 {result.P95:F1} ms";
+        CurrentRun.Text = $"{runConditions}\n{timer.Elapsed.TotalSeconds:F1} s  ·  {frames.Count:N0} intervals\n" +
+            $"p50    {result.P50:F1} ms\np95    {result.P95:F1} ms\np99    {result.P99:F1} ms\n" +
+            $"Peak   {result.Peak:F1} ms\nOver 33 ms    {result.Slow:N0}";
     }
 }

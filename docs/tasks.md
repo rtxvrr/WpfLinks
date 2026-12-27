@@ -90,3 +90,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 082 | Discard delayed obstacle paths | 0.2.0 | Hold a completed route in the demo and deliver it after a different wall layout has already produced a newer answer. |
 | 083 | Customize drag gestures in the demo | 0.2.0 | Choose a mouse button, an optional key and any modifier combination in both explorers without recording input. |
 | 084 | Record input and display measurements | 0.2.0 | Collect alignment, display scale and capture counters by test scenario and save a local JSON report without text from controls. |
+| 085 | Compare scroll runs in the explorer | 0.2.0 | Show visible and shared path counts, explain a selected route and pin one set of WPF callback intervals for comparison. |
