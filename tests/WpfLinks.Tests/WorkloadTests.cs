@@ -69,7 +69,7 @@ public partial class WindowTests
         output.WriteLine($"profile n={size} visible={visible} seed={seed} frames={samples} " +
             $"host={host.ActualWidth}x{host.ActualHeight} dpi={dpi.PixelsPerInchX} clr={Environment.Version} " +
             $"visuals={VisualTreeHelper.GetChildrenCount(overlay)} visits={timings.Max(s => s.Work.RouteVisits)} " +
-            $"projections={timings.Sum(s => s.Work.ProjectionPasses)}");
+            $"projections={timings.Sum(s => s.Work.ProjectionPasses)} draws={timings.Sum(s => s.Work.RouteDraws)}");
         Report("index", x => x.Work.IndexTicks);
         Report("projection", x => x.Work.ProjectionTicks);
         Report("drawing", x => x.Work.DrawingTicks);

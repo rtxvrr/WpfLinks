@@ -63,6 +63,44 @@ public partial class WindowTests
     });
 
     [Fact]
+    public Task ReassignmentKeepsTheDrawingButChangesItsHitRecord() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.White };
+        var a = new BareEndpoint();
+        var b = new BareEndpoint();
+        Place(host, a, "a", 10, 10);
+        Place(host, b, "b", 240, 10);
+        var links = new ObservableCollection<Link> { new("a", "b"), new("c", "d"), new("e", "f") };
+        Links.SetHighContrast(host, false);
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var layer = GetAdorner(host);
+        var first = Links.GetPath(host, links[0]);
+        Assert.NotNull(first);
+        var counters = layer.Metrics = new RefreshMetrics();
+        Links.SetId(a, "c");
+        Links.SetId(b, "d");
+        Assert.Same(first, Links.GetPath(host, links[1]));
+        Assert.Null(Links.GetPath(host, links[0]));
+        Assert.Same(links[1], Links.HitTest(host, new Point(140, 25)));
+        Assert.Equal(0, counters.RouteDraws);
+        Assert.Equal(0, layer.SpareCount);
+        Canvas.SetTop(b, 80);
+        host.UpdateLayout();
+        Links.SetId(a, "e");
+        Links.SetId(b, "f");
+        var moved = Links.GetPath(host, links[2]);
+        Assert.NotSame(first, moved);
+        Assert.Null(Links.HitTest(host, new Point(140, 25)));
+        Assert.True(counters.RouteDraws > 0);
+        Links.SetId(b, null);
+        Links.Synchronize(host);
+        Assert.Equal(1, layer.SpareCount);
+        Links.SetId(b, "f");
+        Assert.NotSame(moved, Links.GetPath(host, links[2]));
+    });
+
+    [Fact]
     public Task SharedStrokesDoNotFreezeOrRetainMutableSettings() => WithWindow(decorator =>
     {
         var host = new Canvas();

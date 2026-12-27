@@ -16,7 +16,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     private readonly List<int> paintOrder = [];
     private readonly Line guide = new();
     private const int SpareLimit = 64;
-    private readonly Stack<Line> spare = new();
+    private readonly List<Line> spare = [];
     private bool orderDirty;
     internal int DrawingCount => lines.Count;
     internal int SpareCount => spare.Count;
@@ -310,22 +310,45 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         highlighted = next;
         // Retire last frame's paths before allocating replacements. The old
         // indices may no longer be valid after a collection reset.
+        int idle = spare.Count;
         for (int i = paintOrder.Count - 1; i >= 0; i--)
             if (!affected.Contains(paintOrder[i]))
-                Release(paintOrder[i]);
-        foreach (var index in affected)
-            RefreshLine(index, settings);
+                Release(paintOrder[i], recycle: true);
+        try
+        {
+            foreach (var index in affected)
+                RefreshLine(index, settings);
+        }
+        finally
+        {
+            // A plain row that changed its ID may have exactly the same geometry.
+            // Retain that geometry only for the duration of this refresh.
+            for (int i = idle; i < spare.Count; ++i)
+                if (spare[i].Route != null)
+                    spare[i].Clear();
+        }
     }
 
-    private void Release(int index)
+    private Line Acquire()
+    {
+        if (spare.Count == 0)
+            return new Line();
+        int last = spare.Count - 1;
+        var line = spare[last];
+        spare.RemoveAt(last);
+        return line;
+    }
+
+    private void Release(int index, bool recycle = false)
     {
         if (!lines.Remove(index, out var line))
             return;
         orderDirty = true;
         if (spare.Count < SpareLimit)
         {
-            line.Clear();
-            spare.Push(line);
+            if (!recycle || !line.CanReuse(commonPen))
+                line.Clear();
+            spare.Add(line);
         }
     }
 
@@ -498,7 +521,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         var line = existing;
         if (line == null)
         {
-            line = spare.Count > 0 ? spare.Pop() : new Line();
+            line = Acquire();
             if (resolver != null)
                 line.Remember(link, appearance);
             lines.Add(i, line);
@@ -792,6 +815,10 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         internal bool IsStartMarker => startMarker;
         internal bool MarkerHit(Point point) => HasContinuation && previous is { } route &&
             (point - (startMarker ? route.Start : route.End)).LengthSquared <= 64;
+
+        internal bool CanReuse(Pen? shared) =>
+            shared != null && pen == shared && record == null && routed == null && Stem == null &&
+            Label == null && !HasContinuation && Visual.Opacity == 1 && Visual.Clip == null;
 
         internal void Clear()
         {
