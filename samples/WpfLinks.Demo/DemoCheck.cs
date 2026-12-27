@@ -63,6 +63,7 @@ internal static partial class DemoCheck
                 HistoryCheck.Run();
                 await CheckExplorer();
                 await CheckStress();
+                await CheckCompactDisplays();
                 await CheckMarker();
                 await CheckKeyboard(input);
                 await CheckStyle();

@@ -131,7 +131,7 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
         }
         examples = new GalleryWindow { Owner = this };
         examples.Closed += (_, _) => examples = null;
-        examples.Show();
+        DemoSize.Open(examples);
     }
 
     private void Reveal(string id)

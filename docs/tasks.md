@@ -92,3 +92,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 084 | Record input and display measurements | 0.2.0 | Collect alignment, display scale and capture counters by test scenario and save a local JSON report without text from controls. |
 | 085 | Compare scroll runs in the explorer | 0.2.0 | Show visible and shared path counts, explain a selected route and pin one set of WPF callback intervals for comparison. |
 | 086 | Refresh obstacle paths after DPI changes | 0.2.0 | Discard stale barrier coordinates when the visual scale changes without a resize and verify every accepted path matches the current request. |
+| 087 | Fit demo windows on compact displays | 0.2.0 | Limit initial demo sizes to the work area and keep controls, scroll viewers and picking usable below the design width. |

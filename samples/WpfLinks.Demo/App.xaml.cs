@@ -14,10 +14,10 @@ public partial class App : Application
             DemoCheck.Run(new MainWindow(), e.Args[0] == "--check-quick", e.Args[0] == "--check-input");
         }
         else if (e.Args is ["--audio"])
-            new MainWindow().Show();
+            DemoSize.Open(new MainWindow());
         else if (e.Args is ["--examples", ..])
-            new GalleryWindow(e.Args.Length > 1 ? e.Args[1] : "data").Show();
+            DemoSize.Open(new GalleryWindow(e.Args.Length > 1 ? e.Args[1] : "data"));
         else
-            new ExplorerWindow(stress: e.Args is not ["--studio"]).Show();
+            DemoSize.Open(new ExplorerWindow(stress: e.Args is not ["--studio"]));
     }
 }

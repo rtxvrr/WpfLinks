@@ -15,7 +15,7 @@ public partial class InputPage
     private readonly List<Reading> readings = [];
 
     private sealed record Reading(string Control, string Scenario, double DpiX, double DpiY,
-        double LayoutScale, double? MaxErrorDip, bool HighContrast, bool TwoClicks,
+        double LayoutScale, double WindowScale, double? MaxErrorDip, bool HighContrast, bool TwoClicks,
         int Links, bool Captured, int CaptureStarts, int CaptureReleases);
 
     private void Record_Click(object sender, RoutedEventArgs e)
@@ -24,8 +24,10 @@ public partial class InputPage
             return;
         var error = MeasurePorts();
         var dpi = VisualTreeHelper.GetDpi(Host);
+        var transform = TransformToAncestor(Window.GetWindow(this));
+        double factor = (transform.Transform(new Point(1, 0)) - transform.Transform(default)).Length;
         readings.Add(new Reading(Cases[Kind.SelectedIndex], Observations[Scenario.SelectedIndex],
-            dpi.PixelsPerInchX, dpi.PixelsPerInchY, Zoom.ScaleX, double.IsFinite(error) ? error : null,
+            dpi.PixelsPerInchX, dpi.PixelsPerInchY, Zoom.ScaleX, factor, double.IsFinite(error) ? error : null,
             SystemParameters.HighContrast, Double.IsChecked == true,
             links.Count, Host.IsMouseCaptured, captures, releases));
         ReportStatus.Text = $"{readings.Count} recorded  ·  {readings.Count(r => r.MaxErrorDip > 1)} over 1 DIP" +
