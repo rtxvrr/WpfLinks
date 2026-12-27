@@ -122,6 +122,7 @@ internal static partial class DemoCheck
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(ReferenceEquals(Links.GetSelectedLink(host), original), "Selection lost the original child.");
         demo.FindTab.IsChecked = true;
+        await CheckAccessibility(demo);
         demo.SearchBox.Text = "камера Video Capture";
         demo.SearchSide.SelectedIndex = 1;
         await Idle();

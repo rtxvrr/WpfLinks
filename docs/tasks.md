@@ -59,3 +59,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 051 | Inspect overlapping routes and continuations | 0.2.0 | List every curve at a point and reveal a chosen remote endpoint without moving the near viewport. |
 | 052 | Focus incident connections | 0.2.0 | Dim unrelated routes and count direct links, descendant links and hidden endpoints independently of their containers. |
 | 053 | Operate links from the keyboard | 0.2.0 | Choose visible ports, inspect a route, move either end and restore focus without intercepting editor keys. |
+| 054 | Expose routes to assistive technology | 0.2.0 | Name both ports and their collapsed ancestors and issue one UI Automation notification per rejected edit. |

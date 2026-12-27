@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -24,6 +26,7 @@ public partial class ExplorerWindow
     {
         FindTab.Checked += (_, _) => Search();
         Links.SetInspectCommand(Surface, new Inspector(Inspect));
+        Links.AddEditRejectedHandler(Surface, AnnounceRejection);
         Surface.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) =>
         {
             QueueFocusCount();
@@ -62,6 +65,20 @@ public partial class ExplorerWindow
         Connections.CollectionChanged += (_, _) => QueueSearch();
         foreach (var group in groups.Values)
             group.PropertyChanged += (_, _) => QueueSearch();
+    }
+
+    internal int RejectionAnnouncements { get; private set; }
+
+    private void AnnounceRejection(object sender, RoutedEventArgs e)
+    {
+        if (Links.GetLastResult(Surface) is not { IsAllowed: false } rejection)
+            return;
+        var peer = UIElementAutomationPeer.CreatePeerForElement(this);
+        if (peer == null)
+            return;
+        peer.RaiseNotificationEvent(AutomationNotificationKind.ActionAborted,
+            AutomationNotificationProcessing.All, rejection.Message, "WpfLinks.Edit");
+        ++RejectionAnnouncements;
     }
 
     private void ClearInspection()
@@ -157,7 +174,20 @@ public partial class ExplorerWindow
             detail = $"{link.Id}  {detail}";
         if (remoteByLink.TryGetValue(link, out string? remote))
             detail = $"{(remote == link.Source ? "Source" : "Target")} · {Distance(remote)}  {detail}";
-        return new Match(link, from, "→ " + to, detail, $"From {from} to {to}. {detail}");
+        string DescribeEnd(string id, string? port)
+        {
+            var name = port == null ? id : $"{id}, port {port}";
+            foreach (var group in Ancestors(id))
+                name += group.IsExpanded ? $", in {group.Id}" : $", in closed group {group.Id}";
+            return name;
+        }
+
+        string spoken = $"From {DescribeEnd(link.Source, link.SourcePort)}. To {DescribeEnd(link.Target, link.TargetPort)}.";
+        if (link.Id != null)
+            spoken += $" Connection {link.Id}.";
+        if (remote != null)
+            spoken += $" {remote}, {Distance(remote)}.";
+        return new Match(link, from, "→ " + to, detail, spoken);
     }
 
     private void Search()

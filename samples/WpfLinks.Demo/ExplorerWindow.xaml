@@ -434,7 +434,7 @@
                         </Style>
                     </UniformGrid.Resources>
                     <RadioButton x:Name="EditTab" GroupName="Sidebar" IsChecked="True" Content="Edit" />
-                    <RadioButton x:Name="FindTab" GroupName="Sidebar" Content="Find" />
+                    <RadioButton x:Name="FindTab" GroupName="Sidebar" Content="_Find" AutomationProperties.HelpText="List and reveal connections by name or port" />
                     <RadioButton x:Name="KeysTab" GroupName="Sidebar" Content="_Keys" />
                 </UniformGrid>
                 <Grid>
@@ -452,8 +452,8 @@
                             <TextBlock Text="Selected connection" Style="{StaticResource Caption}" Margin="0,6" />
                             <TextBlock x:Name="KeySelected" TextWrapping="Wrap" Margin="0,0,0,6" />
                             <UniformGrid Rows="2" Columns="2">
-                                <Button x:Name="MoveFromKey" Content="Source" Click="MoveKey_Click" Margin="0,0,3,4" />
-                                <Button x:Name="MoveToKey" Content="Target" Click="MoveKey_Click" Margin="3,0,0,4" />
+                                <Button x:Name="MoveFromKey" Content="Source" AutomationProperties.Name="Move selected source"  Click="MoveKey_Click" Margin="0,0,3,4" />
+                                <Button x:Name="MoveToKey" Content="Target" AutomationProperties.Name="Move selected destination"  Click="MoveKey_Click" Margin="3,0,0,4" />
                                 <Button x:Name="InspectKey" Content="Inspect" Click="InspectKey_Click" Margin="0,0,3,0" />
                                 <Button x:Name="RemoveKey" Content="Delete" Click="Delete_Click" Margin="3,0,0,0" />
                             </UniformGrid>
@@ -504,7 +504,7 @@
                         </StackPanel>
                         <ListBox x:Name="Results" BorderBrush="#D4DFEB" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.CanContentScroll="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                 AutomationProperties.Name="Matching connections" MouseDoubleClick="RevealResult_Click"
+                                 AutomationProperties.Name="Matching connections" AutomationProperties.HelpText="Enter reveals the selected route" MouseDoubleClick="RevealResult_Click"
                                  PreviewKeyDown="ResultKey">
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">

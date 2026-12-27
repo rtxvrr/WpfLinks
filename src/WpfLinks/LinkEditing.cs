@@ -94,7 +94,24 @@ public static partial class Links
     public static LinkValidation? GetLastResult(FrameworkElement host) =>
         (LinkValidation?)host.GetValue(LastResultProperty);
 
-    internal static void Report(FrameworkElement host, LinkValidation result) => host.SetValue(LastResultKey, result);
+    /// <summary>Occurs once on the host for each rejected submission, including repeated messages.</summary>
+    public static readonly RoutedEvent EditRejectedEvent = EventManager.RegisterRoutedEvent(
+        "EditRejected", RoutingStrategy.Direct, typeof(RoutedEventHandler), typeof(Links));
+
+    /// <summary>Registers a handler for rejected edits. Read GetLastResult on the host for the reason.</summary>
+    public static void AddEditRejectedHandler(FrameworkElement host, RoutedEventHandler handler) =>
+        host.AddHandler(EditRejectedEvent, handler);
+
+    /// <summary>Removes a rejected-edit handler from this host.</summary>
+    public static void RemoveEditRejectedHandler(FrameworkElement host, RoutedEventHandler handler) =>
+        host.RemoveHandler(EditRejectedEvent, handler);
+
+    internal static void Report(FrameworkElement host, LinkValidation result)
+    {
+        host.SetValue(LastResultKey, result);
+        if (!result.IsAllowed)
+            host.RaiseEvent(new RoutedEventArgs(EditRejectedEvent, host));
+    }
 
     /// <summary>Dismisses feedback from the previous request without submitting another edit.</summary>
     public static void ClearResult(FrameworkElement host) => host.ClearValue(LastResultKey);
