@@ -100,6 +100,36 @@ public partial class WindowTests
     });
 
     [Fact]
+    public Task KeepsNamedPreviewsOutsideTheSavedRouteSlots() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.White };
+        var start = new BareEndpoint();
+        Place(host, start, "a", 10, 10);
+        Place(host, new BareEndpoint(), "b", 200, 70);
+        Links.SetPorts(start, [new Port { Id = "out" }]);
+        var links = new ObservableCollection<Link>();
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        var pointer = new Point(100, 100);
+        overlay.Preview(start, pointer, "out");
+        overlay.Refresh();
+        Assert.Equal(new Point(50, 25), overlay.PreviewRoute?.Start);
+        Assert.Equal(pointer, overlay.PreviewRoute?.End);
+        Assert.Null(overlay.RouteAt(0));
+        Assert.Equal(0, overlay.DrawingCount);
+        links.Add(new("a", "b") { SourcePort = "out" });
+        Links.Synchronize(host);
+        Assert.NotNull(overlay.RouteAt(0));
+        Assert.Equal(pointer, overlay.PreviewRoute?.End);
+        overlay.Preview(null, default);
+        overlay.Refresh();
+        Assert.Null(overlay.PreviewRoute);
+        Assert.NotNull(overlay.RouteAt(0));
+        Assert.Equal(1, overlay.DrawingCount);
+    });
+
+    [Fact]
     public Task CapturesNamedPortAndFiltersTheProposedLink() => WithWindow(decorator =>
     {
         var host = new Canvas { Background = Brushes.White };
@@ -118,7 +148,9 @@ public partial class WindowTests
         Links.SetConnectionFilter(host, proposed => { rejected = proposed; return false; });
         Assert.True(session.Begin(start, new Point(100, 100), "out"));
         overlay.Refresh();
-        Assert.Equal(new Point(50, 25), overlay.RouteAt(0)?.Start);
+        Assert.Equal(new Point(50, 25), overlay.PreviewRoute?.Start);
+        Assert.Equal(new Point(100, 100), overlay.PreviewRoute?.End);
+        Assert.Empty(links);
         session.Complete(target, "in");
         Assert.Equal(new Link("a", "b") { SourcePort = "out", TargetPort = "in" }, rejected);
         Assert.Empty(links);

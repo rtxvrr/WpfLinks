@@ -548,6 +548,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     }
 
     internal LinkRoute? RouteAt(int index) => lines.GetValueOrDefault(index)?.Route;
+    internal LinkRoute? PreviewRoute => guide.Route;
 
     internal Link? HitLink(Point point, bool useBounds = true)
     {
