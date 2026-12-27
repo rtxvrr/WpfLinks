@@ -30,6 +30,9 @@ public partial class GalleryWindow : Window
         new("compare", "Compare diagrams",
             "Compare the saved diagram with an edit. Shift-drag to add another connection. Turn off stable IDs to count a move as a removal and an addition.",
             () => new ComparePage()),
+        new("trace", "Trace a path",
+            "Follow the arrows from a chosen output. Change depth and close the processing group. The trace still follows the hidden records and stops at cycles.",
+            () => new TracePage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

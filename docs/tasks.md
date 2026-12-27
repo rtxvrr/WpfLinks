@@ -69,3 +69,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 061 | Preview bulk connections before applying them | 0.2.0 | Classify selected rows, reserve capacity in order and apply or undo the batch as one model change. |
 | 062 | Ignore late validation replies | 0.2.0 | Correlate pending proposals with a model revision and simulate delayed, rejected, cancelled and reordered replies in the gallery. |
 | 063 | Compare connections by stable identity | 0.2.0 | Match ordered port pairs with multiplicity and distinguish a reconnection from removal and addition when IDs survive. |
+| 064 | Trace directed connections across groups | 0.2.0 | Follow one outgoing port to a bounded depth, including hidden nodes and cycles, without arranging the host again. |
