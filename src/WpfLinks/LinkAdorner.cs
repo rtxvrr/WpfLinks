@@ -23,6 +23,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     private readonly Pen probe = new(Brushes.Black, 1);
     private readonly PortScene ports = new();
     private readonly Projection projection = new();
+    internal LinkHierarchy Hierarchy => projection.Hierarchy;
     private IEnumerable<LinkParent>? pendingParents;
     private bool parentsDirty;
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
@@ -98,9 +99,34 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         Schedule();
     }
 
+    internal bool Replace(int index, Link previous, Link next)
+    {
+        if (projectionDirty || parentsDirty || trunks != null || motion != null || !projection.Replace(index, previous, next))
+            return false;
+        if (previous.Source != next.Source || previous.Target != next.Target)
+            logicalIncident = null;
+        focusDirty |= focusing || Links.GetFocusFilter(host) != null || Links.GetHighlightChain(host);
+        selectionDirty = true;
+        int owner = projection.OwnerOf(next);
+        if (lines.TryGetValue(owner, out var drawing))
+            drawing.InvalidateStyle();
+        // A newly connected element may need transform and clip observers.
+        if (previous.Source != next.Source || previous.Target != next.Target ||
+            previous.SourcePort != next.SourcePort || previous.TargetPort != next.TargetPort)
+            RequestRefresh();
+        else
+        {
+            if (drawing != null)
+                styleChanges.Add(owner);
+            Schedule();
+        }
+        return true;
+    }
+
     internal void ModelChanged()
     {
         animateNew = motion != null;
+        logicalIncident = null;
         projectionDirty = true;
         RequestRefresh(reindex: true);
     }
@@ -108,6 +134,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     internal void SelectionChanged()
     {
         selectionDirty = true;
+        focusDirty |= Links.GetHighlightChain(host);
         Schedule();
     }
 
@@ -119,9 +146,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
     private bool GroupsChanged()
     {
-        // A virtual parent may expand without a notification when its first child
-        // is realized. The adapter exposes no version, so recheck tracked groups.
-        if (checkVirtualGroups || Links.GetVirtualLayout(host) != null)
+        // ItemLinkLayout reports view changes explicitly. A custom layout may
+        // change its answer for an unrealized ancestor during recycling.
+        if (checkVirtualGroups || Links.GetVirtualLayout(host) is not (null or ItemLinkLayout))
             return projection.AnyGroupChanged(collapsed);
         // A header can gain or lose its container as rows scroll past the viewport.
         // Without an adapter, an absent header always resolves as expanded.
@@ -206,7 +233,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             RebuildTrunks();
             Metrics?.EndProjection();
             projectionDirty = false;
-            focusDirty |= focusing || Links.GetFocusFilter(host) != null;
+            focusDirty |= focusing || Links.GetFocusFilter(host) != null || Links.GetHighlightChain(host);
         }
         bool focusChanged = focusDirty;
         if (focusChanged)
@@ -239,16 +266,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                     previewIndex = peek;
                     orderDirty = true;
                 }
-                int next = projection.OwnerOf(Links.GetSelectedLink(host));
-                if (next != highlighted)
-                {
-                    if (lines.ContainsKey(highlighted))
-                        affected.Add(highlighted);
-                    if (lines.ContainsKey(next))
-                        affected.Add(next);
-                    orderDirty = true;
-                    highlighted = next;
-                }
+                UpdateSelectionOwners(trackChanges: true);
             }
             var settings = ReadDrawingOptions();
             foreach (var id in moved)
@@ -301,6 +319,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     {
         bounds.Clear();
         var settings = ReadDrawingOptions();
+        bool watchView = settings.ShowOffscreen && Links.GetVirtualLayout(host) is ItemLinkLayout;
         ports.Begin();
         affected.Clear();
         foreach (var (id, element) in endpoints)
@@ -310,17 +329,15 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             UpdatePorts(id, element, settings);
             // A continuation needs one real, visible end. Measure even clipped
             // endpoints once to keep their transform subscriptions current.
-            if (projection.HasLinks(id) && Resolve(id) != null)
+            if ((watchView || projection.HasLinks(id)) && Resolve(id) != null)
                 projection.Collect(id, affected);
         }
         ports.End();
 
-        int next = projection.OwnerOf(Links.GetSelectedLink(host));
         int peek = projection.OwnerOf(Links.GetPreviewLink(host));
         orderDirty |= previewIndex != peek;
         previewIndex = peek;
-        orderDirty |= next != highlighted;
-        highlighted = next;
+        UpdateSelectionOwners(trackChanges: false);
         // Retire last frame's paths before allocating replacements. The old
         // indices may no longer be valid after a collection reset.
         int idle = spare.Count;
@@ -366,14 +383,56 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         }
     }
 
+    private readonly HashSet<int> additional = [];
+    private bool IsSelected(int index) => index == highlighted || additional.Contains(index);
+
+    private void UpdateSelectionOwners(bool trackChanges)
+    {
+        int next = projection.OwnerOf(Links.GetSelectedLink(host));
+        var selection = Links.GetSelectedLinks(host);
+        if (next == highlighted && selection.Count <= 1 && additional.Count == 0)
+            return;
+
+        if (trackChanges)
+        {
+            Mark(highlighted);
+            Mark(next);
+            foreach (int previous in additional)
+                Mark(previous);
+        }
+        highlighted = next;
+        additional.Clear();
+        for (int i = 0; i < selection.Count - 1; i++)
+        {
+            int owner = projection.OwnerOf(selection[i]);
+            if (owner >= 0 && owner != highlighted && additional.Add(owner) && trackChanges)
+                Mark(owner);
+        }
+        orderDirty = true;
+
+        void Mark(int index)
+        {
+            if (lines.ContainsKey(index))
+                affected.Add(index);
+        }
+    }
+
     private void UpdateOrder()
     {
         bridgesDirty = true;
         paintOrder.Clear();
         foreach (var index in lines.Keys)
-            if (index != highlighted && index != previewIndex)
+            if (!IsSelected(index) && index != previewIndex)
                 paintOrder.Add(index);
         paintOrder.Sort();
+        if (additional.Count != 0)
+        {
+            int start = paintOrder.Count;
+            foreach (int index in additional)
+                if (index != previewIndex && lines.ContainsKey(index))
+                    paintOrder.Add(index);
+            paintOrder.Sort(start, paintOrder.Count - start, null);
+        }
         if (highlighted != previewIndex && lines.ContainsKey(highlighted))
             paintOrder.Add(highlighted);
         if (lines.ContainsKey(previewIndex))
@@ -419,7 +478,11 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     private LinkStatus EndpointStatus(EndpointKey key)
     {
         if (!endpoints.TryGetValue(key.Id, out var element))
+        {
+            if (Links.GetVirtualLayout(host) is ItemLinkLayout views && views.IsAmbiguous(key.Id))
+                return LinkStatus.DuplicateId;
             return Boundary(key) == null ? LinkStatus.Unrealized : LinkStatus.Offscreen;
+        }
         if (element == null)
             return LinkStatus.DuplicateId;
         if (!element.IsVisible || element.RenderSize.Width <= 0 || element.RenderSize.Height <= 0)
@@ -561,11 +624,11 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         if (appearance is { Thickness: > 0 } && Compatibility.IsFinite(appearance.Thickness))
             width = appearance.Thickness;
         double dpi = appearance?.Label == null ? 1 : PixelsPerDip();
-        var label = LabelStyle.For(appearance, i == previewIndex || i == highlighted, dpi, paper, ink);
+        var label = LabelStyle.For(appearance, i == previewIndex || IsSelected(i), dpi, paper, ink);
         int revision = line.DrawingRevision;
         if (i == previewIndex)
             line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics, ends, label);
-        else if (i == highlighted)
+        else if (IsSelected(i))
             line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true, Metrics, ends, label);
         else
             line.Draw(route, ink ?? appearance?.Stroke ?? stroke, width,
@@ -702,7 +765,13 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         }
         if (best < 0)
             return null;
-        return best == highlighted ? Links.GetSelectedLink(host) : links[best];
+        if (best == highlighted)
+            return Links.GetSelectedLink(host);
+        if (additional.Contains(best))
+            foreach (var link in Links.GetSelectedLinks(host))
+                if (projection.OwnerOf(link) == best)
+                    return link;
+        return links[best];
     }
 
     private void Index(DependencyObject parent)
@@ -717,7 +786,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             if (child is UIElement element && Links.GetId(element) is { Length: > 0 } id)
             {
                 // A duplicate ID has no unambiguous endpoint.
-                if (!endpoints.TryAdd(id, element))
+                if (!endpoints.TryAdd(id, element) ||
+                    Links.GetVirtualLayout(host) is ItemLinkLayout views && views.IsAmbiguous(id))
                     endpoints[id] = null;
             }
 
@@ -780,6 +850,13 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
         internal void Changed(object? sender, EventArgs e)
         {
+            // A recycled endpoint has no transform subscription of its own.
+            if (Links.GetShowOffscreenLinks(owner.host) && Links.GetVirtualLayout(owner.host) is ItemLinkLayout layout)
+            {
+                layout.InvalidateBounds();
+                owner.RequestRefresh();
+                return;
+            }
             foreach (var id in Ids)
                 owner.moved.Add(id);
             owner.Schedule();

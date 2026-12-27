@@ -24,6 +24,14 @@ internal sealed class LinkHierarchy
     private Dictionary<string, LinkParent?> byChild = new(StringComparer.Ordinal);
     private readonly HashSet<string> groups = new(StringComparer.Ordinal);
 
+    internal bool HasParents => byChild.Count != 0;
+    internal bool TryGetParent(string id, out string? parent)
+    {
+        bool declared = byChild.TryGetValue(id, out var edge);
+        parent = edge?.Parent;
+        return declared;
+    }
+
     internal bool IsGroup(string id) => groups.Contains(id);
 
     internal void Reset(IEnumerable<LinkParent>? parents)

@@ -13,6 +13,11 @@ public partial class App : Application
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             DemoCheck.Run(new MainWindow(), e.Args[0] == "--check-quick", e.Args[0] == "--check-input");
         }
+        else if (e.Args is ["--frames", var directory])
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            DemoCheck.RecordPatch(directory);
+        }
         else if (e.Args is ["--audio"])
             DemoSize.Open(new MainWindow());
         else if (e.Args is ["--examples", ..])

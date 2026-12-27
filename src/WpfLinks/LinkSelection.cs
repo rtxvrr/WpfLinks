@@ -61,7 +61,7 @@ public static partial class Links
     public static readonly DependencyProperty SelectedLinkProperty = DependencyProperty.RegisterAttached(
         "SelectedLink", typeof(Link), typeof(Links),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-            (sender, _) => Session(sender)?.SelectionChanged()));
+            (sender, _) => OnPrimaryChanged((FrameworkElement)sender)));
 
     /// <summary>Gets the selected model instance, even when its endpoints are collapsed.</summary>
     public static Link? GetSelectedLink(FrameworkElement element) => (Link?)element.GetValue(SelectedLinkProperty);
@@ -96,7 +96,9 @@ public static partial class Links
     public static Link? HitTest(FrameworkElement host, Point point) =>
         Session(host)?.HitLink(point);
 
-    /// <summary>Requests deletion of the selected instance. Returns true if the edit was accepted.</summary>
+    /// <summary>Requests deletion of the selection. Multiple links require a batch command.</summary>
     public static bool DeleteSelected(FrameworkElement host) =>
-        GetSelectedLink(host) is { } selected && Remove(host, selected).IsAllowed;
+        GetSelectedLinks(host).Count > 1
+            ? EditSelected(host, _ => null).IsAllowed
+            : GetSelectedLink(host) is { } selected && Remove(host, selected).IsAllowed;
 }

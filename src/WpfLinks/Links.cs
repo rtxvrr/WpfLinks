@@ -122,9 +122,7 @@ public static partial class Links
             host.Loaded -= Attach;
             host.Unloaded -= Detach;
             Detach(host, null);
-            if (GetSelectedLink(host) is { } selected &&
-                (args.NewValue is not ObservableCollection<Link> next || !next.Any(x => ReferenceEquals(x, selected))))
-                Links.UpdateSelection(host, null);
+            RebindSelection(host, args.NewValue as ObservableCollection<Link>);
         }
 
         if (args.NewValue != null)

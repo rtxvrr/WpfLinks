@@ -109,6 +109,15 @@ internal sealed partial class LinkSession : IDisposable
             Cancel();
     }
 
+    internal LinkHierarchy Hierarchy
+    {
+        get
+        {
+            overlay.EnsureFresh();
+            return overlay.Hierarchy;
+        }
+    }
+
     internal void Synchronize() => overlay.EnsureFresh();
 
     internal BundleLinks Members(Link link) => overlay.Members(link);
@@ -139,17 +148,22 @@ internal sealed partial class LinkSession : IDisposable
     {
         if (e.Action == NotifyCollectionChangedAction.Reset)
             Cancel();
-        ModelChanged();
-        if (e.Action != NotifyCollectionChangedAction.Add)
-            CheckSelection();
+        if (e.Action != NotifyCollectionChangedAction.Replace || draft != null ||
+            e.OldItems is not { Count: 1 } || e.NewItems is not { Count: 1 } ||
+            e.OldItems[0] is not Link previous || e.NewItems[0] is not Link next ||
+            !overlay.Replace(e.NewStartingIndex, previous, next))
+            ModelChanged();
+        if (e.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace
+            or NotifyCollectionChangedAction.Reset)
+        {
+            var selected = Links.GetSelectedLinks(host);
+            if (selected.Count > 0 && (e.OldItems == null ||
+                e.OldItems.Cast<Link>().Any(old => selected.Any(x => ReferenceEquals(x, old)))))
+                Links.RebindSelection(host, links, e.Action != NotifyCollectionChangedAction.Remove);
+        }
     }
 
-    private void CheckSelection()
-    {
-        if (Links.GetSelectedLink(host) is { } selected
-            && !links.Any(link => ReferenceEquals(link, selected)))
-            Links.UpdateSelection(host, null);
-    }
+    private void CheckSelection() => Links.RebindSelection(host, links);
 
     private void HostKeyDown(object sender, KeyEventArgs e)
     {
@@ -212,7 +226,9 @@ internal sealed partial class LinkSession : IDisposable
                 return;
             }
         }
-        if (e.ChangedButton == MouseButton.Left && Keyboard.Modifiers == ModifierKeys.None && SelectAt(point))
+        bool toggle = Keyboard.Modifiers == ModifierKeys.Control && Links.GetIsMultiSelectionEnabled(host);
+        if (e.ChangedButton == MouseButton.Left && (Keyboard.Modifiers == ModifierKeys.None || toggle)
+            && SelectAt(point, toggle))
         {
             if (host.Focusable)
                 host.Focus();
@@ -231,11 +247,18 @@ internal sealed partial class LinkSession : IDisposable
     internal bool CanStartHandle(Point point) => new Rect(host.RenderSize).Contains(point) &&
         Hit(point) == null && IsGap(point);
 
-    internal bool SelectAt(Point point)
+    internal bool SelectAt(Point point, bool toggle = false)
     {
         if (!Links.GetIsSelectionEnabled(host))
             return false;
         var link = HitLink(point);
+        if (toggle)
+        {
+            if (link == null)
+                return false;
+            Links.ToggleSelection(host, link);
+            return true;
+        }
         if (Links.GetInspectCommand(host) is { } inspect && CanStartHandle(point) &&
             overlay.PickPort(point, null) == null)
         {
@@ -249,7 +272,7 @@ internal sealed partial class LinkSession : IDisposable
             }
         }
         if (link != null || (new Rect(host.RenderSize).Contains(point) && Hit(point) == null && IsGap(point)))
-            Links.UpdateSelection(host, link);
+            Links.SetSelection(host, link == null ? [] : [link]);
         return link != null;
     }
 

@@ -23,6 +23,7 @@ public sealed class LinkSource<T> : ObservableCollection<Link>, IDisposable, ILi
     }
 
     private readonly Dictionary<T, int> observed = new(new Identity());
+    private Dictionary<T, List<int>>? positions;
     private readonly Func<T, Link> project;
     private readonly Func<Link, T?, T>? convert;
     private ObservableCollection<T>? source;
@@ -104,9 +105,36 @@ public sealed class LinkSource<T> : ObservableCollection<Link>, IDisposable, ILi
         if (source == null || sender is not T item || !observed.ContainsKey(item))
             return;
         var mapped = Read(item);
-        for (int i = 0; i < source.Count; i++)
-            if (ReferenceEquals(item, source[i]) && this[i] != mapped)
-                base.SetItem(i, mapped with { });
+        // A subscriber can move or remove records during a Replace notification.
+        // Restart against the new positions, skipping occurrences already updated.
+        while (source != null && observed.ContainsKey(item))
+        {
+            var index = positions ??= BuildPositions();
+            foreach (int i in index[item])
+            {
+                if (this[i] != mapped)
+                    base.SetItem(i, mapped with { });
+                if (!ReferenceEquals(index, positions))
+                    break;
+            }
+            if (ReferenceEquals(index, positions))
+                return;
+        }
+    }
+
+    private Dictionary<T, List<int>> BuildPositions()
+    {
+        var index = new Dictionary<T, List<int>>(observed.Count, observed.Comparer);
+        for (int i = 0; i < Records.Count; i++)
+        {
+            var record = Records[i];
+            if (record is not INotifyPropertyChanged)
+                continue;
+            if (!index.TryGetValue(record, out var matches))
+                index.Add(record, matches = []);
+            matches.Add(i);
+        }
+        return index;
     }
 
     private void ClearObservers()
@@ -114,6 +142,7 @@ public sealed class LinkSource<T> : ObservableCollection<Link>, IDisposable, ILi
         foreach (var item in observed.Keys)
             ((INotifyPropertyChanged)item).PropertyChanged -= RecordChanged;
         observed.Clear();
+        positions = null;
     }
 
     private void Reset(IEnumerable<Link> snapshot)
@@ -134,6 +163,8 @@ public sealed class LinkSource<T> : ObservableCollection<Link>, IDisposable, ILi
     {
         if (source == null || !ReferenceEquals(sender, source))
             return;
+        // Rebuild only if another record changes after a structural edit.
+        positions = null;
         int from = e.OldStartingIndex, to = e.NewStartingIndex;
         switch (e.Action)
         {

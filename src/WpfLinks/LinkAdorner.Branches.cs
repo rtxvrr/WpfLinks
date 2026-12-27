@@ -103,7 +103,7 @@ internal sealed partial class LinkAdorner
             }
             SetTrunkEmphasis(trunk);
             bool preview = trunk.Owners.Contains(previewIndex);
-            bool active = preview || trunk.Owners.Contains(highlighted);
+            bool active = preview || trunk.Owners.Any(IsSelected);
             var brush = active ? Links.GetSelectionStroke(host) : Links.GetStroke(host);
             var label = LabelStyle.For(trunk.CountStyle, active, PixelsPerDip(), paper, ink);
             drawing.Draw(trunk.Route, ink ?? brush, Links.GetThickness(host) + (preview ? 4 : active ? 2 : 0),

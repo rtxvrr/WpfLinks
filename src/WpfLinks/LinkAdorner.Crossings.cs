@@ -95,7 +95,7 @@ internal sealed partial class LinkAdorner
         int comparisons = 0;
         foreach (var index in paintOrder)
         {
-            if (index == highlighted || index == previewIndex)
+            if (IsSelected(index) || index == previewIndex)
                 continue;
             var other = lines[index];
             if (!activeBounds.IntersectsWith(other.Centerline!.Bounds))

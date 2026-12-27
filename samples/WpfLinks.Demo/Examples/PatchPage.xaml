@@ -1,0 +1,126 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="WpfLinks.Demo.PatchPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks">
+    <UserControl.Resources>
+        <Style x:Key="Chip" TargetType="Button">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#B4C4D8" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Tile" CornerRadius="7" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tile" Property="Opacity" Value=".75" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="White" />
+                                <Setter TargetName="Tile" Property="BorderThickness" Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#A3B5C9" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <DataTemplate x:Key="Channel">
+            <Grid Width="237" Height="73">
+                <Border Background="#1B283D" BorderThickness="1" BorderBrush="#354860" CornerRadius="12"
+                        SnapsToDevicePixels="True">
+                    <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                        <Border Background="{Binding Tint}" Width="41" Height="41" CornerRadius="10">
+                            <Grid Width="24" Height="24">
+                                <Path Stroke="{Binding Color}" Data="{Binding Icon}" StrokeThickness="1.85"
+                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="17" Foreground="#F6F9FF" />
+                            <TextBlock Text="{Binding Detail}" Foreground="#ADBED4" FontSize="13" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Viewbox Stretch="Uniform">
+        <Grid x:Name="PanelRoot" Width="920" Height="500" Background="#0F1828" TextOptions.TextFormattingMode="Display"
+              TextElement.Foreground="#F4F7FF" TextElement.FontSize="15" TextElement.FontFamily="Segoe UI">
+            <Border VerticalAlignment="Top" Height="79" Background="#141F31" BorderBrush="#2C3B50" BorderThickness="0,0,0,1">
+                <DockPanel Margin="34,0">
+                    <Border Background="#66E5CE" CornerRadius="10" Height="39" Width="39">
+                        <Path Margin="7" Stroke="#102138" StrokeThickness="2.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M2,7 H7 C14,7 11,18 18,18 H23 M2,18 H7 C14,18 11,7 18,7 H23" />
+                    </Border>
+                    <TextBlock Text="WpfLinks" FontSize="24" FontWeight="SemiBold" Margin="13,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="/" Foreground="#526581" FontSize="23" Margin="15,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Patch bay" FontSize="19" Foreground="#BFCEE1" VerticalAlignment="Center" />
+                    <Border Background="#0B1423" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="Curve" Style="{StaticResource Chip}" Click="Choose" Content="Bézier" />
+                            <Button x:Name="Steps" Style="{StaticResource Chip}" Click="Choose" Content="Steps" />
+                            <Button x:Name="Wave" Style="{StaticResource Chip}" Click="Choose" Content="Wave" />
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+            </Border>
+            <Grid Margin="0,79,0,68">
+                <Grid.Background>
+                    <DrawingBrush TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute"
+                                  Viewbox="0,0,20,20" ViewboxUnits="Absolute">
+                        <DrawingBrush.Drawing>
+                            <GeometryDrawing Brush="#334258">
+                                <GeometryDrawing.Geometry><EllipseGeometry Center="10,10" RadiusX="0.9" RadiusY="0.9" /></GeometryDrawing.Geometry>
+                            </GeometryDrawing>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Grid.Background>
+                <TextBlock Text="INPUTS" Style="{StaticResource Section}" Margin="38,23,0,0" />
+                <TextBlock Text="OUTPUTS" Style="{StaticResource Section}" Margin="645,23,0,0" />
+                <AdornerDecorator>
+                    <Grid x:Name="Host" Background="Transparent" Focusable="True" AutomationProperties.Name="Patch connections" wl:Links.AllowElementDrag="True"
+                          wl:Links.Modifiers="{x:Static ModifierKeys.None}" wl:Links.IsSelectionEnabled="True" wl:Links.Stroke="#FFAF67"
+                          wl:Links.SelectionStroke="#FDFAEE" wl:Links.Thickness="3.6" wl:Links.Curvature=".49">
+                        <StackPanel x:Name="Inputs" Margin="38,54,0,0" HorizontalAlignment="Left" />
+                        <StackPanel x:Name="Outputs" Margin="0,54,38,0" HorizontalAlignment="Right" />
+                        <ContentControl x:Name="Group" HorizontalAlignment="Left" Margin="38,146,0,0"
+                                        VerticalAlignment="Top" Visibility="Collapsed" />
+                        <Border x:Name="Tip" HorizontalAlignment="Left" VerticalAlignment="Top" Width="2" Height="2">
+                            <Border.RenderTransform><TranslateTransform x:Name="TipPosition" /></Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                </AdornerDecorator>
+            </Grid>
+            <Border VerticalAlignment="Bottom" Background="#141F31" Height="68" BorderBrush="#2C3B50" BorderThickness="0,1,0,0">
+                <DockPanel Margin="34,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Chip}" Click="Reset" Content="Reset" VerticalAlignment="Center" />
+                    <Button x:Name="Fold" DockPanel.Dock="Right" Style="{StaticResource Chip}" Click="Collapse"
+                            Content="Group inputs" Background="#263650" Foreground="White" VerticalAlignment="Center" />
+                    <Ellipse Width="8" Height="8" Fill="#66E5CE" Margin="3,0,10,0" />
+                    <TextBlock x:Name="Count" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="Drag to connect   ·   Click a line to select" Margin="22,0,0,0"
+                               Foreground="#B4C4D8" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Grid x:Name="Pointer" IsHitTestVisible="False" Visibility="Collapsed" Width="60" Height="60"
+                  HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Grid.RenderTransform><TranslateTransform x:Name="CursorPosition" /></Grid.RenderTransform>
+                <Ellipse x:Name="Ripple" Stroke="#FDFAEE" StrokeThickness="2.2" />
+                <Path Fill="White" Stroke="#0A1322" StrokeThickness="1.7" StrokeLineJoin="Round"
+                      Data="M30,30 L31,52 37,47 42,56 47,53 42,44 50,43 Z" />
+            </Grid>
+        </Grid>
+    </Viewbox>
+</UserControl>

@@ -32,7 +32,7 @@ dotnet test --solution WpfLinks.slnx -c Release --no-build
 dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
 dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
-Get-FileHash artifacts/WpfLinks.0.2.0.nupkg
+Get-FileHash artifacts/WpfLinks.1.0.0.nupkg
 ./eng/Verify-Package.ps1
 ./eng/Test-Consumers.ps1
 ```
