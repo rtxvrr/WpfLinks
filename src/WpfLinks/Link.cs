@@ -8,6 +8,12 @@ namespace WpfLinks;
 /// <param name="Target">The ID where the gesture ended.</param>
 public sealed record Link(string Source, string Target)
 {
+    /// <summary>Optional application ID for distinguishing and persisting parallel connections.</summary>
+    public string? Id { get; init; }
+
+    /// <summary>Returns a copy with the supplied application ID.</summary>
+    public Link WithId(string? id) => this with { Id = id };
+
     /// <summary>The source port ID, or null for automatic edge attachment.</summary>
     public string? SourcePort { get; init; }
 
@@ -35,14 +41,14 @@ public sealed record Link(string Source, string Target)
     // The synthesized class record comparison calls Type.op_Equality, added in CLR 4.
     /// <inheritdoc />
     public bool Equals(Link? other) => other is not null &&
-        Source == other.Source && Target == other.Target &&
+        Id == other.Id && Source == other.Source && Target == other.Target &&
         SourcePort == other.SourcePort && TargetPort == other.TargetPort &&
         Nullable.Equals(Color, other.Color) && Nullable.Equals(Thickness, other.Thickness) &&
         Shape == other.Shape;
 
     /// <inheritdoc />
     public override int GetHashCode() => unchecked(
-        ((Source?.GetHashCode() ?? 0) * 397 ^ (Target?.GetHashCode() ?? 0)) * 397 ^
+        (Id?.GetHashCode() ?? 0) ^ ((Source?.GetHashCode() ?? 0) * 397 ^ (Target?.GetHashCode() ?? 0)) * 397 ^
         (SourcePort?.GetHashCode() ?? 0) * 31 ^ (TargetPort?.GetHashCode() ?? 0));
 #endif
 }

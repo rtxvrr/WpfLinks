@@ -73,9 +73,9 @@ public partial class WindowTests
         Assert.Equal("bottom", session.Pick(new Point(78, 80))?.PortId);
         Assert.Equal("in", session.Pick(new Point(210, 100))?.PortId);
 
-        LinkSession.Connect(links, "node", "other", "top", "in");
-        LinkSession.Connect(links, "node", "other", "bottom", "in");
-        LinkSession.Connect(links, "other", "node", "in", "top");
+        Assert.True(Links.Create(host, new Link("node", "other").WithPorts("top", "in")).IsAllowed);
+        Assert.True(Links.Create(host, new Link("node", "other").WithPorts("bottom", "in")).IsAllowed);
+        Assert.False(Links.Create(host, new Link("other", "node").WithPorts("in", "top")).IsAllowed);
         Assert.Equal(2, links.Count);
         DrainDispatcher();
         Assert.Equal(new Point(80, 40), overlay.RouteAt(0)?.Start);

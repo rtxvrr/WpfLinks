@@ -60,6 +60,7 @@ internal static class DemoCheck
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                 Require(Lines().Length < 3, "The viewport should hide scrolled-out endpoints.");
                 window.Close();
+                HistoryCheck.Run();
                 await CheckExplorer();
                 await CheckStress();
                 Application.Current.Shutdown(0);
@@ -125,7 +126,63 @@ internal static class DemoCheck
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(demo.Connections.Count == 3 && !demo.Connections.Contains(original),
             "Delete removed the wrong connection.");
+        demo.UndoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(demo.Connections.Count == 4 && ReferenceEquals(demo.Connections[0], original),
+            "Undo did not restore the original instance.");
+        demo.RedoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(demo.Connections.Count == 3 && !demo.Connections.Contains(original),
+            "Redo did not replay the deletion.");
         demo.Close();
+    }
+
+    private static async Task CheckEdits(ExplorerWindow demo)
+    {
+        var host = demo.Surface;
+        var initial = demo.Connections.ToArray();
+        var link = initial[0];
+        var reverse = new Link(link.Target, link.Source).WithPorts(link.TargetPort, link.SourcePort);
+        Require(Links.GetCreateCommand(host) == demo.History && Links.GetReconnectCommand(host) == demo.History &&
+            Links.GetDeleteCommand(host) == demo.History, "The editor did not bind its commands.");
+        demo.DirectionPicker.SelectedIndex = 1;
+        Require(Links.Create(host, reverse).Code == "duplicate", "A reverse pair bypassed undirected mode.");
+        demo.PairPicker.SelectedIndex = 1;
+        Require(Links.Create(host, reverse).IsAllowed, "Directed mode rejected a reverse pair.");
+        demo.PairPicker.SelectedIndex = 2;
+        var parallel = reverse.WithId("probe");
+        Require(Links.Create(host, parallel).IsAllowed && ReferenceEquals(Links.GetSelectedLink(host), parallel),
+            "The parallel connection lost its identity.");
+        demo.LockToggle.IsChecked = true;
+        Require(!Links.DeleteSelected(host), "The locked editor deleted a connection.");
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Require(demo.ErrorLabel.IsVisible && demo.ErrorLabel.Text.Length > 0, "The refusal was not displayed.");
+        demo.LockToggle.IsChecked = false;
+        demo.ConflictToggle.IsChecked = true;
+        Require(!Links.DeleteSelected(host) && Links.GetLastResult(host)?.Code == "version-conflict",
+            "The simulated conflict did not cancel deletion.");
+        Require(Links.DeleteSelected(host) && ReferenceEquals(demo.Connections[^1], reverse),
+            "Deleting a parallel connection removed a neighbor.");
+        for (int i = 0; i < 3; i++)
+            demo.UndoButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        demo.PairPicker.SelectedIndex = 0;
+        demo.DirectionPicker.SelectedIndex = 2;
+        var incompatible = new Link("Feed 1", "Output 2").WithPorts("Out", "In");
+        demo.PairPicker.SelectedIndex = 2;
+        Require(Links.Create(host, incompatible).Code == "type", "Odd and even ports were matched.");
+        demo.DirectionPicker.SelectedIndex = 0;
+        demo.CapacityPicker.SelectedIndex = 1;
+        var single = initial.First(candidate => initial.Count(item => item.Target == candidate.Target) == 1);
+        var replacement = single with { Source = "Feed 2500" };
+        Require(Links.Create(host, replacement).Code == "capacity", "A full port accepted an extra connection.");
+        demo.CapacityPicker.SelectedIndex = 2;
+        Require(Links.Create(host, replacement).IsAllowed && demo.Connections.Count == initial.Length,
+            "Replacing the current occupant should keep the count.");
+        demo.History.Undo();
+        Require(initial.SequenceEqual(demo.Connections, ReferenceEqualityComparer.Instance),
+            "Undo did not restore the original ordering.");
+        demo.PairPicker.SelectedIndex = demo.CapacityPicker.SelectedIndex = 0;
+        demo.History.Clear();
+        demo.RoutePicker.SelectedIndex = 0;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
     }
 
     private static async Task CheckStress()
@@ -156,6 +213,7 @@ internal static class DemoCheck
             "Expected 2,500 rows and 100 headers per side.");
         Require(demo.Connections.Count == 200 && demo.Connections.Distinct().Count() == 200,
             "Expected 200 unique pairs.");
+        await CheckEdits(demo);
         Require(demo.ConnectionFilter(new Link("Rack 1", "Hub 1")) &&
             !demo.ConnectionFilter(new Link("Hub 1", "Rack 1")), "Group direction check failed.");
         Require(Links.GetShowOffscreenLinks(host) && Links.GetAllowElementDrag(host) &&

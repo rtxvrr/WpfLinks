@@ -116,14 +116,15 @@ public partial class WindowTests(ITestOutputHelper output)
         decorator.Child = host;
         DrainDispatcher();
         var links = new ObservableCollection<Link>();
-        using var session = new LinkSession(host, links, decorator.AdornerLayer);
+        Links.SetConnections(host, links);
+        var session = Assert.IsType<LinkSession>(Links.Session(host));
         var point = new Point(210, 50);
         Assert.Same(target, session.Hit(point));
         Assert.True(session.Begin(source, point));
         session.Complete(session.Hit(point));
         Assert.Equal(new Link("a", "b"), Assert.Single(links));
-        LinkSession.Connect(links, "b", "a");
-        LinkSession.Connect(links, "a", "a");
+        Assert.False(Links.Create(host, new Link("b", "a")).IsAllowed);
+        Assert.False(Links.Create(host, new Link("a", "a")).IsAllowed);
         Assert.Single(links);
         Links.SetId(lower, "b");
         links.Clear();

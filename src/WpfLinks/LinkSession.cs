@@ -347,22 +347,12 @@ internal sealed class LinkSession : IDisposable
             || !overlay.PortExists(from, fromPort) || !overlay.PortExists(to, targetPort))
             return;
 
-        var proposal = new Link(from, to) { SourcePort = fromPort, TargetPort = targetPort };
-        if (Links.GetConnectionFilter(host)?.Invoke(proposal) != false && !disposed)
-            Connect(links, from, to, fromPort, targetPort);
-    }
-
-    internal static void Connect(ObservableCollection<Link> links, string from, string to,
-        string? fromPort = null, string? toPort = null)
-    {
-        if (Compatibility.IsBlank(from) || Compatibility.IsBlank(to) || from == to)
-            return;
-
-        foreach (var link in links)
-            if (link != null && ((link.Source == from && link.Target == to && link.SourcePort == fromPort && link.TargetPort == toPort)
-                || (link.Source == to && link.Target == from && link.SourcePort == toPort && link.TargetPort == fromPort)))
-                return;
-        links.Add(new Link(from, to) { SourcePort = fromPort, TargetPort = toPort });
+        var proposal = new Link(from, to)
+        {
+            SourcePort = fromPort, TargetPort = targetPort, Id = Links.GetNewLinkId(host)?.Invoke()
+        };
+        if (!disposed)
+            Links.Create(host, proposal);
     }
 
     // Mouse capture redirects OriginalSource. Ask the root which control is actually on top.

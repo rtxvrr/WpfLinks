@@ -71,6 +71,7 @@ public partial class ExplorerWindow
 
     private void Generate(bool dense)
     {
+        Links.ClearResult(Surface);
         var links = StressData.Generate(Sources, Destinations, ++seed, dense);
         Connections.Clear();
         foreach (var link in links)
@@ -106,7 +107,7 @@ public partial class ExplorerWindow
         for (int i = 0; i < bundle.Count; i++)
             if (ReferenceEquals(bundle[i], current))
             {
-                RoutePicker.SelectedItem = bundle[(i + 1) % bundle.Count];
+                SelectLink(bundle[(i + 1) % bundle.Count]);
                 return;
             }
     }

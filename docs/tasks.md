@@ -46,3 +46,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 038 | Track the staged implementation plan | 0.2.0 | Map all 48 proposals to dependencies, acceptance checks and measured outcomes, including the outstanding physical input matrix. |
 | 039 | Check the drag guide independently | 0.2.0 | Verify named preview anchors and cancellation without assuming a preview occupies a connection slot. |
 | 040 | Pin the stable client source commit | 0.2.0 | Build the compatibility fixture from the exact stable revision even in a clone with no release tags. |
+| 041 | Route link edits through commands | 0.2.0 | Validate links, enforce optional direction and capacity rules, and let the demo own edits through undoable commands. |

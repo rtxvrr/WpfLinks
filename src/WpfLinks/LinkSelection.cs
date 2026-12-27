@@ -96,20 +96,7 @@ public static partial class Links
     public static Link? HitTest(FrameworkElement host, Point point) =>
         Session(host)?.HitLink(point);
 
-    /// <summary>Removes the selected instance from the bound collection. Returns false if it is absent.</summary>
-    public static bool DeleteSelected(FrameworkElement host)
-    {
-        if (GetSelectedLink(host) is not { } selected || GetConnections(host) is not { } links)
-            return false;
-        for (int i = 0; i < links.Count; i++)
-        {
-            if (!ReferenceEquals(links[i], selected))
-                continue;
-            links.RemoveAt(i);
-            if (ReferenceEquals(GetSelectedLink(host), selected))
-                Links.UpdateSelection(host, null);
-            return true;
-        }
-        return false;
-    }
+    /// <summary>Requests deletion of the selected instance. Returns true if the edit was accepted.</summary>
+    public static bool DeleteSelected(FrameworkElement host) =>
+        GetSelectedLink(host) is { } selected && Remove(host, selected).IsAllowed;
 }

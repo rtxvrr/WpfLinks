@@ -66,7 +66,9 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
         InitializeComponent();
         if (stress)
             EnableStressMode();
+        History = new EditHistory(Connections, SelectLink);
         DataContext = this;
+        ConfigureEdits();
         RoutePicker.SelectionChanged += (_, _) => QueueBundleUpdate();
         BundleToggle.Checked += (_, _) => QueueBundleUpdate();
         BundleToggle.Unchecked += (_, _) => QueueBundleUpdate();
@@ -75,7 +77,8 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
     }
 
     public Predicate<Link> ConnectionFilter => link =>
-        inputs.Contains(link.Source) && outputs.Contains(link.Target);
+        inputs.Contains(link.Source) && outputs.Contains(link.Target) ||
+        DirectionPicker.SelectedIndex == 1 && outputs.Contains(link.Source) && inputs.Contains(link.Target);
 
     private void Register(Group group, HashSet<string> endpoints)
     {
@@ -103,14 +106,17 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
         Reveal(link.Target);
         Dispatcher.InvokeAsync(() =>
         {
+            bool forward = inputs.Contains(link.Source);
+            var input = forward ? link.Source : link.Target;
+            var output = forward ? link.Target : link.Source;
             if (left != null && right != null)
             {
-                left.Show(link.Source);
-                right.Show(link.Target);
+                left.Show(input);
+                right.Show(output);
                 return;
             }
-            BringIntoView(SourceList, link.Source);
-            BringIntoView(DestinationList, link.Target);
+            BringIntoView(SourceList, input);
+            BringIntoView(DestinationList, output);
         }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 

@@ -10,6 +10,17 @@ namespace WpfLinks;
 /// <summary>Attached properties for connecting controls inside a shared visual ancestor.</summary>
 public static partial class Links
 {
+    /// <summary>Identifies the optional ID factory for new user-created links.</summary>
+    public static readonly DependencyProperty NewLinkIdProperty = DependencyProperty.RegisterAttached(
+        "NewLinkId", typeof(Func<string>), typeof(Links), new PropertyMetadata(null));
+
+    /// <summary>Gets the factory used when submitting a new link from a gesture.</summary>
+    public static Func<string>? GetNewLinkId(FrameworkElement host) =>
+        (Func<string>?)host.GetValue(NewLinkIdProperty);
+
+    /// <summary>Sets the factory. A rejected proposal may consume an ID. Reconnecting keeps the original ID.</summary>
+    public static void SetNewLinkId(FrameworkElement host, Func<string>? value) =>
+        host.SetValue(NewLinkIdProperty, value);
 
     /// <summary>Identifies the <see cref="GetParents"/> attached property.</summary>
     public static readonly DependencyProperty ParentsProperty = DependencyProperty.RegisterAttached(
