@@ -8,6 +8,7 @@
         WindowStartupLocation="CenterScreen" Background="#F3F6FA" Foreground="#1F334C"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleIf" />
         <SolidColorBrush x:Key="Blue" Color="#2564C0" />
         <SolidColorBrush x:Key="Teal" Color="#008374" />
         <SolidColorBrush x:Key="Plum" Color="#8C459E" />
@@ -403,116 +404,190 @@
         </DockPanel>
         <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="4" Margin="14,10,0,0" Background="White"
                 BorderBrush="#D4DFEB" BorderThickness="1" CornerRadius="10">
-            <ScrollViewer Padding="14,12" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel>
-                    <StackPanel.Resources>
-                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-                            <Setter Property="Margin" Value="0,5" />
+            <DockPanel>
+                <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="9,9,9,2">
+                    <UniformGrid.Resources>
+                        <Style TargetType="RadioButton">
+                            <Setter Property="Foreground" Value="#36506C" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="Pill" Padding="4,7" Margin="1,0" Background="Transparent" CornerRadius="5"
+                                                BorderThickness="1" BorderBrush="Transparent">
+                                            <ContentPresenter HorizontalAlignment="Center" RecognizesAccessKey="True" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Pill" Property="Background" Value="#EFF5FA" />
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Pill" Property="Background" Value="#DCEAFD" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Pill" Property="BorderBrush" Value="#1B61BC" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
                         </Style>
-                    </StackPanel.Resources>
-                    <TextBlock Text="Editing" FontSize="18" FontWeight="SemiBold" />
-                    <CheckBox x:Name="TwoStepToggle" Content="Two clicks" IsChecked="False"
-                              ToolTip="Click a source port, scroll if needed, then click a destination port." />
-                    <CheckBox x:Name="ReconnectToggle" Content="Reconnect handles" IsChecked="True"
-                              ToolTip="Select a line and drag either handle to a different port." />
-                    <CheckBox x:Name="HintToggle" Content="Target hints" IsChecked="True"
-                              ToolTip="Highlight available ports and show why a target is unavailable." />
-                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-                                <Setter Property="Text" Value="Drag an orange handle to move one end. Esc cancels." />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsChecked, ElementName=ReconnectToggle}" Value="False">
-                                        <Setter Property="Text" Value="Drag between ports. Esc cancels." />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsChecked, ElementName=TwoStepToggle}" Value="True">
-                                        <Setter Property="Text" Value="Click a port, scroll, then click another port. Esc cancels." />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <StackPanel Margin="0,6,0,0">
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ElementName=Surface, Path=(wl:Links.PendingSource)}" Value="{x:Null}">
+                    </UniformGrid.Resources>
+                    <RadioButton x:Name="EditTab" GroupName="Sidebar" IsChecked="True" Content="Edit" />
+                    <RadioButton x:Name="FindTab" GroupName="Sidebar" Content="Find" />
+                </UniformGrid>
+                <Grid>
+                    <DockPanel Margin="12,10" Visibility="{Binding IsChecked, ElementName=FindTab, Converter={StaticResource VisibleIf}}">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock Text="Search connections" Style="{StaticResource Caption}" />
+                            <TextBox x:Name="SearchBox" Padding="7,5" Margin="0,6,0,0" AutomationProperties.Name="Name, ID, port or group" />
+                            <ComboBox x:Name="SearchSide" SelectedIndex="0" AutomationProperties.Name="Search direction">
+                                <ComboBoxItem Content="Either end" />
+                                <ComboBoxItem Content="Source only" />
+                                <ComboBoxItem Content="Destination only" />
+                            </ComboBox>
+                            <TextBlock x:Name="Matches" Style="{StaticResource Caption}" Margin="0,8" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <Button Content="Show both ends" x:Name="RevealResult" Margin="0,8,0,0" Click="RevealResult_Click" />
+                            <TextBlock Text="Search the ID, port or group. Try “камера” in Studio or “Rack 1” in the load test."
+                                       Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ListBox x:Name="Results" BorderBrush="#D4DFEB" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.CanContentScroll="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                 AutomationProperties.Name="Matching connections" MouseDoubleClick="RevealResult_Click"
+                                 PreviewKeyDown="ResultKey">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="6,7" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}" />
+                                    <Setter Property="ToolTip" Value="{Binding Spoken}" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding From}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding To}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                    <ScrollViewer Padding="14,8" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding IsChecked, ElementName=EditTab, Converter={StaticResource VisibleIf}}">
+                        <StackPanel>
+                            <StackPanel.Resources>
+                                <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                    <Setter Property="Margin" Value="0,5" />
+                                </Style>
+                            </StackPanel.Resources>
+                            <CheckBox x:Name="TwoStepToggle" Content="Two clicks" IsChecked="False"
+                                      ToolTip="Click a source port, scroll if needed, then click a destination port." />
+                            <CheckBox x:Name="ReconnectToggle" Content="Reconnect handles" IsChecked="True"
+                                      ToolTip="Select a line and drag either handle to a different port." />
+                            <CheckBox x:Name="HintToggle" Content="Target hints" IsChecked="True"
+                                      ToolTip="Highlight available ports and show why a target is unavailable." />
+                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                        <Setter Property="Text" Value="Drag an orange handle to move one end. Esc cancels." />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=ReconnectToggle}" Value="False">
+                                                <Setter Property="Text" Value="Drag between ports. Esc cancels." />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=TwoStepToggle}" Value="True">
+                                                <Setter Property="Text" Value="Click a port, scroll, then click another port. Esc cancels." />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel Margin="0,6,0,0">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=Surface, Path=(wl:Links.PendingSource)}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock x:Name="PendingLabel" Foreground="#184C87" FontWeight="SemiBold"
+                                           TextWrapping="Wrap">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="From {0} · {1}">
+                                            <Binding ElementName="Surface" Path="(wl:Links.PendingSource)" />
+                                            <Binding ElementName="Surface" Path="(wl:Links.PendingPort)" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <Button x:Name="CancelEditButton" Content="Cancel edit" Margin="0,6,0,0" Click="CancelEdit_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="HintLabel" Foreground="#A53441" FontSize="12" TextWrapping="Wrap"
+                                       Text="{Binding ElementName=Surface, Path=(wl:Links.TargetHint).Message}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <TextBlock x:Name="PendingLabel" Foreground="#184C87" FontWeight="SemiBold"
-                                   TextWrapping="Wrap">
-                            <TextBlock.Text>
-                                <MultiBinding StringFormat="From {0} · {1}">
-                                    <Binding ElementName="Surface" Path="(wl:Links.PendingSource)" />
-                                    <Binding ElementName="Surface" Path="(wl:Links.PendingPort)" />
-                                </MultiBinding>
-                            </TextBlock.Text>
-                        </TextBlock>
-                        <Button x:Name="CancelEditButton" Content="Cancel edit" Margin="0,6,0,0" Click="CancelEdit_Click" />
-                    </StackPanel>
-                    <TextBlock x:Name="HintLabel" Foreground="#A53441" FontSize="12" TextWrapping="Wrap"
-                               Text="{Binding ElementName=Surface, Path=(wl:Links.TargetHint).Message}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ElementName=Surface, Path=(wl:Links.TargetHint).IsAllowed}" Value="False">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Setter Property="Margin" Value="0,6,0,0" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <UniformGrid x:Name="JumpTools" Columns="2" Visibility="Collapsed" Margin="0,8,0,0">
-                        <Button x:Name="JumpEndButton" Content="Last rows" Margin="0,0,4,0" Padding="4,6"
-                                ToolTip="Show Feed 2500 and Output 2500 in the two columns." Click="JumpEnd_Click" />
-                        <Button x:Name="JumpTopButton" Content="Top" Margin="4,0,0,0" Padding="4,6"
-                                ToolTip="Return both columns to the top." Click="JumpTop_Click" />
-                    </UniformGrid>
-                    <Separator Margin="0,10,0,0" />
-                    <TextBlock Text="Pair policy" Style="{StaticResource Caption}" Margin="0,10,0,0" />
-                    <ComboBox x:Name="PairPicker" SelectedIndex="0" AutomationProperties.Name="Pair policy"
-                              ToolTip="Directed permits reverse pairs. Parallel permits multiple links on the same pair of ports.">
-                        <ComboBoxItem Content="One per pair" />
-                        <ComboBoxItem Content="Directed" />
-                        <ComboBoxItem Content="Parallel" />
-                    </ComboBox>
-                    <TextBlock Text="Port direction" Style="{StaticResource Caption}" Margin="0,10,0,0" />
-                    <ComboBox x:Name="DirectionPicker" SelectedIndex="0" AutomationProperties.Name="Port direction">
-                        <ComboBoxItem Content="Left to right" />
-                        <ComboBoxItem Content="Both directions" />
-                        <ComboBoxItem Content="Match types" />
-                    </ComboBox>
-                    <TextBlock Text="Input capacity" Style="{StaticResource Caption}" Margin="0,10,0,0" />
-                    <ComboBox x:Name="CapacityPicker" SelectedIndex="0" AutomationProperties.Name="Input capacity"
-                              ToolTip="Applies to the right column. Existing links remain in place when the limit changes.">
-                        <ComboBoxItem Content="Unlimited" />
-                        <ComboBoxItem Content="One · reject if busy" />
-                        <ComboBoxItem Content="One · replace if busy" />
-                    </ComboBox>
-                    <TextBlock x:Name="RuleNote" FontSize="12" TextWrapping="Wrap" Foreground="#536982" Margin="0,8,0,0" />
-                    <Separator Margin="0,10,0,6" />
-                    <TextBlock Text="Validation" FontWeight="SemiBold" Margin="0,0,0,4" />
-                    <CheckBox x:Name="LockToggle" Content="Lock edits" IsChecked="{Binding History.IsLocked, Mode=TwoWay}" />
-                    <CheckBox x:Name="ConflictToggle" Content="Reject next edit"
-                              ToolTip="Simulate a version conflict after a valid proposal reaches final validation." />
-                    <Separator Margin="0,10,0,6" />
-                    <TextBlock Text="While dragging" FontWeight="SemiBold" Margin="0,0,0,4" />
-                    <CheckBox x:Name="AutoScrollToggle" Content="Scroll near edges" IsChecked="True"
-                              ToolTip="Hold the pointer near the top or bottom of a list. Move closer to scroll faster." />
-                    <CheckBox x:Name="ExpandToggle" Content="Open on hover" IsChecked="True"
-                              ToolTip="Hold over a closed group to reveal its rows. Esc restores the original groups." />
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,4"
-                               Text="{Binding Value, ElementName=DelaySlider, StringFormat='Open after {0:0} ms'}" />
-                    <Slider x:Name="DelaySlider" Minimum="100" Maximum="1500" Value="550" TickFrequency="50"
-                            IsSnapToTickEnabled="True" IsEnabled="{Binding IsChecked, ElementName=ExpandToggle}"
-                            AutomationProperties.Name="Hover delay in milliseconds" />
-                </StackPanel>
-            </ScrollViewer>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=Surface, Path=(wl:Links.TargetHint).IsAllowed}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Setter Property="Margin" Value="0,6,0,0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <UniformGrid x:Name="JumpTools" Columns="2" Visibility="Collapsed" Margin="0,8,0,0">
+                                <Button x:Name="JumpEndButton" Content="Last rows" Margin="0,0,4,0" Padding="4,6"
+                                        ToolTip="Show Feed 2500 and Output 2500 in the two columns." Click="JumpEnd_Click" />
+                                <Button x:Name="JumpTopButton" Content="Top" Margin="4,0,0,0" Padding="4,6"
+                                        ToolTip="Return both columns to the top." Click="JumpTop_Click" />
+                            </UniformGrid>
+                            <Separator Margin="0,10,0,0" />
+                            <TextBlock Text="Pair policy" Style="{StaticResource Caption}" Margin="0,10,0,0" />
+                            <ComboBox x:Name="PairPicker" SelectedIndex="0" AutomationProperties.Name="Pair policy"
+                                      ToolTip="Directed permits reverse pairs. Parallel permits multiple links on the same pair of ports.">
+                                <ComboBoxItem Content="One per pair" />
+                                <ComboBoxItem Content="Directed" />
+                                <ComboBoxItem Content="Parallel" />
+                            </ComboBox>
+                            <TextBlock Text="Port direction" Style="{StaticResource Caption}" Margin="0,10,0,0" />
+                            <ComboBox x:Name="DirectionPicker" SelectedIndex="0" AutomationProperties.Name="Port direction">
+                                <ComboBoxItem Content="Left to right" />
+                                <ComboBoxItem Content="Both directions" />
+                                <ComboBoxItem Content="Match types" />
+                            </ComboBox>
+                            <TextBlock Text="Input capacity" Style="{StaticResource Caption}" Margin="0,10,0,0" />
+                            <ComboBox x:Name="CapacityPicker" SelectedIndex="0" AutomationProperties.Name="Input capacity"
+                                      ToolTip="Applies to the right column. Existing links remain in place when the limit changes.">
+                                <ComboBoxItem Content="Unlimited" />
+                                <ComboBoxItem Content="One · reject if busy" />
+                                <ComboBoxItem Content="One · replace if busy" />
+                            </ComboBox>
+                            <TextBlock x:Name="RuleNote" FontSize="12" TextWrapping="Wrap" Foreground="#536982" Margin="0,8,0,0" />
+                            <Separator Margin="0,10,0,6" />
+                            <TextBlock Text="Validation" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <CheckBox x:Name="LockToggle" Content="Lock edits" IsChecked="{Binding History.IsLocked, Mode=TwoWay}" />
+                            <CheckBox x:Name="ConflictToggle" Content="Reject next edit"
+                                      ToolTip="Simulate a version conflict after a valid proposal reaches final validation." />
+                            <Separator Margin="0,10,0,6" />
+                            <TextBlock Text="While dragging" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <CheckBox x:Name="AutoScrollToggle" Content="Scroll near edges" IsChecked="True"
+                                      ToolTip="Hold the pointer near the top or bottom of a list. Move closer to scroll faster." />
+                            <CheckBox x:Name="ExpandToggle" Content="Open on hover" IsChecked="True"
+                                      ToolTip="Hold over a closed group to reveal its rows. Esc restores the original groups." />
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,4"
+                                       Text="{Binding Value, ElementName=DelaySlider, StringFormat='Open after {0:0} ms'}" />
+                            <Slider x:Name="DelaySlider" Minimum="100" Maximum="1500" Value="550" TickFrequency="50"
+                                    IsSnapToTickEnabled="True" IsEnabled="{Binding IsChecked, ElementName=ExpandToggle}"
+                                    AutomationProperties.Name="Hover delay in milliseconds" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
         </Border>
         <TextBlock Grid.Row="4" Padding="0,6" Background="#F3F6FA" Foreground="#184C87"
                    FontWeight="SemiBold" TextWrapping="Wrap" IsHitTestVisible="False"

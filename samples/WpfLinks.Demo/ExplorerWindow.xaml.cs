@@ -69,6 +69,7 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
         History = new EditHistory(Connections, SelectLink);
         DataContext = this;
         ConfigureEdits();
+        ConfigureSearch();
         RoutePicker.SelectionChanged += (_, _) => QueueBundleUpdate();
         BundleToggle.Checked += (_, _) => QueueBundleUpdate();
         BundleToggle.Unchecked += (_, _) => QueueBundleUpdate();

@@ -119,10 +119,22 @@ internal static partial class DemoCheck
         demo.RoutePicker.SelectedIndex = 0;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(ReferenceEquals(Links.GetSelectedLink(host), original), "Selection lost the original child.");
-        demo.ShowButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        demo.FindTab.IsChecked = true;
+        demo.SearchBox.Text = "камера Video Capture";
+        demo.SearchSide.SelectedIndex = 1;
+        await Idle();
+        Require(demo.Results.Items.Count == 1 && demo.Results.SelectedItem is ExplorerWindow.Match found &&
+            ReferenceEquals(found.Link, original) && found.Spoken.Contains("closed"), "The hidden camera was not searchable.");
+        demo.SearchSide.SelectedIndex = 2;
+        Require(demo.Results.Items.Count == 0, "A source-only label matched a destination.");
+        demo.SearchBox.Text = "предпросмотр";
+        Require(demo.Results.Items.Count == 1, "A localized target label did not match.");
+        demo.RevealResult.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-        Require(demo.Sources[0].IsExpanded && demo.Destinations[0].IsExpanded && !Bounds(0).IsEmpty,
+        Require(demo.Sources[0].IsExpanded && demo.Destinations[0].IsExpanded && !Bounds(0).IsEmpty &&
+            ReferenceEquals(demo.RoutePicker.SelectedItem, original),
             "Reveal did not restore both branches.");
+        demo.EditTab.IsChecked = true;
         demo.DeleteButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(demo.Connections.Count == 3 && !demo.Connections.Contains(original),
