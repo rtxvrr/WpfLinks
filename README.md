@@ -46,6 +46,12 @@ to work without a modifier. Press **Esc** during a drag to cancel.
   per side and collapses the lists. Turn off **Bundle group links** to
   see all 200 paths at once. **Next in bundle** selects individual records.
   **Delete** always removes one connection.
+- **Find** searches names, connection IDs, groups and ports. Click an edge
+  marker to reveal just the far end. Pick a selected curve again to list
+  overlapping records. **Focus** dims unrelated connections.
+- **Keys** connects and moves ports from the keyboard. See
+  [navigation and accessibility](docs/navigation.md) for shortcuts,
+  contrast settings and UI Automation support.
 - Choose a shape and run **Test scroll**. It scrolls both lists for ten
   seconds and reports WPF rendering intervals. Compare the same dataset
   with bundling enabled and disabled. See [measurements](docs/verification.md).

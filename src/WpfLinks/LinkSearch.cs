@@ -43,7 +43,7 @@ public sealed class LinkSearch
             var from = scope == LinkSearchScope.Target ? null : Describe(link.Source, link.SourcePort);
             var to = scope == LinkSearchScope.Source ? null : Describe(link.Target, link.TargetPort);
             foreach (var word in words)
-                if (!Contains(from, word) && !Contains(to, word))
+                if (!Contains(link.Id, word) && !Contains(from, word) && !Contains(to, word))
                     return false;
             return true;
         }

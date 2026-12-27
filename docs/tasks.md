@@ -61,3 +61,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 053 | Operate links from the keyboard | 0.2.0 | Choose visible ports, inspect a route, move either end and restore focus without intercepting editor keys. |
 | 054 | Expose routes to assistive technology | 0.2.0 | Name both ports and their collapsed ancestors and issue one UI Automation notification per rejected edit. |
 | 055 | Follow the system contrast palette | 0.2.0 | Distinguish selected, blocked and unavailable ports by shape and follow Windows colors and motion settings. |
+| 056 | Verify navigation on packaged clients | 0.2.0 | Exercise keyboard, inspection and contrast on legacy clients and document route lookup by connection ID. |

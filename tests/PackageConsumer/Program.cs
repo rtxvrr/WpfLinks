@@ -89,6 +89,22 @@ internal static class Program
             Require(Links.ChooseEndpoint(view, "target", "in") && model.Connections.Count == 1 &&
                 link.Equals(model.Connections[0]) && Links.GetPendingSource(view) == null, "Two-click creation");
             Require(Links.GetPath(view, model.Connections[0]).IsFrozen, "Read-only path geometry");
+            Links.SetHighContrast(view, true);
+            Links.SetFocusFilter(view, item => item.Source == "source");
+            Links.SetPreviewLink(view, model.Connections[0]);
+            Links.SetShape(view, LinkShape.Straight);
+            Links.Synchronize(view);
+            var choices = Links.InspectAt(view, new Point(160, 70));
+            Require(choices.Count == 1 && ReferenceEquals(choices[0].Link, model.Connections[0]) &&
+                !choices[0].RemoteSource.HasValue, "Inspect a highlighted link");
+            Links.SetPreviewLink(view, null);
+            Links.SetHighContrast(view, null);
+            Links.SetFocusFilter(view, null);
+            Require(Links.IsEndpointVisible(view, "source") && Links.GetKeyboardChoices(view).Count == 2 &&
+                Links.BeginKeyboardEdit(view, new LinkAddress("source", "out")) &&
+                Links.IsKeyboardEditing(view), "Keyboard source");
+            Links.CancelEdit(view);
+            Require(!Links.IsKeyboardEditing(view), "Cancel keyboard edit");
             var heights = new RowHeightIndex(5, 40);
             heights[1] = 100;
             Require(heights.Offset(2) == 140 && heights.Find(90) == 1, "Variable rows");
