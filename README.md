@@ -17,18 +17,28 @@ dotnet restore WpfLinks.slnx --locked-mode
 dotnet run --project samples/WpfLinks.Demo -c Release --no-restore
 ```
 
-- Hold **Shift** and drag from a blue source port to a destination port.
-  Press **Esc** during the drag to cancel. Choose **Drag** to work without
-  a modifier, or **Ctrl + K + drag** to require both keys.
-- Collapse **Studio A**, then **Capture**, then **Control room**. Lines
-  move to the group headers. Select one to inspect the original endpoints.
-  **Show endpoints** expands both paths and scrolls the rows into view.
-- Click a curve to highlight it. Choose **Delete** to remove that one link.
-  Use the connection picker to select an off-screen link.
-- Change the shape, color, thickness or curvature while the links are visible.
+The load test starts with 2,500 rows per side and 200 distinct links.
+Hold **Shift** and drag from a source to a destination. Choose **Drag**
+to work without a modifier. Press **Esc** during a drag to cancel.
 
-Append `-- --audio` to the run command for the smaller example with a
-TextBox, ComboBox and ToggleButtons. Both samples edit in-memory data.
+- Drag from **Rack 1** to **Hub 1** for a direct group link. The group
+  headers also represent their children when collapsed.
+- **Drag from rows** lets the entire row start or finish a link.
+  Clear it to require the circular ports. A plain click toggles a group.
+- **Show offscreen links** keeps a line to the edge of a scrolled list.
+  Pick a line or an entry in **Connections**, then choose **Show endpoints**.
+- **Shuffle 200** replaces the current links and expands the lists.
+  **Dense 200** replaces the links with pairs in the first five groups
+  per side and collapses the lists. Turn off **Bundle group links** to
+  see all 200 paths at once. **Next in bundle** selects individual records.
+  **Delete** always removes one connection.
+- Choose a shape and run **Test scroll**. It scrolls both lists for ten
+  seconds and reports WPF rendering intervals. Compare the same dataset
+  with bundling enabled and disabled. See [measurements](docs/verification.md).
+
+Append `-- --studio` for a smaller explorer with two nesting levels and
+a two-port camera. Append `-- --audio` to try a TextBox, ComboBox and
+ToggleButtons. All samples edit in-memory data.
 
 ## Add a link to a view
 

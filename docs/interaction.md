@@ -18,10 +18,15 @@ start with the mouse alone. Reserve Escape for cancellation. Choose a
 chord that does not compete with application shortcuts. Holding an
 ordinary key can type into a focused editor before a drag starts.
 
-A named port reserves only a small area around its marker. Without ports,
-the entire marked element starts the gesture. Input over the rest of the
-control retains its WPF behavior. The closest marked ancestor of the top
-hit owns that input. A nested host has its own IDs.
+A named port normally reserves only a small area around its marker.
+Set `Links.AllowElementDrag="True"` to start or finish on the row as well.
+The closest visible port on that row wins unless the pointer hits a port
+directly. A press on the body waits for the system drag threshold.
+Buttons can still receive a click. A button with `ClickMode="Press"` can
+act on mouse down. Editors that capture the mouse keep that capture.
+Without ports, the entire marked element starts the gesture immediately.
+The closest marked ancestor of the top hit owns that input. A nested host
+has its own IDs.
 
 ## Place and style endpoints
 
@@ -38,7 +43,10 @@ until the port can be resolved again. Entering the same pair in reverse
 does not add a duplicate. Different ports on the same pair of controls
 can have independent links. A gesture cannot link an element to itself.
 
-Set `Links.Shape` to `Bezier` or `Straight`. The host also accepts
+Set `Links.Shape` to `Bezier` for a curve guided by port directions,
+`Arc` for one bend, `Wave` for two opposite bends, `RoundedStep` for
+horizontal and vertical runs with rounded corners, or `Straight`.
+Bends near the host edge have less room to spread. The host also accepts
 `Links.Stroke`, `Links.Thickness`, `Links.Curvature` (0 through 1,
 default 0.42) and `Links.SelectionStroke`. The optional `Color`,
 `Thickness` and `Shape` on a link override the corresponding host
@@ -88,11 +96,33 @@ onto the same pair fan out so each remains selectable, including in
 straight mode. A cycle or more than one parent for a child hides only
 the affected paths. IDs are ordinal and case-sensitive.
 
-Scrolling a row out of view does not collapse it. The library hides a
-link if an endpoint center leaves the host or a ScrollContentPresenter,
-or if a named port leaves that viewport. A missing child of an expanded
-group waits for its visual to return. Recycling requires stable model
-IDs and updated bindings on every reused container.
+Connect two header IDs directly to link the groups. This adds one model
+record and stays on the headers when the groups expand. To share a path
+between all links projected onto the same pair of group ports, set
+`Links.BundleGroupLinks="True"`. The first record supplies the path
+style. Selecting any member raises that path over the others.
+`Links.GetBundleMembers(host, link)` returns the records in collection
+order. A click selects the first unless the bundle already has a selected
+member. Deletion affects only that member. Separate group ports, two
+ordinary rows and group-to-row links keep separate paths.
+
+## Scroll and recycle rows
+
+By default a line disappears when a center or named port leaves the host
+or a scroll viewport. Set `Links.ShowOffscreenLinks="True"` for a hollow
+circle on the boundary when one end scrolls away. If neither endpoint
+is visible the line stays hidden. A missing port or a hidden control
+does not become a continuation.
+
+Realized elements supply their own bounds. For recycled rows, assign
+an `IVirtualLinkLayout` to `Links.VirtualLayout`. Implement `IsCollapsed`
+for absent group headers. Return a boundary point in host coordinates
+and a port side from `Locate` only for known scrolled IDs and ports.
+Call `Links.Refresh(host)` when the model changes without a WPF layout
+notification. Give each reused container a current ID binding.
+The [fixed-height example](../samples/WpfLinks.Demo/StressColumn.cs)
+uses a row index and a pixel scroll offset. A view with variable heights
+needs its own way to locate missing rows.
 
 ## Inspect, validate and remove
 

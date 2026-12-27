@@ -32,7 +32,29 @@ dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 | Input | Exact modifier checks, an activation key, capture loss, Escape, capture reentrancy, connection filtering, hit tests over a text editor, a crossing and 81 links between two collapsed groups. |
 | Hierarchy | Independent collapse on both sides, removal and recreation of children, restoration to the same port, nested groups, cycles, duplicate parents and an iterative walk of 50,000 parent records. |
 | Lifetime | Collection replacement, reload, stale selection, duplicate IDs and a weak-reference check while the collection stays alive. |
-| Demo | Both windows load. The checks exercise changes to gesture, line shape and thickness, typed group data, selection, reveal, deletion, Undo, Reset and scrolling. |
+| Demo | Three windows load. The checks exercise gestures, five shapes, group links, selection, reveal, deletion, Undo, Reset, recycling and scrolling. |
+
+## Compare scroll loads
+
+The initial seed is 42. Each column contains 100 groups of 25 records.
+Six random links pair the first six rows, three per side lead to distant
+groups, and the remaining 188 pairs are drawn across the lists without
+duplicates. Shuffle increments the seed. Dense mode limits the same
+algorithm to the first five groups on each side.
+
+With the initial window size, one local check counted 24 realized
+endpoints including headers. Of 200 records, 18 had visible paths and
+six had both ends in view. After choosing **Dense 200** the test found
+25 group paths. Turning off bundling showed 200 paths for each shape.
+The exact number of realized rows depends on layout and cache size.
+
+Choose **Test scroll** after setting up the desired case. The lists
+move for ten seconds and return to their starting positions. Repeat
+with the same window size and data while changing one option. The mean
+and 95th percentile describe elapsed time between distinct WPF rendering
+callbacks on the UI thread. They include dispatcher delays and do not
+measure when the display presents each frame. A hidden test window
+cannot establish the experience on a visible monitor.
 
 ## Motion measurements
 
@@ -68,5 +90,6 @@ wheel input in the audio example. Repeat on displays with different
 DPI settings and on the target application's own control templates.
 
 The automated suite exercises WPF methods and routed events. The physical
-mouse pass remains open. Custom clip shapes, virtualized container
-recycling, cross-window links, popups, stylus and touch are unverified.
+mouse pass remains open. The virtualized demo uses fixed-height rows.
+Variable-height recycling, custom clip shapes, cross-window links,
+popups, stylus and touch are unverified.
