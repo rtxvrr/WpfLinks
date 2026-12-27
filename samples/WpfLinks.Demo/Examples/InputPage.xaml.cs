@@ -22,6 +22,8 @@ public partial class InputPage : UserControl
     {
         InitializeComponent();
         Kind.ItemsSource = Cases;
+        Scenario.ItemsSource = Observations;
+        Scenario.SelectedIndex = 0;
         Scale.ItemsSource = Scales.Select(n => $"Layout {n:P0}").ToArray();
         Links.SetConnections(Host, links);
         Links.SetPortRules(Host, (_, port) => new PortRule(port == "out" ? PortDirection.Output : PortDirection.Input));
@@ -135,8 +137,8 @@ public partial class InputPage : UserControl
         }
         var result = double.IsFinite(error) ? $"max port error {error:F3} DIP" : "reference path is hidden or missing";
         Metrics.Text = $"Monitor {dpi.DpiScaleX:P0}  ·  Layout {Zoom.ScaleX:P0}  ·  {result}";
-        InputStatus.Text = $"{links.Count} links  ·  Host capture {(Host.IsMouseCaptured ? "active" : "released")}" +
-            $"  ·  {captures} starts  ·  {releases} releases";
+        InputStatus.Text = $"Links {links.Count}  ·  Host capture {(Host.IsMouseCaptured ? "active" : "released")}" +
+            $"  ·  Starts {captures}  ·  Releases {releases}";
         return error;
     }
 

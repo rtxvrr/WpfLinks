@@ -1,6 +1,6 @@
 # Physical input and display checks
 
-P10 remains open. Run these checks on an available Windows desktop.
+Run P10 on an available Windows desktop.
 The automated tests use off-screen windows and do not certify mouse
 hardware, display changes, focus transfer to another process or scaling.
 
@@ -14,6 +14,17 @@ Use **Measure** after moving the window, changing a theme or scrolling.
 The layout-scale picker exercises transforms in a single window. Record
 the reported monitor scale separately. Use **DataGrid cells** for
 sorting and range tests and **Variable rows** for long lists.
+
+Choose a scenario such as **Escape** and perform the action. Press
+**Record** to append a reading to this window's report. Use **Save JSON…**
+to write the readings to a file. The selected scenario labels the action.
+The report cannot establish whether Windows delivered a key.
+Compare capture counters before and after the action. They accumulate
+across samples until the example window closes. A missing reference path
+has a null error. Count it separately from readings within tolerance.
+**Clear** discards the in-memory readings. The report contains the
+library build, Windows and runtime versions, fixture names, numeric
+measurements and mode flags. Editor contents stay out of the report.
 
 | Case | 100% | 125% | 150% | 200% | Observe |
 | --- | --- | --- | --- | --- | --- |

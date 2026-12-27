@@ -84,9 +84,33 @@ internal static partial class DemoCheck
                     double error = fixture.MeasurePorts();
                     Require(error <= 1, $"{fixture.Kind.Text} at {fixture.Scale.Text} missed a port by {error} DIP.");
                     maximum = Math.Max(maximum, error);
+                    Click(fixture.Record);
                 }
             }
         });
+        using var report = JsonDocument.Parse(fixture.Report());
+        var readings = report.RootElement.GetProperty("Readings").EnumerateArray().ToArray();
+        Require(readings.Length == 96 && readings.All(r => r.GetProperty("MaxErrorDip").GetDouble() <= 1)
+            && readings.Select(r => (r.GetProperty("Control").GetString(), r.GetProperty("LayoutScale").GetDouble(),
+                r.GetProperty("DpiX").GetDouble())).Distinct().Count() == 96 && fixture.SaveReport.IsEnabled,
+            "The measurement report dropped an alignment reading.");
+        fixture.Kind.SelectedIndex = 3;
+        fixture.Scale.SelectedIndex = 0;
+        fixture.Scenario.SelectedIndex = 2;
+        await Idle();
+        ((System.Windows.Controls.TextBox)fixture.TestControl.Content).Text = "Do not export this text";
+        fixture.Target.Visibility = Visibility.Hidden;
+        await Idle();
+        Click(fixture.Record);
+        string body = Encoding.UTF8.GetString(fixture.Report());
+        using var missing = JsonDocument.Parse(body);
+        var last = missing.RootElement.GetProperty("Readings")[96];
+        Require(last.GetProperty("Scenario").GetString() == "Escape"
+            && last.GetProperty("MaxErrorDip").ValueKind == JsonValueKind.Null && !body.Contains("Do not export"),
+            "A missing path must stay unmeasured and control text must stay private.");
+        Click(fixture.ClearReport);
+        Require(!fixture.SaveReport.IsEnabled && !fixture.ClearReport.IsEnabled, "The report did not reset.");
+        fixture.Target.Visibility = Visibility.Visible;
         Console.WriteLine($"Input fixtures: 6 controls x 4 layout scales x 4 visual DPI scales, max error {maximum:F3} DIP.");
     }
 
