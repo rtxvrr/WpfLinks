@@ -63,6 +63,9 @@ public partial class GalleryWindow : Window
         new("diagnostics", "Runtime diagnostics",
             "These live controls contain three configuration errors. Repair them one at a time. The checks read the current view and leave the connection collection alone.",
             () => new DiagnosticsPage()),
+        new("xaml", "XAML checker",
+            "Edit a complete view, then choose Analyze. The checker reads declarations as XML. It never creates controls or evaluates bindings. Choose a finding to jump to its line.",
+            () => new XamlPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

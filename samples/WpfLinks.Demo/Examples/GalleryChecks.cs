@@ -45,6 +45,7 @@ internal static partial class DemoCheck
             await CheckSvg(gallery);
             await CheckWindows(gallery, input);
             await CheckDiagnostics(gallery);
+            await CheckXaml(gallery);
         }
         finally { gallery.Close(); }
     }

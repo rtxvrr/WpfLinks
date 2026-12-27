@@ -81,3 +81,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 073 | Export a privacy filtered route snapshot | 0.2.0 | Capture visible geometry and approved labels, then write deterministic SVG without retaining controls or record identifiers. |
 | 074 | Compare paired paths across window boundaries | 0.2.0 | Exercise a popup and an owned window, keeping the transparent overlay confined to a disposable comparison in the demo. |
 | 075 | Explain invalid endpoint declarations | 0.2.0 | Check realized host scopes, flag duplicates and incompatible ports and demonstrate repairs in the running demo. |
+| 076 | Check static XAML before loading a view | 0.2.0 | Share a bounded XML reader between a standalone checker and an editable example, excluding dynamic and repeated declarations. |

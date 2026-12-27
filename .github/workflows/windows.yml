@@ -28,6 +28,19 @@ jobs:
         shell: pwsh
         run: ./eng/Test-Api.ps1
       - run: dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check-input
+      - name: Check static XAML fixtures
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $demo = 'samples/WpfLinks.Demo/Examples'
+          $tool = 'tools/WpfLinks.Check'
+          $warnings = @(dotnet run --project $tool -c Release --no-build -- "$demo/DiagnosticsPage.xaml")
+          if ($LASTEXITCODE -ne 1 -or $warnings.Count -ne 3) { throw 'Expected three XAML warnings' }
+          foreach ($rule in 'WL001','WL002','WL003') {
+            if (!($warnings -match "warning $rule")) { throw "Missing $rule" }
+          }
+          dotnet run --project $tool -c Release --no-build -- "$demo/XamlPage.xaml"
+          if ($LASTEXITCODE) { throw 'Unexpected XAML findings' }
       - name: Verify reproducible package
         shell: pwsh
         run: |

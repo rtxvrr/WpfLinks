@@ -5,6 +5,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../tools/WpfLinks.Check/XamlInspector.cs" Link="Examples/XamlInspector.cs" />
     <ProjectReference Include="../../src/WpfLinks/WpfLinks.csproj" />
   </ItemGroup>
 </Project>
