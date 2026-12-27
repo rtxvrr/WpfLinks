@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace WpfLinks.Demo;
@@ -19,13 +18,6 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
     ];
 
     public ObservableCollection<LinkParent> Parents { get; } = [];
-
-    public IReadOnlyList<Gesture> Gestures { get; } =
-    [
-        new("Drag", ModifierKeys.None, Key.None),
-        new("Shift + drag", ModifierKeys.Shift, Key.None),
-        new("Ctrl + K + drag", ModifierKeys.Control, Key.K)
-    ];
 
     public IReadOnlyList<Group> Sources { get; } =
     [
@@ -68,6 +60,7 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
             EnableStressMode();
         History = new EditHistory(Connections, SelectLink);
         DataContext = this;
+        ConfigureGestures();
         ConfigureEdits();
         ConfigureSearch();
         ConfigureKeys();
@@ -176,8 +169,6 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
 
     private void Delete_Click(object sender, RoutedEventArgs e) => Links.DeleteSelected(Surface);
 }
-
-public sealed record Gesture(string Name, ModifierKeys Modifiers, Key ActivationKey);
 
 public abstract class Entry(string id)
 {

@@ -270,7 +270,7 @@
             <StackPanel>
                 <TextBlock x:Name="Heading" Text="Studio routing" FontSize="25" FontWeight="SemiBold" />
                 <TextBlock x:Name="Instructions" Foreground="{DynamicResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap">
-                    <Run FontWeight="SemiBold" Text="{Binding SelectedItem.Name, ElementName=GesturePicker, Mode=OneWay}" />
+                    <Run FontWeight="SemiBold" Text="{Binding SelectedItem.Hint, ElementName=GesturePicker, Mode=OneWay}" />
                     <Run Text="between ports. Connect rows or group headers." />
                 </TextBlock>
             </StackPanel>
@@ -318,6 +318,19 @@
                             Margin="0,6,0,0" VerticalContentAlignment="Center" AutomationProperties.Name="Curvature" />
                 </StackPanel>
             </Grid>
+            <WrapPanel x:Name="CustomGesture" Margin="0,8,0,0" VerticalAlignment="Center"
+                       Visibility="{Binding SelectedItem.IsCustom, ElementName=GesturePicker, Converter={StaticResource VisibleIf}}">
+                <TextBlock Text="Hold" Style="{StaticResource Caption}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <CheckBox x:Name="HoldCtrl" Content="Ctrl" />
+                <CheckBox x:Name="HoldAlt" Content="Alt" />
+                <CheckBox x:Name="HoldShift" Content="Shift" />
+                <CheckBox x:Name="HoldWin" Content="Win" />
+                <TextBlock Text="Extra key" Style="{StaticResource Caption}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <ComboBox x:Name="KeyPicker" Width="175" Margin="0,0,18,0" AutomationProperties.Name="Extra key"
+                          ToolTip="None requires only the selected modifiers. Escape always cancels." />
+                <TextBlock Text="Mouse" Style="{StaticResource Caption}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <ComboBox x:Name="ButtonPicker" Width="120" Margin="0" AutomationProperties.Name="Drag button" />
+            </WrapPanel>
             <DockPanel Margin="0,10,0,0" Height="32">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" x:Name="ScrollTools" Visibility="Collapsed">
                     <TextBlock x:Name="Timing" Style="{StaticResource Caption}" MaxWidth="190"
@@ -350,6 +363,7 @@
                   wl:Links.ReconnectCommand="{Binding History}"
                   wl:Links.SelectedLink="{Binding SelectedItem, ElementName=RoutePicker, Mode=TwoWay}"
                   wl:Links.Modifiers="{Binding SelectedItem.Modifiers, ElementName=GesturePicker}"
+                  wl:Links.DragButton="{Binding SelectedItem.Button, ElementName=GesturePicker}"
                   wl:Links.ActivationKey="{Binding SelectedItem.ActivationKey, ElementName=GesturePicker}"
                   wl:Links.Shape="{Binding SelectedItem.Tag, ElementName=ShapePicker}"
                   wl:Links.Stroke="{Binding SelectedItem.Tag, ElementName=ColorPicker}"

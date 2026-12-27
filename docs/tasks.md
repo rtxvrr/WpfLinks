@@ -88,3 +88,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 080 | Preserve unchanged paths during row recycling | 0.2.0 | Reassign plain drawings within a single refresh and clear every unused spare before returning. |
 | 081 | Refresh routes on visual DPI changes | 0.2.0 | Exercise four WPF root scales offscreen across real controls and both custom routers, including picking and cancellation. |
 | 082 | Discard delayed obstacle paths | 0.2.0 | Hold a completed route in the demo and deliver it after a different wall layout has already produced a newer answer. |
+| 083 | Customize drag gestures in the demo | 0.2.0 | Choose a mouse button, an optional key and any modifier combination in both explorers without recording input. |

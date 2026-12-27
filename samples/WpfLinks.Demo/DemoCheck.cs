@@ -112,14 +112,36 @@ internal static partial class DemoCheck
         demo.GesturePicker.SelectedIndex = 0;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(Links.GetModifiers(host) == ModifierKeys.None, "Plain drag was not enabled.");
+        demo.GesturePicker.SelectedIndex = 3;
+        await Idle();
+        Require(demo.CustomGesture.IsVisible && demo.KeyPicker.Items.Contains(Key.None)
+            && !demo.KeyPicker.Items.Contains(Key.Escape) && !demo.KeyPicker.Items.Contains(Key.LeftAlt),
+            "The custom controls must reserve Escape and offer modifiers separately.");
+        demo.HoldCtrl.IsChecked = demo.HoldAlt.IsChecked = demo.HoldShift.IsChecked = demo.HoldWin.IsChecked = true;
+        demo.KeyPicker.SelectedItem = Key.F8;
+        foreach (var button in Enum.GetValues<MouseButton>())
+        {
+            demo.ButtonPicker.SelectedItem = button;
+            await Idle();
+            Require(Links.GetModifiers(host) == (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Shift | ModifierKeys.Windows)
+                && Links.GetActivationKey(host) == Key.F8 && Links.GetDragButton(host) == button,
+                "The custom drag did not reach the host.");
+        }
+        demo.HoldCtrl.IsChecked = demo.HoldAlt.IsChecked = demo.HoldShift.IsChecked = demo.HoldWin.IsChecked = false;
+        demo.KeyPicker.SelectedItem = Key.None;
+        demo.ButtonPicker.SelectedItem = MouseButton.Right;
+        await Idle();
+        Require(Links.GetModifiers(host) == ModifierKeys.None && Links.GetActivationKey(host) == Key.None
+            && Links.GetDragButton(host) == MouseButton.Right, "A right drag alone must work.");
         demo.GesturePicker.SelectedIndex = 2;
         demo.RoutePicker.SelectedIndex = 1;
         demo.ThicknessSlider.Value = 4;
         demo.ShapePicker.SelectedIndex = 1;
         demo.ColorPicker.SelectedIndex = 1;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-        Require(Links.GetModifiers(host) == ModifierKeys.Control && Links.GetActivationKey(host) == Key.K,
-            "The custom chord did not reach the host.");
+        Require(Links.GetModifiers(host) == ModifierKeys.Control && Links.GetActivationKey(host) == Key.K
+            && !demo.CustomGesture.IsVisible && Links.GetDragButton(host) == MouseButton.Left,
+            "A preset must restore all parts of the gesture.");
         Require(Links.GetShape(host) == LinkShape.Straight && Links.GetThickness(host) == 4,
             "Missing style binding.");
         Require(ReferenceEquals(Links.GetSelectedLink(host), demo.Connections[1]), "Selection binding is stale.");

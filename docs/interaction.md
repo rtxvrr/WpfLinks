@@ -21,6 +21,13 @@ start with the mouse alone. Reserve Escape for cancellation. Choose a
 chord that does not compete with application shortcuts. Holding an
 ordinary key can type into a focused editor before a drag starts.
 
+In the demo, choose **Gesture → Custom…**. Tick any combination of
+Ctrl, Alt, Shift and Win, then choose an optional extra key and a mouse
+button. The row updates the host immediately. To try right-drag alone,
+clear the boxes and choose **None** and **Right**. Switch back to
+**Shift + drag** to restore the default. Windows may reserve shortcuts
+before they reach the host.
+
 A named port normally reserves only a small area around its marker.
 Set `Links.AllowElementDrag="True"` to start or finish on the row as well.
 The closest visible port on that row wins unless the pointer hits a port
