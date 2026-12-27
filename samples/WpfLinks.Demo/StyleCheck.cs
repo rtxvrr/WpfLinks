@@ -46,6 +46,17 @@ internal static partial class DemoCheck
         Require(art.Length >= 3 && art[^2].Geometry is GeometryGroup && art[^1].Pen == null &&
             (SystemParameters.HighContrast || art[0].Pen.DashStyle.Dashes.Count > 0), "Independent markers did not render. " +
                 string.Join(", ", art.Select(a => $"{a.Geometry.GetType().Name} dashes={a.Pen?.DashStyle?.Dashes.Count}")));
+        demo.CaptionPicker.SelectedIndex = 2;
+        demo.CaptionWidth.Value = 48;
+        Require(Links.GetLabel(host, link) == null, "A selected-only caption appeared without a selection.");
+        demo.RoutePicker.SelectedIndex = 0;
+        await Idle();
+        Require(Links.GetLabel(host, link) is { } label && label.Text.EndsWith('…') && label.Bounds.Width <= 58,
+            "The caption was not truncated.");
+        demo.OnlySelection.IsChecked = false;
+        demo.Unselect.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Idle();
+        Require(demo.Connections.All(item => Links.GetLabel(host, item) != null), "Captions disappeared.");
         demo.Close();
     }
 }

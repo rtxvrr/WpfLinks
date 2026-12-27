@@ -142,8 +142,8 @@ internal sealed partial class LinkAdorner
             projection[highlighted] is { } edge)
         {
             bool reversed = projection.Project(new(selected.Source, selected.SourcePort)) == edge.End;
-            a = Inset(route, !reversed);
-            b = Inset(route, reversed);
+            a = Inset(route, !reversed, line.HandleInset(!reversed));
+            b = Inset(route, reversed, line.HandleInset(reversed));
         }
 
         if (a == sourceHandle && b == targetHandle && ink == handleInk && paper == handlePaper)
@@ -169,14 +169,14 @@ internal sealed partial class LinkAdorner
 
     // Parameter speed varies across route shapes. Keep handles near their
     // ports without covering the normal drag target.
-    private Point Inset(LinkRoute route, bool start)
+    private Point Inset(LinkRoute route, bool start, double inset)
     {
         var origin = start ? route.Start : route.End;
         double low = 0, high = .28;
         for (int i = 0; i < 9; i++)
         {
             double t = (high + low) / 2;
-            if ((route.At(start ? t : 1 - t) - origin).LengthSquared < 22 * 22)
+            if ((route.At(start ? t : 1 - t) - origin).LengthSquared < inset * inset)
                 low = t;
             else
                 high = t;

@@ -120,6 +120,8 @@ internal sealed partial class LinkSession : IDisposable
 
     internal LinkStatus Status(Link link) => overlay.Status(link);
 
+    internal LinkLabel? LabelFor(Link link) => overlay.LabelFor(link);
+
     internal StreamGeometry? PathFor(Link link) => overlay.PathFor(link);
 
     private void GroupChanged(object sender, RoutedEventArgs args) => QueueRefresh();

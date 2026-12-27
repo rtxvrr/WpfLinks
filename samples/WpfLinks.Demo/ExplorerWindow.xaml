@@ -486,7 +486,23 @@
                             <Slider x:Name="MarkerSize" Minimum="6" Maximum="24" Value="12" TickFrequency="1"
                                     IsSnapToTickEnabled="True" Margin="0,7" AutomationProperties.Name="Marker size" />
                             <CheckBox x:Name="Dashes" Content="Dashed stroke" Margin="0,4" />
-                            <StackPanel x:Name="LabelOptions" />
+                            <TextBlock Text="CAPTIONS" Style="{StaticResource Caption}" Margin="0,14,0,6" />
+                            <ComboBox x:Name="CaptionPicker" SelectedIndex="0" AutomationProperties.Name="Caption content">
+                                <ComboBoxItem Content="Off" />
+                                <ComboBoxItem Content="Status" />
+                                <ComboBoxItem Content="Endpoints" />
+                                <ComboBoxItem Content="Ports" />
+                            </ComboBox>
+                            <CheckBox x:Name="OnlySelection" Content="Selected only" IsChecked="True" Margin="0,8" />
+                            <TextBlock Text="Position along path" />
+                            <Slider x:Name="CaptionPosition" Minimum="0" Maximum="1" Value="0.5" TickFrequency=".05"
+                                    IsSnapToTickEnabled="True" Margin="0,7" AutomationProperties.Name="Caption position" />
+                            <TextBlock Text="Vertical offset" />
+                            <Slider x:Name="CaptionOffset" Minimum="-45" Maximum="45" Value="0" TickFrequency="5"
+                                    IsSnapToTickEnabled="True" Margin="0,7" AutomationProperties.Name="Caption offset" />
+                            <TextBlock Text="Maximum text width" />
+                            <Slider x:Name="CaptionWidth" Minimum="40" Maximum="240" Value="144" TickFrequency="4"
+                                    IsSnapToTickEnabled="True" Margin="0,7" AutomationProperties.Name="Maximum text width" />
                         </StackPanel>
                     </ScrollViewer>
                     <DockPanel Margin="12,10" Visibility="{Binding IsChecked, ElementName=KeysTab, Converter={StaticResource VisibleIf}}">

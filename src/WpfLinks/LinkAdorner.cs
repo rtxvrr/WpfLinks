@@ -477,13 +477,19 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
         if (appearance is { Thickness: > 0 } && Compatibility.IsFinite(appearance.Thickness))
             width = appearance.Thickness;
+        double dpi = 1;
+#if !NETFRAMEWORK
+        if (appearance?.Label != null)
+            dpi = VisualTreeHelper.GetDpi(host).PixelsPerDip;
+#endif
+        var label = LabelStyle.For(appearance, i == previewIndex || i == highlighted, dpi, paper, ink);
         if (i == previewIndex)
-            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics, ends);
+            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics, ends, label);
         else if (i == highlighted)
-            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true, Metrics, ends);
+            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true, Metrics, ends, label);
         else
             line.Draw(route, ink ?? appearance?.Stroke ?? stroke, width,
-                ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics, ends);
+                ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics, ends, label);
     }
 
     private Attachment? Boundary(EndpointKey key)
@@ -733,6 +739,12 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         private bool startMarker;
         private bool endMarker;
         internal bool HasContinuation => startMarker || endMarker;
+        internal double HandleInset(bool start)
+        {
+            if ((start ? decorated?.Start : decorated?.End) == null)
+                return 22;
+            return Math.Max(22, (start ? ends.StartRadius : ends.EndRadius) + ends.Size + 13);
+        }
         internal bool IsStartMarker => startMarker;
         internal bool MarkerHit(Point point) => HasContinuation && previous is { } route &&
             (point - (startMarker ? route.Start : route.End)).LengthSquared <= 64;
@@ -747,6 +759,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             measured = null;
             decorated = null;
             ends = default;
+            caption = null;
+            Label = null;
+            labelStyle = default;
             stroke = contrast = null;
             color = null;
             pen = hitPen = null;
@@ -788,14 +803,19 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
         internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint,
             bool clipStart = false, bool clipEnd = false, Brush? paper = null, bool active = false,
-            RefreshMetrics? metrics = null, EndStyle decorations = default)
+            RefreshMetrics? metrics = null, EndStyle decorations = default, LabelStyle label = default)
         {
             bool patterned = paper == null ? decorations.Dashed : active;
             bool restyle = pen == null || stroke != brush || color != tint || pen.Thickness != thickness ||
                 paper != contrast || dashed != patterned || ends != decorations;
-            if (value == previous && (value == null || !restyle && startMarker == clipStart && endMarker == clipEnd))
+            if (value == previous && (value == null || !restyle && startMarker == clipStart &&
+                endMarker == clipEnd && labelStyle == label))
                 return;
 
+            if (label.Text != labelStyle.Text || label.Width != labelStyle.Width ||
+                label.Dpi != labelStyle.Dpi || label.Foreground != labelStyle.Foreground)
+                caption = null;
+            labelStyle = label;
             if (metrics != null)
                 metrics.RouteDraws++;
             startMarker = clipStart;
@@ -851,6 +871,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             }
             if (value is { } route && (clipStart || clipEnd))
                 drawing.DrawEllipse(paper ?? Brushes.White, pen, clipStart ? route.Start : route.End, 4, 4);
+            if (label.Text != null || Label != null)
+                DrawCaption(drawing, value!.Value, label);
         }
     }
 }

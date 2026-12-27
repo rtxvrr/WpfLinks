@@ -19,6 +19,12 @@ public partial class ExplorerWindow
         MarkerSize.ValueChanged += (_, _) => ApplyStyle();
         Dashes.Checked += (_, _) => ApplyStyle();
         Dashes.Unchecked += (_, _) => ApplyStyle();
+        CaptionPicker.SelectionChanged += (_, _) => ApplyStyle();
+        OnlySelection.Checked += (_, _) => ApplyStyle();
+        OnlySelection.Unchecked += (_, _) => ApplyStyle();
+        CaptionPosition.ValueChanged += (_, _) => ApplyStyle();
+        CaptionOffset.ValueChanged += (_, _) => ApplyStyle();
+        CaptionWidth.ValueChanged += (_, _) => ApplyStyle();
         SymbolPicker.SelectionChanged += (_, _) =>
         {
             if (SymbolPicker.SelectedIndex == 0)
@@ -70,7 +76,8 @@ public partial class ExplorerWindow
     private LinkAppearance? StatusStyle(int index) =>
         index > 0 ? TryFindResource(StatusKeys[index]) as LinkAppearance : null;
 
-    private bool Decorated => StartPicker.SelectedIndex > 0 || EndPicker.SelectedIndex > 0 || Dashes.IsChecked == true;
+    private bool Decorated => StartPicker.SelectedIndex > 0 || EndPicker.SelectedIndex > 0 ||
+        Dashes.IsChecked == true || CaptionPicker.SelectedIndex > 0;
 
     private LinkAppearance? ResolveStyle(Link link)
     {
@@ -84,7 +91,18 @@ public partial class ExplorerWindow
             StartMarker = (LinkMarker)StartPicker.SelectedItem,
             EndMarker = (LinkMarker)EndPicker.SelectedItem,
             MarkerSize = MarkerSize.Value,
-            Dashed = Dashes.IsChecked == true
+            Dashed = Dashes.IsChecked == true,
+            Label = CaptionPicker.SelectedIndex switch
+            {
+                1 => StatusKeys[State(link)],
+                2 => $"{link.Source} → {link.Target}",
+                3 => $"{link.SourcePort} → {link.TargetPort}",
+                _ => null
+            },
+            LabelPosition = CaptionPosition.Value,
+            LabelOffset = new Vector(0, CaptionOffset.Value),
+            LabelMaxWidth = CaptionWidth.Value,
+            LabelOnlyWhenSelected = OnlySelection.IsChecked == true
         };
     }
 
