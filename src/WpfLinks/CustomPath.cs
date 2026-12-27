@@ -8,6 +8,7 @@ namespace WpfLinks;
 internal sealed class CustomPath(Point[] points)
 {
     internal int Segments => points.Length - 1;
+    internal Point this[int index] => points[index];
     internal Point At(double time)
     {
         if (time <= 0)

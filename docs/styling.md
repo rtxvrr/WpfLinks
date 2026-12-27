@@ -53,7 +53,9 @@ The renderer aligns them to the path, reserves the port radius and a
 two-unit gap, and trims the stroke to the inside of each symbol. Short
 lines reduce the requested `MarkerSize`. If even a four-unit symbol would
 overlap a port, the symbols disappear. A clipped end keeps its continuation
-circle. `Links.GetPath` still reports the full centerline from port to port.
+circle. On a custom polyline each symbol fits inside the straight run
+up to the first bend. A short exit can suppress the symbol at one end
+while leaving the other intact. `Links.GetPath` still reports the full centerline from port to port.
 
 ## Captions
 

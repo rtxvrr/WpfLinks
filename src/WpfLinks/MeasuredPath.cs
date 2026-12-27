@@ -4,12 +4,12 @@ using System.Windows.Media;
 
 namespace WpfLinks;
 
-// Build the length table only when a decoration needs it. Sampling the
-// flattened WPF path also handles rounded corners and custom paths.
+// Curves use adaptive sampling. A custom polyline already contains the exact turns.
 internal sealed class MeasuredPath
 {
     internal readonly record struct Sample(Point Point, Vector Direction);
     private readonly List<Point> points = [];
+    private readonly bool polyline;
     private readonly List<double> offsets = [];
     internal int Count => points.Count;
     internal Point this[int index] => points[index];
@@ -17,6 +17,13 @@ internal sealed class MeasuredPath
 
     internal MeasuredPath(LinkRoute route)
     {
+        if (route.Custom is { } custom)
+        {
+            polyline = true;
+            for (int i = 0; i <= custom.Segments; ++i)
+                Add(custom[i]);
+            return;
+        }
         int count = route.MeasurementPieces;
         Add(route.Start);
         for (int i = 0; i < count; ++i)
@@ -84,6 +91,24 @@ internal sealed class MeasuredPath
         var delta = points[next] - points[next - 1];
         var unit = delta / delta.Length;
         return new(points[next - 1] + unit * (distance - offsets[next - 1]), unit);
+    }
+
+    internal double StraightRun(bool start)
+    {
+        if (!polyline || Count < 2)
+            return Length;
+        int i = start ? 0 : Count - 1, step = start ? 1 : -1;
+        var direction = points[i + step] - points[i];
+        direction.Normalize();
+        double run = 0;
+        for (; i + step >= 0 && i + step < Count; i += step)
+        {
+            var next = points[i + step] - points[i];
+            if (next * direction <= 0 || Math.Abs(Vector.CrossProduct(direction, next)) > .000001)
+                break;
+            run += next.Length;
+        }
+        return run;
     }
 
     internal StreamGeometry Trim(double low, double high, Point? start, Point? end)

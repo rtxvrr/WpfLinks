@@ -8,6 +8,31 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task CustomMarkersPreserveCornersAndSkipOnlyTheEndWithoutRoom() => WithWindow(_ =>
+    {
+        foreach (bool reversed in new[] { false, true })
+        {
+            Point[] points = [new(10, 30), new(17, 30), new(26, 30), new(26, 130), new(183, 130), new(183, 122)];
+            if (reversed)
+                Array.Reverse(points);
+            var route = new LinkRoute(points[0], points[0], points[^1], points[^1]) { Custom = new(points) };
+            var art = DecoratedStroke.Create(route.Geometry(), new MeasuredPath(route),
+                new EndStyle(LinkMarker.Arrow, LinkMarker.Arrow, 24, 5, 5, false));
+            var fits = reversed ? art.End : art.Start;
+            Assert.NotNull(fits);
+            Assert.Null(reversed ? art.Start : art.End);
+            Assert.Equal(9, fits.Bounds.Width, 4);
+            var line = new MeasuredPath(art.Stroke);
+            Assert.Equal(4, line.Count);
+            for (int i = 1; i < line.Count; ++i)
+            {
+                var delta = line[i] - line[i - 1];
+                Assert.True(Math.Abs(delta.X) < .001 || Math.Abs(delta.Y) < .001, "A marker cut across a corner.");
+            }
+        }
+    });
+
+    [Fact]
     public Task MeasuresOpenCurvesAndKeepsBothMarkersOutsideThePorts() => WithWindow(_ =>
     {
         foreach (var shape in Enum.GetValues<LinkShape>())

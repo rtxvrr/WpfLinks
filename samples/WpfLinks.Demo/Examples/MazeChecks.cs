@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+using System.Windows.Media;
 using WpfLinks.Experimental;
 
 namespace WpfLinks.Demo;
@@ -20,6 +21,22 @@ internal static partial class DemoCheck
                 $"The obstacle search left stale walls or a fallback at {dpi:P0}.");
         });
         await Settled();
+        var scene = LinkScene.Capture(page.Host);
+        var stroke = scene.Paths.Single();
+        Require(stroke.EndMarker != null, "A marker should fit the last wall exit.");
+        var route = PathGeometry.CreateFromGeometry(stroke.Stroke).Figures.Single();
+        var lastPoint = route.StartPoint;
+        foreach (var segment in route.Segments)
+        {
+            var points = segment is PolyLineSegment runs
+                ? runs.Points.AsEnumerable() : [((LineSegment)segment).Point];
+            foreach (var point in points)
+            {
+                Require(Math.Min(Math.Abs(point.X - lastPoint.X), Math.Abs(point.Y - lastPoint.Y)) < .001,
+                    "The exported stroke took a diagonal shortcut near a wall.");
+                lastPoint = point;
+            }
+        }
         page.Block.IsChecked = true;
         await Settled();
         Require(page.Path?.Status == ObstacleStatus.Blocked &&

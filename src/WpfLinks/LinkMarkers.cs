@@ -94,12 +94,21 @@ internal readonly record struct DecoratedStroke(StreamGeometry Stroke, Geometry?
             return new(path, null, null);
 
         double size = Math.Min(room / count, Compatibility.Clamp(style.Size, 4, 80));
-        MarkerPlacement? first = style.Start == LinkMarker.None ? null :
-            new(style.Start, from.Point + from.Direction * (style.StartRadius + 2), from.Direction, size);
-        MarkerPlacement? last = style.End == LinkMarker.None ? null :
-            new(style.End, to.Point - to.Direction * (style.EndRadius + 2), -to.Direction, size);
-        double low = first == null ? 0 : style.StartRadius + 2 + size;
-        double high = length.Length - (last == null ? 0 : style.EndRadius + 2 + size);
+        var first = Place(style.Start, style.StartRadius, from.Point, from.Direction, true);
+        var last = Place(style.End, style.EndRadius, to.Point, -to.Direction, false);
+        if (first == null && last == null)
+            return new(path, null, null);
+        double low = first == null ? 0 : style.StartRadius + 2 + first.Value.Size;
+        double high = length.Length - (last == null ? 0 : style.EndRadius + 2 + last.Value.Size);
         return new(length.Trim(low, high, first?.Base, last?.Base), first?.Shape(), last?.Shape());
+
+        MarkerPlacement? Place(LinkMarker kind, double radius, Point end, Vector inward, bool start)
+        {
+            if (kind == LinkMarker.None)
+                return null;
+            double offset = radius + 2;
+            double usable = Math.Min(size, length.StraightRun(start) - offset);
+            return usable < 4 ? null : new MarkerPlacement(kind, end + inward * offset, inward, usable);
+        }
     }
 }
