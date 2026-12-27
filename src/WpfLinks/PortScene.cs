@@ -74,7 +74,7 @@ internal sealed class PortScene
 
     internal Attachment? Find(EndpointKey key) => markers.GetValueOrDefault(key)?.Anchor;
 
-    internal PortHit? Hit(Point point, UIElement? onTop)
+    internal PortHit? Hit(Point point, UIElement? onTop, bool includeBody = false)
     {
         PortHit? result = null;
         double best = double.PositiveInfinity;
@@ -84,7 +84,7 @@ internal sealed class PortScene
                 continue;
             var distance = (point - marker.Anchor.Position).LengthSquared;
             var radius = marker.Radius + 3;
-            if (distance > radius * radius || distance > best ||
+            if ((!includeBody && distance > radius * radius) || distance > best ||
                 !marker.Owner.IsEnabled || !marker.Owner.IsHitTestVisible)
                 continue;
             result = new PortHit(marker.Owner, key.Port);

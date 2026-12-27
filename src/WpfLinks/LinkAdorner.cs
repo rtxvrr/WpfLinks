@@ -155,8 +155,9 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 ports.Find(new EndpointKey(Links.GetId(origin)!, originPort));
             if (from is { } source)
             {
-                var target = ports.Hit(pointer, null);
-                var snap = target is { } hit ? ports.Find(new(Links.GetId(hit.Owner)!, hit.PortId)) : null;
+                var target = Links.Session(host)?.Pick(pointer);
+                var snap = target is { PortId: not null } hit && hit.Owner != origin
+                    ? ports.Find(new(Links.GetId(hit.Owner)!, hit.PortId)) : null;
                 preview = LinkRoute.Create(source, snap ?? new Attachment(pointer, -source.Outward),
                     Links.GetShape(host), Links.GetCurvature(host));
             }
@@ -286,8 +287,15 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         return ports.Hit(point, onTop);
     }
 
+    internal PortHit? NearestPort(Point point, UIElement owner)
+    {
+        EnsureFresh();
+        return ports.Hit(point, owner, includeBody: true);
+    }
+
     internal bool PortExists(string id, string? port)
     {
+        EnsureFresh();
         if (endpoints.GetValueOrDefault(id) is not { } owner)
             return false;
         var list = Links.GetPorts(owner);

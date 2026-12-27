@@ -25,3 +25,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 017 | Pick the nearest curve | 0.2.0 | Resolve overlapping click targets by distance so users can select individual links between collapsed groups. |
 | 018 | Bundle group links | 0.2.0 | Optionally draw one selectable path for links between the same two group ports without changing the model. |
 | 019 | Add more curve shapes | 0.2.0 | Render single arcs, waves and rounded steps for both previews and committed links. |
+| 020 | Drag from element bodies | 0.2.0 | Let the whole row start a link after the system drag threshold and snap both ends to the nearest visible port. |

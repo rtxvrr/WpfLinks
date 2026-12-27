@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -23,7 +24,10 @@ internal sealed class LinkSession : IDisposable
     private string? sourceId;
     private string? sourcePort;
     private MouseButton dragButton;
+    private BodyPress? press;
     private bool disposed;
+
+    private readonly record struct BodyPress(PortHit Endpoint, string Id, Point Start, MouseButton Button);
 
     internal LinkSession(FrameworkElement host, ObservableCollection<Link> links, AdornerLayer layer)
     {
@@ -115,10 +119,23 @@ internal sealed class LinkSession : IDisposable
         if (!new Rect(host.RenderSize).Contains(point))
             return;
         if (Links.MatchesGesture(host, e.ChangedButton, Keyboard.Modifiers, Keyboard.IsKeyDown)
-            && Pick(point) is { } endpoint && Begin(endpoint.Owner, point, endpoint.PortId))
+            && Pick(point, out var fromBody) is { } endpoint)
         {
-            e.Handled = true;
-            return;
+            if (fromBody)
+            {
+                // Leave the down event with the control until the pointer crosses the drag threshold.
+                press = new BodyPress(endpoint, Links.GetId(endpoint.Owner)!, e.GetPosition(inputRoot), e.ChangedButton);
+                inputRoot.PreviewMouseMove += MoveFromBody;
+                InputManager.Current.PreProcessInput += CheckBodyPress;
+                if (window != null)
+                    window.Deactivated += Cancel;
+                return;
+            }
+            if (Begin(endpoint.Owner, point, endpoint.PortId))
+            {
+                e.Handled = true;
+                return;
+            }
         }
         if (e.ChangedButton == MouseButton.Left && Keyboard.Modifiers == ModifierKeys.None && SelectAt(point))
         {
@@ -146,8 +163,11 @@ internal sealed class LinkSession : IDisposable
         return link != null;
     }
 
-    internal PortHit? Pick(Point point)
+    internal PortHit? Pick(Point point) => Pick(point, out _);
+
+    internal PortHit? Pick(Point point, out bool fromBody)
     {
+        fromBody = false;
         if (!host.IsVisible || !host.IsEnabled || !host.IsHitTestVisible ||
             !new Rect(host.RenderSize).Contains(point))
             return null;
@@ -156,7 +176,66 @@ internal sealed class LinkSession : IDisposable
             return null;
         if (overlay.PickPort(point, top) is { } port)
             return port;
-        return top != null && Links.GetPorts(top) is not { Count: > 0 } ? new PortHit(top, null) : null;
+        if (top == null)
+            return null;
+        if (Links.GetPorts(top) is not { Count: > 0 })
+            return new PortHit(top, null);
+        if (!Links.GetAllowElementDrag(host))
+            return null;
+        var nearest = overlay.NearestPort(point, top);
+        fromBody = nearest.HasValue;
+        return nearest;
+    }
+
+    internal static bool ExceedsDragThreshold(Point start, Point current) =>
+        Math.Abs(current.X - start.X) > SystemParameters.MinimumHorizontalDragDistance ||
+        Math.Abs(current.Y - start.Y) > SystemParameters.MinimumVerticalDragDistance;
+
+    private void MoveFromBody(object sender, MouseEventArgs e)
+    {
+        if (press is not { } candidate)
+            return;
+        if (!IsPressed(e, candidate.Button))
+        {
+            ClearBodyPress();
+            return;
+        }
+        if (!ExceedsDragThreshold(candidate.Start, e.GetPosition(inputRoot)))
+            return;
+
+        ClearBodyPress();
+        var element = candidate.Endpoint.Owner;
+        // A button normally captures on mouse down. Transfer only its own capture.
+        if (Mouse.Captured is { } captured &&
+            (captured is not ButtonBase button || !host.IsAncestorOf(button)
+                || (button != element && !button.IsAncestorOf(element))))
+            return;
+        if (!Links.GetAllowElementDrag(host) || Links.GetDragButton(host) != candidate.Button
+            || !host.IsAncestorOf(element) || !element.IsVisible || !element.IsEnabled || !element.IsHitTestVisible
+            || Links.GetId(element) != candidate.Id || !overlay.PortExists(candidate.Id, candidate.Endpoint.PortId))
+            return;
+        if (Begin(element, e.GetPosition(host), candidate.Endpoint.PortId))
+            e.Handled = true;
+    }
+
+    private void CheckBodyPress(object sender, PreProcessInputEventArgs e)
+    {
+        // Release can be routed outside the host while the original control owns the click.
+        var input = e.StagingItem.Input;
+        if (input.RoutedEvent == Mouse.PreviewMouseUpEvent || input.RoutedEvent == Mouse.PreviewMouseDownEvent
+            || input is KeyEventArgs { Key: Key.Escape } && input.RoutedEvent == Keyboard.PreviewKeyDownEvent)
+            ClearBodyPress();
+    }
+
+    private void ClearBodyPress()
+    {
+        if (press == null)
+            return;
+        press = null;
+        inputRoot.PreviewMouseMove -= MoveFromBody;
+        InputManager.Current.PreProcessInput -= CheckBodyPress;
+        if (window != null)
+            window.Deactivated -= Cancel;
     }
 
     // Clicks in transparent panel gaps can be routed to an ancestor outside the host.
@@ -203,17 +282,19 @@ internal sealed class LinkSession : IDisposable
         return true;
     }
 
-    private void Move(object sender, MouseEventArgs e)
-    {
-        var state = dragButton switch
+    private static bool IsPressed(MouseEventArgs e, MouseButton button) =>
+        (button switch
         {
             MouseButton.Right => e.RightButton,
             MouseButton.Middle => e.MiddleButton,
             MouseButton.XButton1 => e.XButton1,
             MouseButton.XButton2 => e.XButton2,
             _ => e.LeftButton
-        };
-        if (state != MouseButtonState.Pressed)
+        }) == MouseButtonState.Pressed;
+
+    private void Move(object sender, MouseEventArgs e)
+    {
+        if (!IsPressed(e, dragButton))
             Cancel();
         else
             overlay.Preview(source, e.GetPosition(host), sourcePort);
@@ -256,8 +337,8 @@ internal sealed class LinkSession : IDisposable
             return;
 
         foreach (var link in links)
-            if ((link.Source == from && link.Target == to && link.SourcePort == fromPort && link.TargetPort == toPort)
-                || (link.Source == to && link.Target == from && link.SourcePort == toPort && link.TargetPort == fromPort))
+            if (link != null && ((link.Source == from && link.Target == to && link.SourcePort == fromPort && link.TargetPort == toPort)
+                || (link.Source == to && link.Target == from && link.SourcePort == toPort && link.TargetPort == fromPort)))
                 return;
         links.Add(new Link(from, to) { SourcePort = fromPort, TargetPort = toPort });
     }
@@ -305,6 +386,7 @@ internal sealed class LinkSession : IDisposable
 
     internal void Cancel()
     {
+        ClearBodyPress();
         if (source == null)
             return;
 
