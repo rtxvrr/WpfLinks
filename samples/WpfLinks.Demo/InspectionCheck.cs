@@ -44,6 +44,19 @@ internal static partial class DemoCheck
             ReferenceEquals(Links.GetSelectedLink(host), demo.Connections[29]), "The wrong list was scrolled.");
         demo.AllResults.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Require(Links.GetPreviewLink(host) == null, "A stale preview survived.");
+        demo.Connections.Add(new Link("Rack 1", "Hub 1").WithPorts("Group", "Group"));
+        demo.JumpTopButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Idle();
+        demo.SearchBox.Text = "Feed 6";
+        demo.Results.SelectedIndex = 0;
+        demo.FocusSide.SelectedIndex = 2;
+        demo.FocusButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(demo.FocusCounts == (1, 30, 30), $"Unexpected group counts {demo.FocusCounts}.");
+        demo.Sources[0].IsExpanded = false;
+        await Idle();
+        Require(demo.FocusCounts == (1, 30, 31), $"Collapse lost descendants {demo.FocusCounts}.");
+        demo.FocusButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(Links.GetFocusFilter(host) == null, "Focus did not reset.");
         demo.Close();
     }
 }

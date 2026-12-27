@@ -57,3 +57,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 049 | Verify data binding on legacy clients | 0.2.0 | Exercise record adapters, frozen paths and height lookup in every package client and describe the new examples. |
 | 050 | Search both ends of a connection | 0.2.0 | Find model records by name, ID, port, direction and parent labels before revealing both original endpoints. |
 | 051 | Inspect overlapping routes and continuations | 0.2.0 | List every curve at a point and reveal a chosen remote endpoint without moving the near viewport. |
+| 052 | Focus incident connections | 0.2.0 | Dim unrelated routes and count direct links, descendant links and hidden endpoints independently of their containers. |

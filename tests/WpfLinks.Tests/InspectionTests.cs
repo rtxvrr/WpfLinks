@@ -55,6 +55,40 @@ public partial class WindowTests
         Assert.Same(links[19], Links.GetSelectedLink(host));
     });
 
+    [Fact]
+    public Task FocusPreservesGeometryAndMatchesEveryBundledMember() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.White };
+        Place(host, new Border { Width = 40, Height = 40 }, "left", 10, 20);
+        Place(host, new Border { Width = 40, Height = 40 }, "right", 230, 20);
+        Place(host, new Border { Width = 40, Height = 40 }, "other", 230, 150);
+        var links = new ObservableCollection<Link> { new("a", "b"), new("b", "a"), new("left", "other") };
+        Links.SetConnections(host, links);
+        Links.SetParents(host, [new LinkParent("a", "left"), new LinkParent("b", "right")]);
+        Links.SetIsExpanded(host.Children[0], false);
+        Links.SetIsExpanded(host.Children[1], false);
+        Links.SetBundleGroupLinks(host, true);
+        decorator.Child = host;
+        var layer = GetAdorner(host);
+        Assert.Equal(2, Lines(layer).Length);
+        var path = Links.GetPath(host, links[2]);
+        double Opacity(int i) => ((DrawingVisual)VisualTreeHelper.GetChild(layer, i)).Opacity;
+        int visits = 0;
+        Links.SetFocusFilter(host, link => { ++visits; return ReferenceEquals(link, links[1]); });
+        Assert.True(Links.IsEndpointVisible(host, "left"));
+        Assert.False(Links.IsEndpointVisible(host, "a"));
+        Assert.Equal(1, Opacity(0));
+        Assert.Equal(.15, Opacity(1));
+        Assert.Same(path, Links.GetPath(host, links[2]));
+        layer.RequestRefresh();
+        layer.Refresh();
+        Assert.Equal(3, visits);
+        Links.SetFocusFilter(host, null);
+        layer.Refresh();
+        Assert.Equal(1, Opacity(1));
+        Assert.Same(path, Links.GetPath(host, links[2]));
+    });
+
     private sealed class TestInspectionCommand : ICommand
     {
         internal object? Selection { get; private set; }

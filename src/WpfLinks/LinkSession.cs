@@ -108,6 +108,9 @@ internal sealed class LinkSession : IDisposable
 
     internal BundleLinks Members(Link link) => overlay.Members(link);
 
+    internal void FocusChanged() => overlay.FocusChanged();
+    internal bool IsEndpointVisible(string id) => overlay.IsEndpointVisible(id);
+
     internal void PreviewChanged() => overlay.SelectionChanged();
 
     internal System.Collections.ObjectModel.ReadOnlyCollection<LinkCandidate> InspectAt(Point point) =>

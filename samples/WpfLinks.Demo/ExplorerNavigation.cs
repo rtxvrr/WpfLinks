@@ -26,12 +26,14 @@ public partial class ExplorerWindow
         Links.SetInspectCommand(Surface, new Inspector(Inspect));
         Surface.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) =>
         {
+            QueueFocusCount();
             if (remoteByLink.Count > 0)
                 QueueSearch();
         }));
         FindTab.Unchecked += (_, _) =>
         {
             ClearInspection();
+            ClearFocusFilter();
             Results.ItemsSource = null;
         };
         Results.SelectionChanged += (_, _) =>
@@ -43,7 +45,12 @@ public partial class ExplorerWindow
         AllResults.Click += (_, _) => { ClearInspection(); Search(); };
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape && candidates != null)
+            if (e.Key == Key.Escape && focusId != null)
+            {
+                ClearFocusFilter();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Escape && candidates != null)
             {
                 ClearInspection();
                 Search();
@@ -101,6 +108,7 @@ public partial class ExplorerWindow
 
     private void QueueSearch()
     {
+        QueueFocusCount();
         if (findQueued || FindTab.IsChecked != true)
             return;
         findQueued = true;
@@ -169,6 +177,7 @@ public partial class ExplorerWindow
         Matches.Text = candidates == null ? $"{matches.Count} of {Connections.Count} connections" :
             $"{matches.Count} of {candidates.Count} at this point";
         RevealResult.IsEnabled = matches.Count > 0;
+        FocusButton.IsEnabled = matches.Count > 0 || focusId != null;
     }
 
     private void ResultKey(object sender, KeyEventArgs e)

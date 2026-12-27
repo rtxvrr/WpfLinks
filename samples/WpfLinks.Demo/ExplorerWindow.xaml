@@ -450,6 +450,16 @@
                             <TextBlock x:Name="Matches" Style="{StaticResource Caption}" Margin="0,8" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Bottom">
+                            <TextBlock x:Name="FocusSummary" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,6,0,0" Style="{StaticResource Caption}" />
+                            <DockPanel Margin="0,6,0,0">
+                                <Button DockPanel.Dock="Right" Content="Focus" x:Name="FocusButton" Margin="6,0,0,0" Click="Focus_Click" />
+                                <ComboBox x:Name="FocusSide" SelectedIndex="0" Margin="0" AutomationProperties.Name="Focus on">
+                                    <ComboBoxItem Content="Source" />
+                                    <ComboBoxItem Content="Destination" />
+                                    <ComboBoxItem Content="Source group" />
+                                    <ComboBoxItem Content="Target group" />
+                                </ComboBox>
+                            </DockPanel>
                             <Button Content="Show both ends" x:Name="RevealResult" Margin="0,8,0,0" Click="RevealResult_Click" />
                             <TextBlock Text="Pick an edge marker or click a selected curve again. Esc clears the list of candidates."
                                        Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />

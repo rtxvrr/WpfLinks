@@ -196,7 +196,10 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             projection.Update(links, collapsed, Links.GetBundleGroupLinks(host));
             Metrics?.EndProjection();
             projectionDirty = false;
+            focusDirty |= focusing || Links.GetFocusFilter(host) != null;
         }
+        if (focusDirty)
+            ApplyFocus();
         Metrics?.Start();
         var updateTools = positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty;
         var refreshAll = positionsDirty;
@@ -449,6 +452,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             lines.Add(i, line);
             orderDirty = true;
         }
+        if (focusing)
+            SetEmphasis(i, line);
         var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
         if (i == previewIndex)
             line.Draw(route, Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd);
@@ -520,7 +525,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
     internal void EnsureFresh()
     {
-        if (positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty)
+        if (positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty || focusDirty)
             Refresh();
     }
 
@@ -706,6 +711,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         internal void Clear()
         {
             using var empty = Visual.RenderOpen();
+            Visual.Opacity = 1;
             previous = null;
             path = null;
             stroke = null;
