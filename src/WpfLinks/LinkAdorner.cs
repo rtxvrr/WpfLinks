@@ -30,6 +30,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private bool positionsDirty = true;
     private bool scanOnLayout;
     private int highlighted = -1;
+    internal RefreshMetrics? Metrics { get; set; }
 
     internal LinkAdorner(FrameworkElement host, ObservableCollection<Link> links) : base(host)
     {
@@ -121,12 +122,17 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
         if (indexDirty)
         {
+            Metrics?.Start();
             endpoints.Clear();
             scanOnLayout = false;
             Index(AdornedElement);
+            Metrics?.EndIndex();
+            Metrics?.Start();
             projection.Update(links, IsCollapsed, Links.GetBundleGroupLinks(host));
+            Metrics?.EndProjection();
             indexDirty = false;
         }
+        Metrics?.Start();
         var refreshAll = positionsDirty || lines.Count != links.Count + 1;
         if (refreshAll)
         {
@@ -149,6 +155,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 RefreshLine(index);
         }
         moved.Clear();
+        Metrics?.EndDrawing();
 
         LinkRoute? preview = null;
         if (origin != null && AdornedElement.IsAncestorOf(origin) && MeasureAnchor(origin) is { } start
@@ -253,6 +260,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     private void RefreshLine(int i)
     {
+        if (Metrics is { } metrics)
+            metrics.RouteVisits++;
         var stroke = Links.GetStroke(host);
         var shape = Links.GetShape(host);
         var curvature = Links.GetCurvature(host);
