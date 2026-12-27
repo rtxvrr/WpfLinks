@@ -339,6 +339,51 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         orderDirty = false;
     }
 
+    internal LinkStatus Status(Link link)
+    {
+        EnsureFresh();
+        int index = projection.OwnerOf(link);
+        if (index < 0)
+            return LinkStatus.NotInCollection;
+        if (projection[index] is not { } edge)
+            return projection.ExplainUnresolved(link);
+        if (lines.TryGetValue(index, out var drawing))
+        {
+            if (!ReferenceEquals(link, links[index]))
+                return LinkStatus.Bundled;
+            return drawing.HasContinuation ? LinkStatus.Continuation : LinkStatus.Visible;
+        }
+
+        var source = EndpointStatus(edge.Start);
+        var target = EndpointStatus(edge.End);
+        if (source is not (LinkStatus.Visible or LinkStatus.Offscreen))
+            return source;
+        if (target is not (LinkStatus.Visible or LinkStatus.Offscreen))
+            return target;
+        return source == LinkStatus.Offscreen || target == LinkStatus.Offscreen
+            ? LinkStatus.Offscreen : LinkStatus.Overlap;
+    }
+
+    private LinkStatus EndpointStatus(EndpointKey key)
+    {
+        if (!endpoints.TryGetValue(key.Id, out var element))
+            return Boundary(key) == null ? LinkStatus.Unrealized : LinkStatus.Offscreen;
+        if (element == null)
+            return LinkStatus.DuplicateId;
+        if (!element.IsVisible || element.RenderSize.Width <= 0 || element.RenderSize.Height <= 0)
+            return LinkStatus.Hidden;
+        if (key.Port != null)
+        {
+            int matches = Links.GetPorts(element)?.Count(port => port.Id == key.Port) ?? 0;
+            if (matches == 0)
+                return LinkStatus.MissingPort;
+            if (matches > 1)
+                return LinkStatus.DuplicatePort;
+        }
+        return Resolve(key.Id) == null || key.Port != null && ports.Find(key) == null
+            ? LinkStatus.Offscreen : LinkStatus.Visible;
+    }
+
     internal BundleLinks Members(Link link)
     {
         EnsureFresh();
@@ -651,6 +696,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         private Pen? hitPen;
         private bool startMarker;
         private bool endMarker;
+        internal bool HasContinuation => startMarker || endMarker;
 
         internal void Clear()
         {

@@ -33,6 +33,15 @@ internal sealed class Projection
     internal bool TracksGroup(string id) => collapsedGroups.ContainsKey(id);
     internal bool HasLinks(string id) => incident.ContainsKey(id);
 
+    internal LinkStatus ExplainUnresolved(Link link)
+    {
+        bool IsCollapsed(string id) => collapsedGroups.GetValueOrDefault(id);
+        if (hierarchy.Resolve(new(link.Source, link.SourcePort), IsCollapsed, out var status) == null ||
+            hierarchy.Resolve(new(link.Target, link.TargetPort), IsCollapsed, out status) == null)
+            return status;
+        return LinkStatus.SameEndpoint;
+    }
+
     internal bool GroupChanged(string id, Func<string, bool> collapsed) =>
         collapsedGroups.TryGetValue(id, out var state) && state != collapsed(id);
 

@@ -49,8 +49,12 @@ internal sealed class LinkHierarchy
                 groups.Add(edge.Parent);
     }
 
-    internal EndpointKey? Resolve(EndpointKey original, Func<string, bool> isCollapsed)
+    internal EndpointKey? Resolve(EndpointKey original, Func<string, bool> isCollapsed) =>
+        Resolve(original, isCollapsed, out _);
+
+    internal EndpointKey? Resolve(EndpointKey original, Func<string, bool> isCollapsed, out LinkStatus status)
     {
+        status = LinkStatus.InvalidEndpoint;
         if (Compatibility.IsBlank(original.Id)
             || (original.Port != null && Compatibility.IsBlank(original.Port)))
             return null;
@@ -63,12 +67,16 @@ internal sealed class LinkHierarchy
         {
             // A path longer than the number of children must revisit a child.
             if (edge == null || remaining-- == 0)
+            {
+                status = edge == null ? LinkStatus.InvalidParent : LinkStatus.ParentCycle;
                 return null;
+            }
 
             current = edge.Parent;
             if (isCollapsed(current))
                 result = new EndpointKey(current, edge.ParentPort);
         }
+        status = LinkStatus.Visible;
         return result;
     }
 }

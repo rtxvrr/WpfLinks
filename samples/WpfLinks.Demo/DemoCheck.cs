@@ -163,6 +163,8 @@ internal static class DemoCheck
         CheckVirtualization();
         int controls = Realized();
         int initial = CountPaths();
+        Require(demo.Connections.Count(link => Links.GetStatus(host, link) is
+            LinkStatus.Visible or LinkStatus.Continuation) == initial, "Route status disagrees with the drawing.");
         Require(initial >= 12, $"Expected visible routes plus continuations, got {initial}.");
         demo.OffscreenToggle.IsChecked = false;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -197,6 +199,7 @@ internal static class DemoCheck
         Require(bundles is > 1 and <= 25 && demo.StressLeft.Items.Count == 100,
             $"Expected a dense set of bundled links, got {bundles}.");
         var members = Links.GetBundleMembers(host, demo.Connections[0]);
+        Require(Links.GetStatus(host, members[1]) == LinkStatus.Bundled, "Missing bundle status.");
         Require(members.Count > 1 && demo.NextButton.IsVisible, "Expected a bundle picker.");
         demo.NextButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

@@ -84,6 +84,8 @@ internal sealed class LinkSession : IDisposable
 
     internal BundleLinks Members(Link link) => overlay.Members(link);
 
+    internal LinkStatus Status(Link link) => overlay.Status(link);
+
     private void GroupChanged(object sender, RoutedEventArgs args) => QueueRefresh();
 
     private void LayoutUpdated(object? sender, EventArgs e)

@@ -41,3 +41,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 033 | Render visible paths only | 0.2.0 | Refresh incident routes, keep a bounded pool of drawings and pick only active paths in visual order. |
 | 034 | Isolate previews and verify session lifetimes | 0.2.0 | Check pointer-only work, defend capture reentry and verify 100 cycles of recycling, unload and collection replacement. |
 | 035 | Verify the stable API contract | 0.2.0 | Compare all six builds against the stable public surface and run a v0.1.0 client with the candidate DLL. |
+| 036 | Explain link visibility | 0.2.0 | Report why a specific link is hidden, pinned or grouped without retaining view objects or forcing layout. |
