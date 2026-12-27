@@ -108,6 +108,11 @@ internal sealed class LinkSession : IDisposable
 
     internal BundleLinks Members(Link link) => overlay.Members(link);
 
+    internal void PreviewChanged() => overlay.SelectionChanged();
+
+    internal System.Collections.ObjectModel.ReadOnlyCollection<LinkCandidate> InspectAt(Point point) =>
+        CanStartHandle(point) && overlay.PickPort(point, null) == null ? overlay.InspectAt(point) : Links.NoCandidates;
+
     internal LinkStatus Status(Link link) => overlay.Status(link);
 
     internal StreamGeometry? PathFor(Link link) => overlay.PathFor(link);
@@ -221,6 +226,18 @@ internal sealed class LinkSession : IDisposable
         if (!Links.GetIsSelectionEnabled(host))
             return false;
         var link = HitLink(point);
+        if (Links.GetInspectCommand(host) is { } inspect && CanStartHandle(point) &&
+            overlay.PickPort(point, null) == null)
+        {
+            bool repeat = link != null && ReferenceEquals(link, Links.GetSelectedLink(host));
+            var candidates = overlay.InspectAt(point, markersOnly: !repeat);
+            if ((candidates.Count > 1 || candidates.Count == 1 && candidates[0].RemoteSource != null)
+                && inspect.CanExecute(candidates))
+            {
+                inspect.Execute(candidates);
+                return true;
+            }
+        }
         if (link != null || (new Rect(host.RenderSize).Contains(point) && Hit(point) == null && IsGap(point)))
             Links.UpdateSelection(host, link);
         return link != null;

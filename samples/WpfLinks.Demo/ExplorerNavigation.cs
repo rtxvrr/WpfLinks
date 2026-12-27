@@ -10,16 +10,93 @@ public partial class ExplorerWindow
 {
     internal sealed record Match(Link Link, string From, string To, string Detail, string Spoken);
 
+    private sealed class Inspector(Action<IReadOnlyList<LinkCandidate>> show) : ICommand
+    {
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+        public bool CanExecute(object? parameter) => parameter is IReadOnlyList<LinkCandidate> { Count: > 0 };
+        public void Execute(object? parameter) => show((IReadOnlyList<LinkCandidate>)parameter!);
+    }
+
+    private IReadOnlyList<LinkCandidate>? candidates;
+    private readonly Dictionary<Link, string> remoteByLink = new(ReferenceEqualityComparer.Instance);
     private bool findQueued;
     private void ConfigureSearch()
     {
         FindTab.Checked += (_, _) => Search();
-        FindTab.Unchecked += (_, _) => Results.ItemsSource = null;
+        Links.SetInspectCommand(Surface, new Inspector(Inspect));
+        Surface.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) =>
+        {
+            if (remoteByLink.Count > 0)
+                QueueSearch();
+        }));
+        FindTab.Unchecked += (_, _) =>
+        {
+            ClearInspection();
+            Results.ItemsSource = null;
+        };
+        Results.SelectionChanged += (_, _) =>
+        {
+            var link = (Results.SelectedItem as Match)?.Link;
+            Links.SetPreviewLink(Surface, candidates == null ? null : link);
+            RevealResult.Content = link != null && remoteByLink.ContainsKey(link) ? "Show far end" : "Show both ends";
+        };
+        AllResults.Click += (_, _) => { ClearInspection(); Search(); };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape && candidates != null)
+            {
+                ClearInspection();
+                Search();
+                e.Handled = true;
+            }
+        };
         SearchBox.TextChanged += (_, _) => Search();
         SearchSide.SelectionChanged += (_, _) => Search();
         Connections.CollectionChanged += (_, _) => QueueSearch();
         foreach (var group in groups.Values)
             group.PropertyChanged += (_, _) => QueueSearch();
+    }
+
+    private void ClearInspection()
+    {
+        candidates = null;
+        remoteByLink.Clear();
+        AllResults.Visibility = Visibility.Collapsed;
+        Links.SetPreviewLink(Surface, null);
+    }
+
+    private void Inspect(IReadOnlyList<LinkCandidate> items)
+    {
+        candidates = items;
+        remoteByLink.Clear();
+        foreach (var item in items)
+            if (item.RemoteSource is bool source)
+                remoteByLink[item.Link] = source ? item.Link.Source : item.Link.Target;
+        AllResults.Visibility = Visibility.Visible;
+        FindTab.IsChecked = true;
+        SearchSide.SelectedIndex = 0;
+        SearchBox.Clear();
+        Search();
+    }
+
+    private string VisibleParent(string id) => Ancestors(id).LastOrDefault(g => !g.IsExpanded)?.Id ?? id;
+
+    private string Distance(string id)
+    {
+        var visible = VisibleParent(id);
+        var column = inputs.Contains(id) ? left : right;
+        if (column != null)
+        {
+            int rows = column.RowsAway(visible);
+            return rows == 0 ? "In view" : $"{Math.Abs(rows)} rows {(rows < 0 ? "above" : "below")}";
+        }
+        var viewer = inputs.Contains(id) ? StudioLeft : StudioRight;
+        var element = Descendants(viewer).FirstOrDefault(e => Links.GetId(e) == visible);
+        if (element == null)
+            return "Outside the view";
+        double y = element.TranslatePoint(new Point(0, element.RenderSize.Height / 2), viewer).Y;
+        return y < 0 ? $"{-y:0} DIP above" : y > viewer.ViewportHeight
+            ? $"{y - viewer.ViewportHeight:0} DIP below" : "In view";
     }
 
     private void QueueSearch()
@@ -70,6 +147,8 @@ public partial class ExplorerWindow
             .Where(s => s.Length > 0));
         if (link.Id != null)
             detail = $"{link.Id}  {detail}";
+        if (remoteByLink.TryGetValue(link, out string? remote))
+            detail = $"{(remote == link.Source ? "Source" : "Target")} · {Distance(remote)}  {detail}";
         return new Match(link, from, "→ " + to, detail, $"From {from} to {to}. {detail}");
     }
 
@@ -77,11 +156,18 @@ public partial class ExplorerWindow
     {
         var previous = (Results.SelectedItem as Match)?.Link ?? RoutePicker.SelectedItem as Link;
         var scope = (LinkSearchScope)Math.Max(0, SearchSide.SelectedIndex);
-        var matches = new LinkSearch(SearchLabel).Find(Connections, SearchBox.Text, scope)
+        IEnumerable<Link> records = Connections;
+        if (candidates != null)
+        {
+            var accepted = candidates.Select(c => c.Link).ToHashSet(ReferenceEqualityComparer.Instance);
+            records = records.Where(accepted.Contains);
+        }
+        var matches = new LinkSearch(SearchLabel).Find(records, SearchBox.Text, scope)
             .Select(DescribeMatch).ToList();
         Results.ItemsSource = matches;
         Results.SelectedItem = matches.FirstOrDefault(m => ReferenceEquals(m.Link, previous)) ?? matches.FirstOrDefault();
-        Matches.Text = $"{matches.Count} of {Connections.Count} connections";
+        Matches.Text = candidates == null ? $"{matches.Count} of {Connections.Count} connections" :
+            $"{matches.Count} of {candidates.Count} at this point";
         RevealResult.IsEnabled = matches.Count > 0;
     }
 
@@ -98,7 +184,24 @@ public partial class ExplorerWindow
     {
         if (Results.SelectedItem is not Match match)
             return;
+        if (!Connections.Any(link => ReferenceEquals(link, match.Link)))
+            return;
         SelectLink(match.Link);
-        Show_Click(sender, e);
+        if (!remoteByLink.TryGetValue(match.Link, out string? remote))
+        {
+            Show_Click(sender, e);
+            return;
+        }
+        StopScrolling();
+        Reveal(remote);
+        Dispatcher.InvokeAsync(() =>
+        {
+            bool input = inputs.Contains(remote);
+            if ((input ? left : right) is { } column)
+                column.Show(remote);
+            else
+                BringIntoView(input ? SourceList : DestinationList, remote);
+            QueueSearch();
+        }, DispatcherPriority.Loaded);
     }
 }

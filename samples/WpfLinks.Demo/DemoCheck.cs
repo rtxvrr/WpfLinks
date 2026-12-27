@@ -63,6 +63,7 @@ internal static partial class DemoCheck
                 HistoryCheck.Run();
                 await CheckExplorer();
                 await CheckStress();
+                await CheckMarker();
                 await CheckGallery(quick, input);
                 Application.Current.Shutdown(0);
             }

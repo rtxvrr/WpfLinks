@@ -439,6 +439,7 @@
                 <Grid>
                     <DockPanel Margin="12,10" Visibility="{Binding IsChecked, ElementName=FindTab, Converter={StaticResource VisibleIf}}">
                         <StackPanel DockPanel.Dock="Top">
+                            <Button Content="All connections" x:Name="AllResults" Visibility="Collapsed" Margin="0,0,0,6" />
                             <TextBlock Text="Search connections" Style="{StaticResource Caption}" />
                             <TextBox x:Name="SearchBox" Padding="7,5" Margin="0,6,0,0" AutomationProperties.Name="Name, ID, port or group" />
                             <ComboBox x:Name="SearchSide" SelectedIndex="0" AutomationProperties.Name="Search direction">
@@ -450,7 +451,7 @@
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Bottom">
                             <Button Content="Show both ends" x:Name="RevealResult" Margin="0,8,0,0" Click="RevealResult_Click" />
-                            <TextBlock Text="Search the ID, port or group. Try “камера” in Studio or “Rack 1” in the load test."
+                            <TextBlock Text="Pick an edge marker or click a selected curve again. Esc clears the list of candidates."
                                        Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                         <ListBox x:Name="Results" BorderBrush="#D4DFEB" ScrollViewer.HorizontalScrollBarVisibility="Disabled"

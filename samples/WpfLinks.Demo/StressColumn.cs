@@ -52,6 +52,16 @@ public sealed class StressColumn
         }
     }
 
+    internal int RowsAway(string id)
+    {
+        if (!indices.TryGetValue(id, out int index))
+            return 0;
+        var y = index * RowHeight + 17 - Viewer.VerticalOffset;
+        if (y < 0)
+            return (int)Math.Floor(y / RowHeight);
+        return (int)Math.Ceiling(Math.Max(0, y - Viewer.ViewportHeight) / RowHeight);
+    }
+
     internal void Show(string id)
     {
         if (indices.TryGetValue(id, out var index))
@@ -72,7 +82,7 @@ public sealed class StressColumn
         var center = index * RowHeight + 17 - Viewer.VerticalOffset;
         if (center >= 0 && center <= rect.Height)
             return null;
-        return new OffscreenEndpoint(new Point(destination ? rect.Left + 12 : rect.Right - 12,
+        return new OffscreenEndpoint(new Point(destination ? rect.Left - 10 : rect.Right + 10,
             center < 0 ? rect.Top : rect.Bottom), destination ? Dock.Left : Dock.Right);
     }
 }

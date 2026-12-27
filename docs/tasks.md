@@ -56,3 +56,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 048 | Measure ports on native controls | 0.2.0 | Add a DPI-aware input fixture for WPF grids, trees, virtual lists, editors and nested viewports with explicit hardware checks. |
 | 049 | Verify data binding on legacy clients | 0.2.0 | Exercise record adapters, frozen paths and height lookup in every package client and describe the new examples. |
 | 050 | Search both ends of a connection | 0.2.0 | Find model records by name, ID, port, direction and parent labels before revealing both original endpoints. |
+| 051 | Inspect overlapping routes and continuations | 0.2.0 | List every curve at a point and reveal a chosen remote endpoint without moving the near viewport. |

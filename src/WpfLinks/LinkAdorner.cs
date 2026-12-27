@@ -212,6 +212,16 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             affected.Clear();
             if (selectionDirty)
             {
+                int peek = projection.OwnerOf(Links.GetPreviewLink(host));
+                if (peek != previewIndex)
+                {
+                    if (lines.ContainsKey(previewIndex))
+                        affected.Add(previewIndex);
+                    if (lines.ContainsKey(peek))
+                        affected.Add(peek);
+                    previewIndex = peek;
+                    orderDirty = true;
+                }
                 int next = projection.OwnerOf(Links.GetSelectedLink(host));
                 if (next != highlighted)
                 {
@@ -277,6 +287,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         ports.End();
 
         int next = projection.OwnerOf(Links.GetSelectedLink(host));
+        int peek = projection.OwnerOf(Links.GetPreviewLink(host));
+        orderDirty |= previewIndex != peek;
+        previewIndex = peek;
         orderDirty |= next != highlighted;
         highlighted = next;
         // Retire last frame's paths before allocating replacements. The old
@@ -304,11 +317,13 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     {
         paintOrder.Clear();
         foreach (var index in lines.Keys)
-            if (index != highlighted)
+            if (index != highlighted && index != previewIndex)
                 paintOrder.Add(index);
         paintOrder.Sort();
-        if (lines.ContainsKey(highlighted))
+        if (highlighted != previewIndex && lines.ContainsKey(highlighted))
             paintOrder.Add(highlighted);
+        if (lines.ContainsKey(previewIndex))
+            paintOrder.Add(previewIndex);
 
         // A recycled drawing can stay attached if it already has the right slot.
         int same = 0;
@@ -435,7 +450,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             orderDirty = true;
         }
         var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
-        if (i == highlighted)
+        if (i == previewIndex)
+            line.Draw(route, Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd);
+        else if (i == highlighted)
             line.Draw(route, Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd);
         else
             line.Draw(route, stroke, width, link.Color, clipStart, clipEnd);
@@ -682,6 +699,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         private bool startMarker;
         private bool endMarker;
         internal bool HasContinuation => startMarker || endMarker;
+        internal bool IsStartMarker => startMarker;
+        internal bool MarkerHit(Point point) => HasContinuation && previous is { } route &&
+            (point - (startMarker ? route.Start : route.End)).LengthSquared <= 64;
 
         internal void Clear()
         {
