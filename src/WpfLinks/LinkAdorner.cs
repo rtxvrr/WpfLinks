@@ -260,6 +260,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         if (updateTools)
             RefreshTools();
         DrawPreview();
+        if (bridgesDirty)
+            ScheduleBridges();
 
         if (refreshAll)
         {
@@ -324,6 +326,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
     private void UpdateOrder()
     {
+        bridgesDirty = true;
         paintOrder.Clear();
         foreach (var index in lines.Keys)
             if (index != highlighted && index != previewIndex)
@@ -491,6 +494,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             width = appearance.Thickness;
         double dpi = appearance?.Label == null ? 1 : PixelsPerDip();
         var label = LabelStyle.For(appearance, i == previewIndex || i == highlighted, dpi, paper, ink);
+        int revision = line.DrawingRevision;
         if (i == previewIndex)
             line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics, ends, label);
         else if (i == highlighted)
@@ -498,6 +502,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         else
             line.Draw(route, ink ?? appearance?.Stroke ?? stroke, width,
                 ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics, ends, label);
+        bridgesDirty |= revision != line.DrawingRevision;
     }
 
     private Attachment? Boundary(EndpointKey key)
@@ -722,6 +727,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     public void Dispose()
     {
         retired = true;
+        StopBridges();
         if (pending)
             CompositionTarget.Rendering -= OnFrame;
         StopObserving();
@@ -820,6 +826,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 endMarker == clipEnd && labelStyle == label))
                 return;
 
+            DrawingRevision++;
             if (label.Text != labelStyle.Text || label.Width != labelStyle.Width ||
                 label.Dpi != labelStyle.Dpi || label.Foreground != labelStyle.Foreground)
                 caption = null;

@@ -75,3 +75,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 067 | Verify model operations in package clients | 0.2.0 | Test bulk preview, request identity, comparison, traversal and contact attachment across the package matrix. |
 | 068 | Validate custom routes before drawing | 0.2.0 | Use one validated path for rendering, hit testing and labels with fallback to the built-in route for invalid geometry. |
 | 069 | Route around padded obstacles | 0.2.0 | Search bounded orthogonal paths off the UI thread, report blocked corridors and discard obsolete results. |
+| 070 | Mark crossings after motion settles | 0.2.0 | Open a visual gap under the selected path without changing picking or processing hidden routes. |

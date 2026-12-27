@@ -11,6 +11,8 @@ internal sealed class MeasuredPath
     internal readonly record struct Sample(Point Point, Vector Direction);
     private readonly List<Point> points = [];
     private readonly List<double> offsets = [];
+    internal int Count => points.Count;
+    internal Point this[int index] => points[index];
     internal double Length => offsets.Count == 0 ? 0 : offsets[offsets.Count - 1];
 
     internal MeasuredPath(LinkRoute route)

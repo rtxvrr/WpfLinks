@@ -21,6 +21,7 @@ internal sealed partial class LinkAdorner
     {
         keyboardTarget = null;
         activeDraft = value;
+        bridgesDirty = true;
         previewDraft = at.HasValue ? value : null;
         pointer = at.GetValueOrDefault();
         InvalidateTools();

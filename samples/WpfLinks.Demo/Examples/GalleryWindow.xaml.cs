@@ -45,6 +45,9 @@ public partial class GalleryWindow : Window
         new("maze", "Obstacle routing",
             "Move the central barrier, close the corridor or deliberately expire the time budget. Dashes indicate the automatic fallback when no safe route is available.",
             () => new MazePage()),
+        new("bridge", "Crossings",
+            "Select a diagonal to see the gap beneath it. Move a port to suspend marks until the lines settle. Shared ends stay joined and the original paths remain selectable.",
+            () => new BridgePage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];
