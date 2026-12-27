@@ -22,7 +22,8 @@ public interface IVirtualLinkLayout
 public static partial class Links
 {
     /// <summary>Returns the frozen centerline in host coordinates, or null for a hidden record.
-    /// A bundled member returns the common path in the owner's direction.</summary>
+    /// A bundled member returns the common path in the owner's direction.
+    /// For branches, this is the individual segment. Use Branches.GetTrunk for the shared part.</summary>
     public static System.Windows.Media.Geometry? GetPath(FrameworkElement host, Link link) =>
         Session(host)?.PathFor(link);
 

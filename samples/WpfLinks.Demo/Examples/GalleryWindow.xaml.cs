@@ -48,6 +48,9 @@ public partial class GalleryWindow : Window
         new("bridge", "Crossings",
             "Select a diagonal to see the gap beneath it. Move a port to suspend marks until the lines settle. Shared ends stay joined and the original paths remain selectable.",
             () => new BridgePage()),
+        new("branches", "Shared branches",
+            "One output feeds 100 individually named inputs. Click the count to list the recipients. Choose any row to trace the entire path or switch off the shared segment.",
+            () => new BranchPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

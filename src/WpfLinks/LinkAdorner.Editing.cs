@@ -143,7 +143,7 @@ internal sealed partial class LinkAdorner
             projection[highlighted] is { } edge)
         {
             bool reversed = projection.Project(new(selected.Source, selected.SourcePort)) == edge.End;
-            a = Inset(route, !reversed, line.HandleInset(!reversed));
+            a = Inset(line.Stem?.Route ?? route, !reversed, line.HandleInset(!reversed));
             b = Inset(route, reversed, line.HandleInset(reversed));
         }
 

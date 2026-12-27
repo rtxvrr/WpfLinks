@@ -196,6 +196,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                     counters.ParentPasses++;
             }
             projection.Update(links, collapsed, Links.GetBundleGroupLinks(host));
+            RebuildTrunks();
             Metrics?.EndProjection();
             projectionDirty = false;
             focusDirty |= focusing || Links.GetFocusFilter(host) != null;
@@ -254,6 +255,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         styleChanges.Clear();
         if (orderDirty)
             UpdateOrder();
+        if (trunks != null && updateTools)
+            RefreshTrunks();
         moved.Clear();
         Metrics?.EndDrawing();
 
@@ -426,6 +429,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         var curvature = Links.GetCurvature(host);
         var thickness = Links.GetThickness(host);
         LinkRoute? route = null;
+        Trunk? trunk = null;
         var builder = Experimental.Routing.GetBuilder(host);
         Experimental.RouteRequest? request = null;
         bool clipStart = false, clipEnd = false;
@@ -443,7 +447,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 var end = to ?? Attachment.Automatic(b!.Value, a!.Value.Center);
                 if (start.Position != end.Position && (from != null || to != null ||
                     Vector.Multiply(end.Position - start.Position, b!.Value.Center - a!.Value.Center) > 0))
-                    Build(start, end, edge.Lane);
+                    Build(start, end, edge.Lane, edge.Start);
             }
             else if (clipStart != clipEnd && Links.GetShowOffscreenLinks(host) &&
                      Boundary(clipStart ? edge.Start : edge.End) is { } boundary)
@@ -455,8 +459,10 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             }
         }
 
-        void Build(Attachment start, Attachment end, double lane)
+        void Build(Attachment start, Attachment end, double lane, EndpointKey? source = null)
         {
+            if (trunks != null && source is { } key)
+                trunk = Split(key, ref start, end);
             route = LinkRoute.Create(start, end, shape, curvature, lane, host.RenderSize);
             if (builder != null)
                 request = new Experimental.RouteRequest(start.Position, start.Outward, end.Position, end.Outward,
@@ -477,6 +483,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             lines.Add(i, line);
             orderDirty = true;
         }
+        line.Stem = trunk;
         if (builder != null && request is { } parameters)
             route = line.RouteWith(builder, link, parameters, route.Value);
         if (focusing)
@@ -484,7 +491,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         var ends = default(EndStyle);
         if (appearance != null && projection[i] is { } visible)
         {
-            ends = new EndStyle(clipStart ? LinkMarker.None : appearance.StartMarker,
+            ends = new EndStyle(clipStart || trunk != null ? LinkMarker.None : appearance.StartMarker,
                 clipEnd ? LinkMarker.None : appearance.EndMarker,
                 Compatibility.IsFinite(appearance.MarkerSize) ? appearance.MarkerSize : 12,
                 ports.Clearance(visible.Start), ports.Clearance(visible.End), appearance.Dashed);
@@ -606,6 +613,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     internal Link? HitLink(Point point, bool useBounds = true)
     {
         EnsureFresh();
+        if (HitTrunk(point) is { } stem)
+            return stem.Owners.Contains(highlighted) ? Links.GetSelectedLink(host) : links[stem.Owners[0]];
         int best = -1;
         double? distance = null;
         for (int slot = paintOrder.Count - 1; slot >= 0; slot--)
@@ -768,6 +777,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             using var empty = Visual.RenderOpen();
             InvalidateStyle();
             Visual.Opacity = 1;
+            Stem = null;
             previous = null;
             path = null;
             measured = null;

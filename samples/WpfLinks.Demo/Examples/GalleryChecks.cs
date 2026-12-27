@@ -40,6 +40,7 @@ internal static partial class DemoCheck
             await CheckRoutes(gallery);
             await CheckMaze(gallery);
             await CheckBridge(gallery);
+            await CheckBranch(gallery);
         }
         finally { gallery.Close(); }
     }

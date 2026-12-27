@@ -62,7 +62,9 @@ internal sealed partial class LinkAdorner
             if (lines[i].MarkerHit(point))
                 owners.Add(i);
         bool marker = owners.Count != 0;
-        if (!marker && !markersOnly)
+        if (!marker && HitTrunk(point) is { } stem)
+            owners.UnionWith(stem.Owners);
+        else if (!marker && !markersOnly)
             foreach (var i in paintOrder)
                 if (lines[i].Contains(point, true, Metrics))
                     owners.Add(i);
