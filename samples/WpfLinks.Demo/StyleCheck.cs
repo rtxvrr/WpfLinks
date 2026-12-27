@@ -37,6 +37,15 @@ internal static partial class DemoCheck
         await Idle();
         Require(Links.GetStyleResolver(host) == null && Links.GetPorts(camera)!.All(p => p.Symbol == null),
             "The default style could not be restored.");
+        demo.StartPicker.SelectedItem = LinkMarker.Ring;
+        demo.EndPicker.SelectedItem = LinkMarker.Arrow;
+        demo.Dashes.IsChecked = true;
+        await Idle();
+        Links.Synchronize(host);
+        var art = visual.Drawing.Children.OfType<GeometryDrawing>().ToArray();
+        Require(art.Length >= 3 && art[^2].Geometry is GeometryGroup && art[^1].Pen == null &&
+            (SystemParameters.HighContrast || art[0].Pen.DashStyle.Dashes.Count > 0), "Independent markers did not render. " +
+                string.Join(", ", art.Select(a => $"{a.Geometry.GetType().Name} dashes={a.Pen?.DashStyle?.Dashes.Count}")));
         demo.Close();
     }
 }

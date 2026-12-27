@@ -67,6 +67,7 @@ internal readonly record struct Attachment(Point Position, Vector Outward)
 internal readonly record struct LinkRoute(Point Start, Point Control1, Point Control2, Point End)
 {
     private Step? Steps { get; init; }
+    internal int MeasurementPieces => Steps != null ? 10 : IsLine ? 1 : 4;
     private bool IsLine => Steps is null && Control1 == Start && Control2 == End;
 
     public static LinkRoute Create(Attachment start, Attachment end, LinkShape shape,

@@ -74,6 +74,8 @@ internal sealed class PortScene
 
     internal Attachment? Find(EndpointKey key) => markers.GetValueOrDefault(key)?.Anchor;
 
+    internal double Clearance(EndpointKey key) => markers.TryGetValue(key, out var item) ? item.Clearance : 0;
+
     internal void Highlight(LinkHints? hints, LinkDraft? draft)
     {
         foreach (var (key, marker) in markers)
@@ -137,6 +139,7 @@ internal sealed class PortScene
         internal Attachment Anchor { get; private set; }
         internal double Radius { get; private set; }
         internal bool Current { get; set; }
+        internal double Clearance => symbol == null || paper != null ? Radius : Math.Sqrt(2) * Radius;
         private Brush? fill, paper;
         private bool unavailable;
         private Geometry? symbol;

@@ -466,16 +466,24 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         }
         if (focusing)
             SetEmphasis(i, line);
+        var ends = default(EndStyle);
+        if (appearance != null && projection[i] is { } visible)
+        {
+            ends = new EndStyle(clipStart ? LinkMarker.None : appearance.StartMarker,
+                clipEnd ? LinkMarker.None : appearance.EndMarker,
+                Compatibility.IsFinite(appearance.MarkerSize) ? appearance.MarkerSize : 12,
+                ports.Clearance(visible.Start), ports.Clearance(visible.End), appearance.Dashed);
+        }
         var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
         if (appearance is { Thickness: > 0 } && Compatibility.IsFinite(appearance.Thickness))
             width = appearance.Thickness;
         if (i == previewIndex)
-            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics);
+            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics, ends);
         else if (i == highlighted)
-            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true, Metrics);
+            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true, Metrics, ends);
         else
             line.Draw(route, ink ?? appearance?.Stroke ?? stroke, width,
-                ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics);
+                ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics, ends);
     }
 
     private Attachment? Boundary(EndpointKey key)
@@ -713,6 +721,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         private Brush? stroke;
         private Brush? contrast;
         private bool dashed;
+        private EndStyle ends;
+        private MeasuredPath? measured;
+        private DecoratedStroke? decorated;
         private Color? color;
         private Pen? pen;
         private StreamGeometry? path;
@@ -733,6 +744,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             Visual.Opacity = 1;
             previous = null;
             path = null;
+            measured = null;
+            decorated = null;
+            ends = default;
             stroke = contrast = null;
             color = null;
             pen = hitPen = null;
@@ -749,17 +763,22 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             if (metrics != null)
                 metrics.StrokeTests++;
             hitPen ??= new Pen(Brushes.Black, Math.Max(10, pen!.Thickness + 6));
-            return path.StrokeContains(hitPen, point);
+            return MarkerContains(point) || (decorated?.Stroke ?? path).StrokeContains(hitPen, point);
         }
+
+        private bool MarkerContains(Point point) =>
+            decorated is { } art && (art.Start?.FillContains(point) == true || art.End?.FillContains(point) == true);
 
         internal double Distance(Point point, Pen probe)
         {
+            if (MarkerContains(point))
+                return 0;
             // Find the narrowest stroke containing the point on the rendered geometry.
             double low = 0, high = hitPen!.Thickness;
             for (int i = 0; i < 10 && high - low > .05; i++)
             {
                 probe.Thickness = low + (high - low) / 2;
-                if (path!.StrokeContains(probe, point, .025, ToleranceType.Absolute))
+                if ((decorated?.Stroke ?? path!).StrokeContains(probe, point, .025, ToleranceType.Absolute))
                     high = probe.Thickness;
                 else
                     low = probe.Thickness;
@@ -769,11 +788,11 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
         internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint,
             bool clipStart = false, bool clipEnd = false, Brush? paper = null, bool active = false,
-            RefreshMetrics? metrics = null)
+            RefreshMetrics? metrics = null, EndStyle decorations = default)
         {
-            bool patterned = paper != null && active;
+            bool patterned = paper == null ? decorations.Dashed : active;
             bool restyle = pen == null || stroke != brush || color != tint || pen.Thickness != thickness ||
-                paper != contrast || dashed != patterned;
+                paper != contrast || dashed != patterned || ends != decorations;
             if (value == previous && (value == null || !restyle && startMarker == clipStart && endMarker == clipEnd))
                 return;
 
@@ -782,11 +801,20 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             startMarker = clipStart;
             endMarker = clipEnd;
             if (value != previous)
+            {
                 path = value?.Geometry();
+                measured = null;
+                decorated = null;
+            }
+            if (ends != decorations)
+                decorated = null;
+            ends = decorations;
             previous = value;
             using var drawing = Visual.RenderOpen();
             if (path == null)
                 return;
+            if (ends.HasSymbols && decorated == null)
+                decorated = DecoratedStroke.Create(path, measured ??= new MeasuredPath(value!.Value), ends);
             if (restyle)
             {
                 contrast = paper;
@@ -796,17 +824,31 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 pen = new Pen(tint.HasValue ? new SolidColorBrush(tint.Value) : brush, thickness)
                 {
                     DashStyle = dashed ? DashStyles.Dash : DashStyles.Solid,
-                    StartLineCap = PenLineCap.Round,
-                    EndLineCap = PenLineCap.Round
+                    StartLineCap = ends.Start == LinkMarker.None ? PenLineCap.Round : PenLineCap.Flat,
+                    EndLineCap = ends.End == LinkMarker.None ? PenLineCap.Round : PenLineCap.Flat
                 };
                 if (tint.HasValue || brush.IsFrozen)
                     pen.Freeze();
                 hitPen = null;
             }
-            hitBounds = Rect.Inflate(path.Bounds, thickness / 2 + 5, thickness / 2 + 5);
+            var visible = decorated?.Stroke ?? path;
+            hitBounds = Rect.Inflate(visible.Bounds, thickness / 2 + 5, thickness / 2 + 5);
             if (paper != null)
-                drawing.DrawGeometry(null, new Pen(paper, thickness + 3), path);
-            drawing.DrawGeometry(null, pen, path);
+                drawing.DrawGeometry(null, new Pen(paper, thickness + 3), visible);
+            drawing.DrawGeometry(null, pen, visible);
+            if (decorated is { } art)
+            {
+                if (art.Start != null)
+                {
+                    hitBounds.Union(art.Start.Bounds);
+                    drawing.DrawGeometry(pen!.Brush, null, art.Start);
+                }
+                if (art.End != null)
+                {
+                    hitBounds.Union(art.End.Bounds);
+                    drawing.DrawGeometry(pen!.Brush, null, art.End);
+                }
+            }
             if (value is { } route && (clipStart || clipEnd))
                 drawing.DrawEllipse(paper ?? Brushes.White, pen, clipStart ? route.Start : route.End, 4, 4);
         }

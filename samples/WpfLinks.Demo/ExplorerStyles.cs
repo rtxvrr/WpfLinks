@@ -12,6 +12,13 @@ public partial class ExplorerWindow
 
     private void ConfigureStyles()
     {
+        StartPicker.ItemsSource = EndPicker.ItemsSource = Enum.GetValues<LinkMarker>();
+        StartPicker.SelectedIndex = EndPicker.SelectedIndex = 0;
+        StartPicker.SelectionChanged += (_, _) => ApplyStyle();
+        EndPicker.SelectionChanged += (_, _) => ApplyStyle();
+        MarkerSize.ValueChanged += (_, _) => ApplyStyle();
+        Dashes.Checked += (_, _) => ApplyStyle();
+        Dashes.Unchecked += (_, _) => ApplyStyle();
         SymbolPicker.SelectionChanged += (_, _) =>
         {
             if (SymbolPicker.SelectedIndex == 0)
@@ -63,11 +70,27 @@ public partial class ExplorerWindow
     private LinkAppearance? StatusStyle(int index) =>
         index > 0 ? TryFindResource(StatusKeys[index]) as LinkAppearance : null;
 
-    private LinkAppearance? ResolveStyle(Link link) => DataStyleToggle.IsChecked == true ? StatusStyle(State(link)) : null;
+    private bool Decorated => StartPicker.SelectedIndex > 0 || EndPicker.SelectedIndex > 0 || Dashes.IsChecked == true;
+
+    private LinkAppearance? ResolveStyle(Link link)
+    {
+        var style = DataStyleToggle.IsChecked == true ? StatusStyle(State(link)) : null;
+        if (!Decorated)
+            return style;
+        return new LinkAppearance
+        {
+            Stroke = style?.Stroke,
+            Thickness = style?.Thickness ?? 0,
+            StartMarker = (LinkMarker)StartPicker.SelectedItem,
+            EndMarker = (LinkMarker)EndPicker.SelectedItem,
+            MarkerSize = MarkerSize.Value,
+            Dashed = Dashes.IsChecked == true
+        };
+    }
 
     private void ApplyStyle()
     {
-        Links.SetStyleResolver(Surface, DataStyleToggle.IsChecked == true ? ResolveStyle : null);
+        Links.SetStyleResolver(Surface, DataStyleToggle.IsChecked == true || Decorated ? ResolveStyle : null);
         Links.InvalidateStyle(Surface);
     }
 

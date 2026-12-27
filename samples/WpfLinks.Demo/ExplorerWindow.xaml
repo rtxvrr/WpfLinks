@@ -477,7 +477,15 @@
                             <Button Content="Clear selection" x:Name="Unselect" Margin="0,12,0,6" />
                             <TextBlock Text="Selection temporarily overrides the color. Clear it to see the underlying style."
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            <StackPanel x:Name="EndOptions" />
+                            <TextBlock Text="LINE ENDS" Style="{StaticResource Caption}" Margin="0,16,0,6" />
+                            <TextBlock Text="Source" />
+                            <ComboBox x:Name="StartPicker" AutomationProperties.Name="Source marker" />
+                            <TextBlock Text="Destination" Margin="0,6,0,0" />
+                            <ComboBox x:Name="EndPicker" AutomationProperties.Name="Destination marker" />
+                            <TextBlock Text="Symbol size" Margin="0,8,0,0" />
+                            <Slider x:Name="MarkerSize" Minimum="6" Maximum="24" Value="12" TickFrequency="1"
+                                    IsSnapToTickEnabled="True" Margin="0,7" AutomationProperties.Name="Marker size" />
+                            <CheckBox x:Name="Dashes" Content="Dashed stroke" Margin="0,4" />
                             <StackPanel x:Name="LabelOptions" />
                         </StackPanel>
                     </ScrollViewer>
