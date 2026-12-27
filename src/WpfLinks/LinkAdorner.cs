@@ -412,7 +412,11 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     private LinkStatus EndpointStatus(EndpointKey key)
     {
         if (!endpoints.TryGetValue(key.Id, out var element))
+        {
+            if (Links.GetVirtualLayout(host) is ItemLinkLayout views && views.IsAmbiguous(key.Id))
+                return LinkStatus.DuplicateId;
             return Boundary(key) == null ? LinkStatus.Unrealized : LinkStatus.Offscreen;
+        }
         if (element == null)
             return LinkStatus.DuplicateId;
         if (!element.IsVisible || element.RenderSize.Width <= 0 || element.RenderSize.Height <= 0)
@@ -707,7 +711,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             if (child is UIElement element && Links.GetId(element) is { Length: > 0 } id)
             {
                 // A duplicate ID has no unambiguous endpoint.
-                if (!endpoints.TryAdd(id, element))
+                if (!endpoints.TryAdd(id, element) ||
+                    Links.GetVirtualLayout(host) is ItemLinkLayout views && views.IsAmbiguous(id))
                     endpoints[id] = null;
             }
 

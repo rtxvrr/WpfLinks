@@ -1,0 +1,95 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="WpfLinks.Demo.AdaptersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks">
+    <UserControl.Resources>
+        <wl:PortCollection x:Key="Send"><wl:Port Id="out" Side="Right" /></wl:PortCollection>
+        <wl:PortCollection x:Key="Receive"><wl:Port Id="in" Side="Left" /></wl:PortCollection>
+        <Style x:Key="Rows" TargetType="ItemsControl">
+            <Setter Property="Background" Value="{DynamicResource Paper}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        </Style>
+        <Style x:Key="Row" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="1,2" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <DataTemplate x:Key="Entry">
+            <Border x:Name="Card" wl:Links.Id="{Binding Id}" wl:Links.IsExpanded="{Binding Expanded}"
+                    wl:Links.Ports="{StaticResource Send}" Background="{DynamicResource Page}"
+                    CornerRadius="5" Margin="4,1,14,1" Padding="9,7">
+                <DockPanel Margin="{Binding Indent}">
+                    <Button DockPanel.Dock="Right" x:Name="Toggle" Click="Toggle_Click" Padding="8,1"
+                            MinHeight="26" Content="Collapse" Visibility="Collapsed" Margin="5,0,0,0" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" />
+                        <TextBlock Text="{Binding Description}" Style="{DynamicResource Caption}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Destination}" Value="True">
+                    <Setter TargetName="Card" Property="wl:Links.Ports" Value="{StaticResource Receive}" />
+                    <Setter TargetName="Card" Property="Margin" Value="14,1,4,1" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Group}" Value="True">
+                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource Wash}" />
+                    <Setter TargetName="Toggle" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Expanded}" Value="False">
+                    <Setter TargetName="Toggle" Property="Content" Value="Expand" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top">
+            <Button Content="Show both ends" x:Name="ShowEnds" Click="Reveal_Click" />
+            <Button Content="Collapse all" x:Name="CollapseAll" Click="Collapse_Click" />
+            <Button Content="Reverse order" x:Name="Reverse" Click="Reverse_Click" />
+            <CheckBox x:Name="Filter" Content="Odd folders" Checked="FilterChanged" Unchecked="FilterChanged" />
+            <CheckBox x:Name="Bundle" Content="Bundle groups" IsChecked="True" />
+            <CheckBox x:Name="Markers" Content="Edge markers" IsChecked="True" />
+        </WrapPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <ComboBox x:Name="Selection" DisplayMemberPath="Id" Width="140" DockPanel.Dock="Left"
+                      AutomationProperties.Name="Connection" />
+            <TextBlock x:Name="Report" VerticalAlignment="Center" Style="{DynamicResource Caption}"
+                       AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+        <Border Style="{DynamicResource Sheet}">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="42*" /><ColumnDefinition Width="16*" /><ColumnDefinition Width="42*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Recordings · 50,000 rows" Margin="4,0,0,10" Style="{DynamicResource Title}" />
+                <TextBlock Text="Destinations · 50,000 rows" Grid.Column="2" Margin="14,0,0,10"
+                           Style="{DynamicResource Title}" />
+                <Grid Grid.Row="1" Grid.ColumnSpan="3" x:Name="Host" Background="Transparent"
+                      wl:Links.BundleGroupLinks="{Binding ElementName=Bundle, Path=IsChecked}"
+                      wl:Links.ShowOffscreenLinks="{Binding ElementName=Markers, Path=IsChecked}"
+                      wl:Links.SelectedLink="{Binding ElementName=Selection, Path=SelectedItem, Mode=TwoWay}"
+                      wl:Links.HighlightTargets="True" wl:Links.AutoScroll="True" wl:Links.AllowReconnect="True">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="42*" /><ColumnDefinition Width="16*" /><ColumnDefinition Width="42*" />
+                    </Grid.ColumnDefinitions>
+                    <ListBox x:Name="Sources" Style="{StaticResource Rows}" ItemContainerStyle="{StaticResource Row}"
+                             ItemTemplate="{StaticResource Entry}" AutomationProperties.Name="Recordings" />
+                    <ListView Grid.Column="2" x:Name="Targets" Style="{StaticResource Rows}"
+                              ItemTemplate="{StaticResource Entry}" AutomationProperties.Name="Destinations">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource Row}" />
+                        </ListView.ItemContainerStyle>
+                    </ListView>
+                </Grid>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

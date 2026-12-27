@@ -40,6 +40,7 @@ internal static partial class DemoCheck
         {
             await CheckRecords(gallery);
             await CheckRows(gallery, quick ? 4 : 100);
+            await CheckAdapters(gallery);
             await CheckGrid(gallery, input);
             await CheckInputScales(gallery);
             await CheckBatch(gallery);
