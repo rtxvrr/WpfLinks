@@ -65,6 +65,7 @@ internal static partial class DemoCheck
                 await CheckStress();
                 await CheckMarker();
                 await CheckKeyboard(input);
+                await CheckStyle();
                 await CheckGallery(quick, input);
                 Application.Current.Shutdown(0);
             }

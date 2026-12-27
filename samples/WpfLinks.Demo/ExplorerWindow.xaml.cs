@@ -71,6 +71,7 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
         ConfigureEdits();
         ConfigureSearch();
         ConfigureKeys();
+        ConfigureStyles();
         DemoPalette.ApplyTo(this, ContrastToggle, ReduceMotion, Surface);
         ReduceMotion.Checked += (_, _) => StopScrolling();
         RoutePicker.SelectionChanged += (_, _) => QueueBundleUpdate();

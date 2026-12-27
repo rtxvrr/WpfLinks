@@ -52,7 +52,7 @@ internal sealed class PortScene
                 markers.Add(key, marker);
                 Visual.Children.Add(marker.Visual);
             }
-            marker.Update(owner, position, paper == null ? port.Fill ?? stroke : stroke, port.Radius, paper);
+            marker.Update(owner, position, paper == null ? port.Fill ?? stroke : stroke, port.Radius, paper, port.Symbol);
         }
     }
 
@@ -139,8 +139,11 @@ internal sealed class PortScene
         internal bool Current { get; set; }
         private Brush? fill, paper;
         private bool unavailable;
+        private Geometry? symbol;
+        private Rect symbolBounds;
 
-        internal void Update(UIElement owner, Attachment anchor, Brush brush, double radius, Brush? background)
+        internal void Update(UIElement owner, Attachment anchor, Brush brush, double radius, Brush? background,
+            Geometry? shape)
         {
             Current = true;
             Owner = owner;
@@ -148,8 +151,12 @@ internal sealed class PortScene
                 Visual.Offset = (Vector)anchor.Position;
             Anchor = anchor;
             bool disabled = !owner.IsEnabled || !owner.IsHitTestVisible;
-            if (Radius == radius && fill == brush && paper == background && disabled == unavailable)
+            var bounds = shape?.Bounds ?? Rect.Empty;
+            if (Radius == radius && fill == brush && paper == background && disabled == unavailable &&
+                symbol == shape && symbolBounds.Equals(bounds))
                 return;
+            symbol = shape;
+            symbolBounds = bounds;
             unavailable = disabled;
             paper = background;
             Radius = radius;
@@ -187,7 +194,17 @@ internal sealed class PortScene
                     drawing.DrawEllipse(null, edge, default, outer, outer);
                 return;
             }
-            drawing.DrawEllipse(fill, Outline, default, Radius, Radius);
+            if (symbol != null && symbolBounds.Width > 0 && symbolBounds.Height > 0 &&
+                Compatibility.IsFinite(symbolBounds.Width) && Compatibility.IsFinite(symbolBounds.Height))
+            {
+                double scale = 2 * Radius / Math.Max(symbolBounds.Width, symbolBounds.Height);
+                var center = symbolBounds.TopLeft + (symbolBounds.BottomRight - symbolBounds.TopLeft) * .5;
+                drawing.PushTransform(new MatrixTransform(scale, 0, 0, scale, -center.X * scale, -center.Y * scale));
+                drawing.DrawGeometry(fill, new Pen(Outline.Brush, Outline.Thickness / scale), symbol);
+                drawing.Pop();
+            }
+            else
+                drawing.DrawEllipse(fill, Outline, default, Radius, Radius);
             if (ring == null)
                 return;
             double r = Radius + 2.5;

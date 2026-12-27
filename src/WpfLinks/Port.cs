@@ -27,6 +27,10 @@ public sealed class Port : Freezable
         DependencyProperty.Register(nameof(Radius), typeof(double), typeof(Port), new PropertyMetadata(5.5),
             v => v is double d && d > 0 && Compatibility.IsFinite(d));
 
+    /// <summary>Identifies an optional vector symbol for this port.</summary>
+    public static readonly DependencyProperty SymbolProperty =
+        DependencyProperty.Register(nameof(Symbol), typeof(Geometry), typeof(Port));
+
     /// <summary>Identifies the connector brush.</summary>
     public static readonly DependencyProperty FillProperty =
         DependencyProperty.Register(nameof(Fill), typeof(Brush), typeof(Port));
@@ -45,6 +49,9 @@ public sealed class Port : Freezable
 
     /// <summary>Gets or sets a brush. Null follows the host stroke.</summary>
     public Brush? Fill { get => (Brush?)GetValue(FillProperty); set => SetValue(FillProperty, value); }
+
+    /// <summary>Gets or sets the port symbol. Its bounds fit the marker square. Null draws a circle.</summary>
+    public Geometry? Symbol { get => (Geometry?)GetValue(SymbolProperty); set => SetValue(SymbolProperty, value); }
 
     /// <inheritdoc />
     protected override Freezable CreateInstanceCore() => new Port();

@@ -23,6 +23,9 @@
         <SolidColorBrush x:Key="Blue" Color="#2564C0" />
         <SolidColorBrush x:Key="Teal" Color="#008374" />
         <SolidColorBrush x:Key="Plum" Color="#8C459E" />
+        <wl:LinkAppearance x:Key="Pending" Stroke="#985B06" Thickness="2.5" />
+        <wl:LinkAppearance x:Key="Confirmed" Stroke="#007063" Thickness="3" />
+        <wl:LinkAppearance x:Key="Conflict" Stroke="#B13654" Thickness="3.5" />
         <Style x:Key="Caption" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -118,7 +121,7 @@
             <Border Style="{StaticResource Row}" wl:Links.Id="{Binding Id}">
                 <wl:Links.Ports>
                     <wl:PortCollection>
-                        <wl:Port Id="Out" Side="Right" Offset="0.5" Fill="#2564C0" Radius="6" />
+                        <wl:Port Symbol="{DynamicResource PortIcon}" Id="Out" Side="Right" Offset="0.5" Fill="#2564C0" Radius="6" />
                     </wl:PortCollection>
                 </wl:Links.Ports>
                 <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RowLabel}" />
@@ -128,8 +131,8 @@
             <Border Style="{StaticResource Row}" wl:Links.Id="{Binding Id}" Height="76">
                 <wl:Links.Ports>
                     <wl:PortCollection>
-                        <wl:Port Id="Video" Side="Right" Offset="0.29" Fill="#2564C0" Radius="6" />
-                        <wl:Port Id="Audio" Side="Right" Offset="0.71" Fill="#2564C0" Radius="6" />
+                        <wl:Port Symbol="{DynamicResource PortIcon}" Id="Video" Side="Right" Offset="0.29" Fill="#2564C0" Radius="6" />
+                        <wl:Port Symbol="{DynamicResource PortIcon}" Id="Audio" Side="Right" Offset="0.71" Fill="#2564C0" Radius="6" />
                     </wl:PortCollection>
                 </wl:Links.Ports>
                 <DockPanel>
@@ -145,7 +148,7 @@
             <Border Style="{StaticResource Row}" wl:Links.Id="{Binding Id}">
                 <wl:Links.Ports>
                     <wl:PortCollection>
-                        <wl:Port Id="In" Side="Left" Offset="0.5" Fill="#2564C0" Radius="6" />
+                        <wl:Port Symbol="{DynamicResource PortIcon}" Id="In" Side="Left" Offset="0.5" Fill="#2564C0" Radius="6" />
                     </wl:PortCollection>
                 </wl:Links.Ports>
                 <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RowLabel}" />
@@ -164,7 +167,7 @@
                     wl:Links.IsExpanded="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}">
                 <wl:Links.Ports>
                     <wl:PortCollection>
-                        <wl:Port Id="Group" Side="Right" Offset="0.5" Fill="#687C94" Radius="6" />
+                        <wl:Port Symbol="{DynamicResource PortIcon}" Id="Group" Side="Right" Offset="0.5" Fill="#687C94" Radius="6" />
                     </wl:PortCollection>
                 </wl:Links.Ports>
                 <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource GroupLabel}" />
@@ -175,7 +178,7 @@
                     wl:Links.IsExpanded="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}">
                 <wl:Links.Ports>
                     <wl:PortCollection>
-                        <wl:Port Id="Group" Side="Left" Offset="0.5" Fill="#687C94" Radius="6" />
+                        <wl:Port Symbol="{DynamicResource PortIcon}" Id="Group" Side="Left" Offset="0.5" Fill="#687C94" Radius="6" />
                     </wl:PortCollection>
                 </wl:Links.Ports>
                 <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource GroupLabel}" />
@@ -448,8 +451,36 @@
                     <RadioButton x:Name="EditTab" GroupName="Sidebar" IsChecked="True" Content="Edit" />
                     <RadioButton x:Name="FindTab" GroupName="Sidebar" Content="_Find" AutomationProperties.HelpText="List and reveal connections by name or port" />
                     <RadioButton x:Name="KeysTab" GroupName="Sidebar" Content="_Keys" />
+                    <RadioButton x:Name="StylesTab" GroupName="Sidebar" Content="Style" />
                 </UniformGrid>
                 <Grid>
+                    <ScrollViewer Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding IsChecked, ElementName=StylesTab, Converter={StaticResource VisibleIf}}">
+                        <StackPanel>
+                            <TextBlock Text="APPEARANCE" Style="{StaticResource Caption}" />
+                            <TextBlock Text="Port symbol" Margin="0,10,0,0" />
+                            <ComboBox x:Name="SymbolPicker" SelectedIndex="0" AutomationProperties.Name="Port symbol">
+                                <ComboBoxItem Content="Circle" />
+                                <ComboBoxItem Content="Diamond" />
+                                <ComboBoxItem Content="Socket" />
+                                <ComboBoxItem Content="Hexagon" />
+                            </ComboBox>
+                            <CheckBox x:Name="DataStyleToggle" Content="Color by status" Margin="0,14,0,4" />
+                            <TextBlock Text="Selected record" Margin="0,4,0,0" />
+                            <ComboBox x:Name="StatePicker" SelectedIndex="0" AutomationProperties.Name="Record status">
+                                <ComboBoxItem Content="Default" />
+                                <ComboBoxItem Content="Pending" />
+                                <ComboBoxItem Content="Confirmed" />
+                                <ComboBoxItem Content="Conflict" />
+                            </ComboBox>
+                            <Border x:Name="StatusPatch" CornerRadius="4" Height="5" Margin="0,9,0,0" />
+                            <Button Content="Clear selection" x:Name="Unselect" Margin="0,12,0,6" />
+                            <TextBlock Text="Selection temporarily overrides the color. Clear it to see the underlying style."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <StackPanel x:Name="EndOptions" />
+                            <StackPanel x:Name="LabelOptions" />
+                        </StackPanel>
+                    </ScrollViewer>
                     <DockPanel Margin="12,10" Visibility="{Binding IsChecked, ElementName=KeysTab, Converter={StaticResource VisibleIf}}">
                         <StackPanel DockPanel.Dock="Top">
                             <TextBlock Text="KEYBOARD" Style="{StaticResource Caption}" />

@@ -72,6 +72,8 @@ internal sealed partial class LinkSession : IDisposable
             overlay.RequestRefresh(reindex: true);
     }
 
+    internal void InvalidateStyle(Link? link) => overlay.InvalidateStyle(link);
+
     internal void RefreshStyle() => overlay.RequestRefresh();
 
     internal void SelectionChanged()

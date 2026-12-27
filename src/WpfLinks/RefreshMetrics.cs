@@ -7,7 +7,7 @@ namespace WpfLinks;
 internal sealed class RefreshMetrics
 {
     internal int IndexPasses, ProjectionPasses, ParentPasses, RouteVisits;
-    internal int PickVisits, StrokeTests;
+    internal int PickVisits, StrokeTests, RouteDraws;
     internal long IndexTicks, ProjectionTicks, DrawingTicks;
     private long start;
 

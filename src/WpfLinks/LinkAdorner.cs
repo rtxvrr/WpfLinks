@@ -203,7 +203,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         if (focusDirty)
             ApplyFocus();
         Metrics?.Start();
-        var updateTools = positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty;
+        var updateTools = positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty || styleChanges.Count != 0;
         var refreshAll = positionsDirty;
         if (refreshAll)
         {
@@ -212,9 +212,11 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             RefreshLines();
             positionsDirty = false;
         }
-        else if (moved.Count != 0 || selectionDirty)
+        else if (moved.Count != 0 || selectionDirty || styleChanges.Count != 0)
         {
             affected.Clear();
+            if (styleChanges.Count != 0)
+                affected.UnionWith(styleChanges);
             if (selectionDirty)
             {
                 int peek = projection.OwnerOf(Links.GetPreviewLink(host));
@@ -249,6 +251,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 RefreshLine(index);
         }
         selectionDirty = false;
+        styleChanges.Clear();
         if (orderDirty)
             UpdateOrder();
         moved.Clear();
@@ -412,10 +415,13 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         if (Metrics is { } metrics)
             metrics.RouteVisits++;
         var stroke = Links.GetStroke(host);
-        var shape = Links.GetShape(host);
+        var resolver = Links.GetStyleResolver(host);
+        var link = links[i];
+        var existing = lines.GetValueOrDefault(i);
+        var appearance = resolver == null ? null : existing != null ? existing.Style(link, resolver) : resolver(link);
+        var shape = appearance?.Shape ?? link.Shape ?? Links.GetShape(host);
         var curvature = Links.GetCurvature(host);
         var thickness = Links.GetThickness(host);
-        var link = links[i];
         LinkRoute? route = null;
         bool clipStart = false, clipEnd = false;
         if (projection[i] is { } edge)
@@ -432,7 +438,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 var end = to ?? Attachment.Automatic(b!.Value, a!.Value.Center);
                 if (start.Position != end.Position && (from != null || to != null ||
                     Vector.Multiply(end.Position - start.Position, b!.Value.Center - a!.Value.Center) > 0))
-                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane, host.RenderSize);
+                    route = LinkRoute.Create(start, end, shape, curvature, edge.Lane, host.RenderSize);
             }
             else if (clipStart != clipEnd && Links.GetShowOffscreenLinks(host) &&
                      Boundary(clipStart ? edge.Start : edge.End) is { } boundary)
@@ -440,7 +446,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 var start = clipStart ? boundary : from ?? Attachment.Automatic(a!.Value, boundary.Position);
                 var end = clipEnd ? boundary : to ?? Attachment.Automatic(b!.Value, boundary.Position);
                 if (start.Position != end.Position)
-                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane, host.RenderSize);
+                    route = LinkRoute.Create(start, end, shape, curvature, edge.Lane, host.RenderSize);
             }
         }
 
@@ -449,21 +455,27 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             Release(i);
             return;
         }
-        if (!lines.TryGetValue(i, out var line))
+        var line = existing;
+        if (line == null)
         {
             line = spare.Count > 0 ? spare.Pop() : new Line();
+            if (resolver != null)
+                line.Remember(link, appearance);
             lines.Add(i, line);
             orderDirty = true;
         }
         if (focusing)
             SetEmphasis(i, line);
         var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
+        if (appearance is { Thickness: > 0 } && Compatibility.IsFinite(appearance.Thickness))
+            width = appearance.Thickness;
         if (i == previewIndex)
-            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true);
+            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 4, null, clipStart, clipEnd, paper, true, Metrics);
         else if (i == highlighted)
-            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true);
+            line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true, Metrics);
         else
-            line.Draw(route, ink ?? stroke, width, ink == null ? link.Color : null, clipStart, clipEnd, paper);
+            line.Draw(route, ink ?? appearance?.Stroke ?? stroke, width,
+                ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics);
     }
 
     private Attachment? Boundary(EndpointKey key)
@@ -528,7 +540,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
     internal void EnsureFresh()
     {
-        if (positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty || focusDirty)
+        if (positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty || focusDirty || styleChanges.Count != 0)
             Refresh();
     }
 
@@ -693,7 +705,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         StopObserving();
     }
 
-    private sealed class Line
+    private sealed partial class Line
     {
         internal DrawingVisual Visual { get; } = new();
         private LinkRoute? previous;
@@ -717,6 +729,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         internal void Clear()
         {
             using var empty = Visual.RenderOpen();
+            InvalidateStyle();
             Visual.Opacity = 1;
             previous = null;
             path = null;
@@ -755,7 +768,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         }
 
         internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint,
-            bool clipStart = false, bool clipEnd = false, Brush? paper = null, bool active = false)
+            bool clipStart = false, bool clipEnd = false, Brush? paper = null, bool active = false,
+            RefreshMetrics? metrics = null)
         {
             bool patterned = paper != null && active;
             bool restyle = pen == null || stroke != brush || color != tint || pen.Thickness != thickness ||
@@ -763,6 +777,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             if (value == previous && (value == null || !restyle && startMarker == clipStart && endMarker == clipEnd))
                 return;
 
+            if (metrics != null)
+                metrics.RouteDraws++;
             startMarker = clipStart;
             endMarker = clipEnd;
             if (value != previous)
