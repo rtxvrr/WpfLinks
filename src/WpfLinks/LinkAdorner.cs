@@ -52,7 +52,9 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     private bool IsCollapsed(string id)
     {
-        if (endpoints.GetValueOrDefault(id) is not { } element)
+        if (!endpoints.TryGetValue(id, out var element))
+            return Links.GetVirtualLayout(host)?.IsCollapsed(id) == true;
+        if (element == null)
             return false;
         if (DependencyPropertyHelper.GetValueSource(element, Links.IsExpandedProperty).BaseValueSource
             != BaseValueSource.Default)
@@ -248,21 +250,88 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             return;
         }
         LinkRoute? route = null;
-        if (projection[i] is { } edge && Resolve(edge.Start.Id) is { } a && Resolve(edge.End.Id) is { } b)
+        bool clipStart = false, clipEnd = false;
+        if (projection[i] is { } edge)
         {
-            var from = edge.Start.Port == null ? Attachment.Automatic(a, b.Center) : ports.Find(edge.Start);
-            var to = edge.End.Port == null ? Attachment.Automatic(b, a.Center) : ports.Find(edge.End);
-            if (from is { } start && to is { } end && start.Position != end.Position &&
-                (edge.Start.Port != null || edge.End.Port != null ||
-                 Vector.Multiply(end.Position - start.Position, b.Center - a.Center) > 0))
-                route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
+            var a = Resolve(edge.Start.Id);
+            var b = Resolve(edge.End.Id);
+            var from = edge.Start.Port != null ? ports.Find(edge.Start) : null;
+            var to = edge.End.Port != null ? ports.Find(edge.End) : null;
+            clipStart = a == null || (edge.Start.Port != null && from == null);
+            clipEnd = b == null || (edge.End.Port != null && to == null);
+            if (!clipStart && !clipEnd)
+            {
+                var start = from ?? Attachment.Automatic(a!.Value, b!.Value.Center);
+                var end = to ?? Attachment.Automatic(b!.Value, a!.Value.Center);
+                if (start.Position != end.Position && (from != null || to != null ||
+                    Vector.Multiply(end.Position - start.Position, b!.Value.Center - a!.Value.Center) > 0))
+                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
+            }
+            else if (clipStart != clipEnd && Links.GetShowOffscreenLinks(host) &&
+                     Boundary(clipStart ? edge.Start : edge.End) is { } boundary)
+            {
+                var start = clipStart ? boundary : from ?? Attachment.Automatic(a!.Value, boundary.Position);
+                var end = clipEnd ? boundary : to ?? Attachment.Automatic(b!.Value, boundary.Position);
+                if (start.Position != end.Position)
+                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
+            }
         }
 
         var width = link.Thickness is double t && t > 0 && double.IsFinite(t) ? t : thickness;
         if (i == highlighted)
-            lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null);
+            lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd);
         else
-            lines[i].Draw(route, stroke, width, link.Color);
+            lines[i].Draw(route, stroke, width, link.Color, clipStart, clipEnd);
+    }
+
+    private Attachment? Boundary(EndpointKey key)
+    {
+        if (!endpoints.TryGetValue(key.Id, out var element))
+        {
+            var virtualEnd = Links.GetVirtualLayout(host)?.Locate(key.Id, key.Port);
+            if (virtualEnd is not { } end || !new Rect(host.RenderSize).Contains(end.Position))
+                return null;
+            return new Attachment(end.Position, end.Side switch
+            {
+                Dock.Top => new Vector(0, -1), Dock.Bottom => new Vector(0, 1),
+                Dock.Left => new Vector(-1, 0), _ => new Vector(1, 0)
+            });
+        }
+
+        if (element == null || MeasureAnchor(element, allowOutside: true) is not { } anchor)
+            return null;
+        var viewport = Viewport(element);
+        if (viewport.IsEmpty || viewport.Width <= 0 || viewport.Height <= 0)
+            return null;
+        var raw = anchor.Center;
+        var outward = default(Vector);
+        if (key.Port != null)
+        {
+            Port? match = null;
+            if (Links.GetPorts(element) is not { } list)
+                return null;
+            foreach (var port in list)
+            {
+                if (port.Id != key.Port)
+                    continue;
+                if (match != null)
+                    return null;
+                match = port;
+            }
+            if (match == null)
+                return null;
+            (raw, outward) = Attachment.OnSide(anchor, match.Side, match.Offset);
+        }
+        var position = new Point(Math.Clamp(raw.X, viewport.Left, viewport.Right),
+            Math.Clamp(raw.Y, viewport.Top, viewport.Bottom));
+        if (key.Port == null)
+        {
+            outward = position - raw;
+            if (outward.LengthSquared == 0)
+                return null;
+            outward.Normalize();
+        }
+        return new Attachment(position, outward);
     }
 
     private Rect Viewport(UIElement endpoint)
@@ -370,11 +439,11 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         if (bounds.TryGetValue(id, out var value))
             return value;
         var element = endpoints.GetValueOrDefault(id);
-        scanOnLayout |= element == null;
+        scanOnLayout |= element == null && Links.GetVirtualLayout(host) == null;
         return bounds[id] = element != null ? MeasureAnchor(element) : null;
     }
 
-    private Anchor? MeasureAnchor(UIElement element)
+    private Anchor? MeasureAnchor(UIElement element, bool allowOutside = false)
     {
         if (!element.IsVisible || element.RenderSize.IsEmpty || !AdornedElement.IsAncestorOf(element))
             return null;
@@ -402,12 +471,12 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                     watch.Ids.Add(id);
             }
 
-            if (visual is ScrollContentPresenter viewport &&
+            if (!allowOutside && visual is ScrollContentPresenter viewport &&
                 !new Rect(viewport.RenderSize).Contains(element.TranslatePoint(center, viewport)))
                 return null;
         }
 
-        return anchor.IsValid && new Rect(AdornedElement.RenderSize).Contains(anchor.Center) ? anchor : null;
+        return anchor.IsValid && (allowOutside || new Rect(AdornedElement.RenderSize).Contains(anchor.Center)) ? anchor : null;
     }
 
     // A Freezable may report the changed child of a TransformGroup as sender.
@@ -450,6 +519,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         private StreamGeometry? path;
         private Rect hitBounds;
         private Pen? hitPen;
+        private bool startMarker;
+        private bool endMarker;
 
         internal bool Contains(Point point)
         {
@@ -474,12 +545,15 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             return high / 2;
         }
 
-        internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint)
+        internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint,
+            bool clipStart = false, bool clipEnd = false)
         {
             bool restyle = pen == null || stroke != brush || color != tint || pen.Thickness != thickness;
-            if (value == previous && (value == null || !restyle))
+            if (value == previous && (value == null || !restyle && startMarker == clipStart && endMarker == clipEnd))
                 return;
 
+            startMarker = clipStart;
+            endMarker = clipEnd;
             if (value != previous)
                 path = value?.Geometry();
             previous = value;
@@ -501,6 +575,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             }
             hitBounds = Rect.Inflate(path.Bounds, thickness / 2 + 5, thickness / 2 + 5);
             drawing.DrawGeometry(null, pen, path);
+            if (value is { } route && (clipStart || clipEnd))
+                drawing.DrawEllipse(Brushes.White, pen, clipStart ? route.Start : route.End, 4, 4);
         }
     }
 }
