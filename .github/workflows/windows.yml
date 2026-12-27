@@ -36,12 +36,15 @@ jobs:
           if (!$package -or $package.Hash -ne $repeat.Hash) { throw 'Package hash mismatch' }
           $package.Hash
       - name: Check packaged files
+        id: package
         shell: pwsh
         run: ./eng/Verify-Package.ps1
       - name: Check Framework, Core and Windows consumers
         shell: pwsh
         run: ./eng/Test-Consumers.ps1 -Set Windows
       - name: Install .NET 11 for the consumer only
+        if: "!cancelled() && steps.package.outcome == 'success'"
+        id: nextsdk
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/wpflinks-dotnet
@@ -49,5 +52,6 @@ jobs:
           dotnet-version: '11.0.101'
           skip-lts-prepass: true
       - name: Check .NET 11 consumer
+        if: "!cancelled() && steps.nextsdk.outcome == 'success'"
         shell: pwsh
         run: ./eng/Test-Consumers.ps1 -Set Next

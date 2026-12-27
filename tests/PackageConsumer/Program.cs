@@ -55,7 +55,16 @@ internal static class Program
             Require(Links.DeleteSelected(view), "Delete");
             Drain();
             Require(model.Connections.Count == 0 && model.Selected == null &&
+                Links.GetSelectedLink(view) == null &&
                 BindingOperations.IsDataBound(view, Links.SelectedLinkProperty), "Two-way binding after deletion");
+            model.Connections.Add(styled);
+            model.Selected = styled;
+            view.GetBindingExpression(Links.SelectedLinkProperty).UpdateTarget();
+            Drain();
+            Require(ReferenceEquals(Links.GetSelectedLink(view), styled), "Reselect after deletion");
+            model.Connections.Clear();
+            Drain();
+            Require(model.Selected == null && Links.GetSelectedLink(view) == null, "Selection after collection reset");
             window.Close();
             app.Shutdown();
             Console.WriteLine("Passed on CLR " + Environment.Version + " with " + typeof(Link).Assembly.FullName);

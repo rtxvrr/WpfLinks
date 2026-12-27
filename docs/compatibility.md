@@ -63,6 +63,12 @@ The full regression suite and the load-test application target .NET 10.
   compiled XAML test. The runner also tries CLR 2 when installed. The
   local test explicitly uses CLR 4. These checks do not certify vintage
   versions of Visual Studio, NuGet or the designer.
+- For 3.5, bind `SelectedLink` directly to a writable `Link` property
+  with the default update trigger. The old WPF binding engine can throw
+  when clearing a selection. The 3.5 build writes null to that simple
+  source property and refreshes the binding. With a nested path, converter,
+  explicit update trigger or validation rules, clear selection in the view
+  model. The library leaves that binding in place.
 - The Framework 4.x test uses C# 7.3. All language modes use a modern
   Roslyn compiler. The Windows job uses self-contained test applications
   for archived Core and .NET 5–9 runtimes. Only the .NET 11 consumer

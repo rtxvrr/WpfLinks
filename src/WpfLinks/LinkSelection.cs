@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
 
 namespace WpfLinks;
@@ -11,10 +12,29 @@ public static partial class Links
     internal static void UpdateSelection(FrameworkElement host, Link? link)
     {
 #if NET35
-        // WPF 3.5 has no SetCurrentValue. Never replace a read-only binding with a local value.
-        var binding = System.Windows.Data.BindingOperations.GetBinding(host, SelectedLinkProperty);
-        if (binding != null && binding.Mode is System.Windows.Data.BindingMode.OneTime or System.Windows.Data.BindingMode.OneWay)
-            return;
+        if (BindingOperations.IsDataBound(host, SelectedLinkProperty))
+        {
+            var expression = BindingOperations.GetBindingExpression(host, SelectedLinkProperty);
+            var binding = expression?.ParentBinding;
+            if (expression == null || binding == null || binding.Mode is BindingMode.OneTime or BindingMode.OneWay)
+                return;
+            if (link == null)
+            {
+                // CLR 2 WPF can throw inside DetermineWhetherDBNullIsValid on a null write.
+                // Only handle a simple property here. Leave custom conversion and validation to the owner.
+                if (expression.DataItem is not { } item || binding.Path?.Path is not { } path ||
+                    binding.Mode == BindingMode.OneWayToSource || binding.Converter != null ||
+                    binding.UpdateSourceTrigger is UpdateSourceTrigger.Explicit or UpdateSourceTrigger.LostFocus ||
+                    binding.ValidationRules.Count != 0 || binding.ValidatesOnDataErrors || binding.ValidatesOnExceptions)
+                    return;
+                var property = System.ComponentModel.TypeDescriptor.GetProperties(item)[path];
+                if (property == null || property.IsReadOnly || property.PropertyType != typeof(Link))
+                    return;
+                property.SetValue(item, null);
+                expression.UpdateTarget();
+                return;
+            }
+        }
         host.SetValue(SelectedLinkProperty, link);
 #else
         host.SetCurrentValue(SelectedLinkProperty, link);

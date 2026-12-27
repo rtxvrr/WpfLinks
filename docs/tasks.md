@@ -34,3 +34,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 026 | Verify WPF package consumers | 0.2.0 | Build a separate XAML app against the packed library and verify framework selection, rendering and bindings. |
 | 027 | Support classic CSharp callers | 0.2.0 | Let clients using C# 3 and 7.3 set port IDs and stroke overrides without init-only syntax. |
 | 028 | Document compatibility and priorities | 0.2.0 | Describe package selection, runtime evidence, language constraints and proposals for larger workloads. |
+| 029 | Clear legacy WPF selection | 0.2.0 | Handle null selection on CLR 2 without dropping a simple two-way binding or bypassing custom validation. |
