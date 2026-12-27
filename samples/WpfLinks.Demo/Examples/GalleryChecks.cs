@@ -41,6 +41,7 @@ internal static partial class DemoCheck
             await CheckMaze(gallery);
             await CheckBridge(gallery);
             await CheckBranch(gallery);
+            await CheckPoints(gallery);
         }
         finally { gallery.Close(); }
     }

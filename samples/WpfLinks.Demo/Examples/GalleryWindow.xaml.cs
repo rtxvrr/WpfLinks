@@ -51,6 +51,9 @@ public partial class GalleryWindow : Window
         new("branches", "Shared branches",
             "One output feeds 100 individually named inputs. Click the count to list the recipients. Choose any row to trace the entire path or switch off the shared segment.",
             () => new BranchPage()),
+        new("points", "Waypoints",
+            "Drag a numbered point or move it with the arrow keys. Choose its origin, scroll the source or resize the drawing. Delete removes one point. Automatic restores the curve.",
+            () => new PointsPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];
