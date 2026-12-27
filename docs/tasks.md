@@ -98,3 +98,12 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 090 | Keep route markers inside short segments | 0.2.0 | Shrink or omit a marker before it crosses the first turn and verify obstacle paths remain orthogonal in SVG. |
 | 091 | Document routing experiments and integration limits | 0.2.0 | Describe routing, safe export, XAML checks and the evidence against a transparent cross-window overlay. |
 | 092 | Update the demo guide and verification record | 0.2.0 | Map all eight stages to their examples, record comparable measurements and identify the remaining hardware checks. |
+| 093 | Plan the stable API | 1.0.0 | Define the stable surface, the unsupported boundaries and the verification plan for a single release. |
+| 094 | Adapt virtual item views | 1.0.0 | Bind rows by ID and reveal both ends of a route across grouped and recycled views. |
+| 095 | Preserve identities across bulk edits | 1.0.0 | Track selection by record ID and edit a set of routes without confusing parallel records. |
+| 096 | Animate links and template ports | 1.0.0 | Use application templates for ports and opt into transitions that respect Windows motion preferences. |
+| 097 | Measure sustained route updates | 1.0.0 | Exercise shared endpoints and large graphs, track allocations and avoid unnecessary projection work. |
+| 098 | Show connections in motion | 1.0.0 | Ship an interactive patch panel and record deterministic previews from its WPF visual tree. |
+| 099 | Verify the public package contract | 1.0.0 | Freeze the supported signatures across all six assemblies and exercise binary replacement and XAML clients. |
+| 100 | Publish the integration guide | 1.0.0 | Lead with the running demo, explain setup and link to practical recipes and measured limits. |
+| 101 | Validate the release candidate | 1.0.0 | Run the release suite and record the results and outstanding hardware checks. |
