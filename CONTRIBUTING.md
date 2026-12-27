@@ -28,6 +28,7 @@ On Windows, install the exact SDK in `global.json`. In PowerShell 7 at the repos
 dotnet restore WpfLinks.slnx --locked-mode
 dotnet build WpfLinks.slnx -c Release --no-restore
 dotnet test --solution WpfLinks.slnx -c Release --no-build
+./eng/Test-Api.ps1
 dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
 dotnet pack src/WpfLinks/WpfLinks.csproj -c Release --no-build -o artifacts
@@ -35,6 +36,12 @@ Get-FileHash artifacts/WpfLinks.0.2.0.nupkg
 ./eng/Verify-Package.ps1
 ./eng/Test-Consumers.ps1
 ```
+
+The API check needs the stable tag in the local checkout. It builds a
+client once against v0.1.0 and runs the same client with both assemblies.
+The test suite also checks the v0.1.0 public signatures in all six builds.
+When a new version becomes stable, review its public additions by target
+family before extending the baseline.
 
 The consumer script copies the test project to a package-specific
 directory under `artifacts` and creates a local feed. It builds for three
