@@ -39,3 +39,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 031 | Batch parent index updates | 0.2.0 | Coalesce parent edits before the next frame and flush them on demand or before hit testing. |
 | 032 | Reuse the link index during recycling | 0.2.0 | Retain the graph when only WPF containers change and observe group state transitions independently. |
 | 033 | Render visible paths only | 0.2.0 | Refresh incident routes, keep a bounded pool of drawings and pick only active paths in visual order. |
+| 034 | Isolate previews and verify session lifetimes | 0.2.0 | Check pointer-only work, defend capture reentry and verify 100 cycles of recycling, unload and collection replacement. |

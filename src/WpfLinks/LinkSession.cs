@@ -26,6 +26,7 @@ internal sealed class LinkSession : IDisposable
     private MouseButton dragButton;
     private BodyPress? press;
     private bool disposed;
+    private bool capturing;
 
     private readonly record struct BodyPress(PortHit Endpoint, string Id, Point Start, MouseButton Button);
 
@@ -72,6 +73,8 @@ internal sealed class LinkSession : IDisposable
     }
 
     internal void RefreshStyle() => overlay.RequestRefresh();
+
+    internal void SelectionChanged() => overlay.SelectionChanged();
 
     internal void ModelChanged() => overlay.ModelChanged();
 
@@ -263,8 +266,19 @@ internal sealed class LinkSession : IDisposable
 
     internal bool Begin(UIElement element, Point point, string? port = null)
     {
-        if (disposed || source != null || Links.GetId(element) is not { } id || !host.CaptureMouse())
+        if (disposed || capturing || source != null || Links.GetId(element) is not { } id)
             return false;
+
+        capturing = true;
+        try
+        {
+            if (!host.CaptureMouse())
+                return false;
+        }
+        finally
+        {
+            capturing = false;
+        }
 
         // GotMouseCapture can replace the binding, dispose this session or transfer capture.
         if (disposed || !host.IsMouseCaptured)
@@ -406,7 +420,6 @@ internal sealed class LinkSession : IDisposable
         if (window != null)
             window.Deactivated -= Cancel;
         overlay.Preview(null, default);
-        QueueRefresh();
         if (host.IsMouseCaptured)
             host.ReleaseMouseCapture();
     }

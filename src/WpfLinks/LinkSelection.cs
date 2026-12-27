@@ -60,7 +60,8 @@ public static partial class Links
     /// <summary>Identifies the <see cref="GetSelectedLink"/> attached property.</summary>
     public static readonly DependencyProperty SelectedLinkProperty = DependencyProperty.RegisterAttached(
         "SelectedLink", typeof(Link), typeof(Links),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, StyleChanged));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+            (sender, _) => Session(sender)?.SelectionChanged()));
 
     /// <summary>Gets the selected model instance, even when its endpoints are collapsed.</summary>
     public static Link? GetSelectedLink(FrameworkElement element) => (Link?)element.GetValue(SelectedLinkProperty);

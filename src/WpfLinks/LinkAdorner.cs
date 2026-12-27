@@ -41,6 +41,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private bool projectionDirty = true;
     private bool checkVirtualGroups;
     private bool positionsDirty = true;
+    private bool selectionDirty;
     private bool scanOnLayout;
     private int highlighted = -1;
     internal RefreshMetrics? Metrics { get; set; }
@@ -104,6 +105,12 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     {
         projectionDirty = true;
         RequestRefresh(reindex: true);
+    }
+
+    internal void SelectionChanged()
+    {
+        selectionDirty = true;
+        Schedule();
     }
 
     internal void VirtualLayoutChanged()
@@ -204,9 +211,22 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             RefreshLines();
             positionsDirty = false;
         }
-        else if (moved.Count != 0)
+        else if (moved.Count != 0 || selectionDirty)
         {
             affected.Clear();
+            if (selectionDirty)
+            {
+                int next = projection.OwnerOf(Links.GetSelectedLink(host));
+                if (next != highlighted)
+                {
+                    if (lines.ContainsKey(highlighted))
+                        affected.Add(highlighted);
+                    if (lines.ContainsKey(next))
+                        affected.Add(next);
+                    orderDirty = true;
+                    highlighted = next;
+                }
+            }
             foreach (var id in moved)
             {
                 bounds.Remove(id);
@@ -217,6 +237,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             foreach (var index in affected)
                 RefreshLine(index);
         }
+        selectionDirty = false;
         if (orderDirty)
             UpdateOrder();
         moved.Clear();
@@ -454,7 +475,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal void EnsureFresh()
     {
-        if (positionsDirty || moved.Count != 0)
+        if (positionsDirty || selectionDirty || moved.Count != 0)
             Refresh();
     }
 

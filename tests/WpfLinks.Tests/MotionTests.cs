@@ -11,6 +11,49 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task UpdatesOnlyTheGuideWhileThePointerMoves() => WithWindow(decorator =>
+    {
+        var host = new CountingCanvas();
+        var source = new BareEndpoint();
+        Place(host, source, "a", 10, 30);
+        var transform = new TranslateTransform();
+        Place(host, new BareEndpoint { RenderTransform = transform }, "b", 225, 30);
+        Place(host, new BareEndpoint(), "c", 225, 90);
+        Place(host, new BareEndpoint(), "d", 225, 150);
+        var links = new ObservableCollection<Link> { new("a", "b"), new("a", "c"), new("a", "d") };
+        Links.SetConnections(host, links);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        var work = new RefreshMetrics();
+        overlay.Metrics = work;
+        var before = overlay.RouteAt(0);
+        int arranges = host.Arranges;
+        for (int i = 0; i < 300; i++)
+        {
+            overlay.Preview(source, new Point(90 + i % 90, 20 + i % 180));
+            overlay.Refresh();
+        }
+        Assert.Equal(4, Drawings(overlay).Length);
+        overlay.Preview(null, default);
+        overlay.Refresh();
+        Assert.Equal(3, Drawings(overlay).Length);
+        Assert.Equal(0, work.RouteVisits);
+        Assert.Equal(arranges, host.Arranges);
+        transform.X = 5;
+        Links.Synchronize(host);
+        Assert.NotEqual(before, overlay.RouteAt(0));
+        Assert.Equal(1, work.RouteVisits);
+        Links.SetSelectedLink(host, links[1]);
+        Links.Synchronize(host);
+        Assert.Equal(2, work.RouteVisits);
+        Links.SetSelectedLink(host, links[2]);
+        Links.Synchronize(host);
+        Assert.Equal(4, work.RouteVisits);
+        Assert.Equal(0, work.IndexPasses);
+        Assert.Equal(0, work.ProjectionPasses);
+    });
+
+    [Fact]
     public Task UpdatesSharedTransformsAndPortsAcrossAThousandLinks() => WithWindow(decorator =>
     {
         var host = new CountingCanvas();
