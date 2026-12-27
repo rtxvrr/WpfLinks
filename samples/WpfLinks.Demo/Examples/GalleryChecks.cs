@@ -38,6 +38,8 @@ internal static partial class DemoCheck
         ShowOffScreen(gallery);
         try
         {
+            var patch = await Page<PatchPage>(gallery, "patch");
+            await patch.Check();
             await CheckRecords(gallery);
             await CheckRows(gallery, quick ? 4 : 100);
             await CheckGrid(gallery, input);

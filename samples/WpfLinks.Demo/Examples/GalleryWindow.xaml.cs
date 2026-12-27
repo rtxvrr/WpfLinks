@@ -10,6 +10,9 @@ public partial class GalleryWindow : Window
     private sealed record Example(string Key, string Title, string Instructions, Func<UserControl> Create);
     private static readonly Example[] Pages =
     [
+        new("patch", "Patch bay",
+            "Drag from an input to an output. Select a line and press Delete to remove it. Switch shapes or fold the inputs while connected.",
+            () => new PatchPage()),
         new("data", "Data and files",
             "Shift-drag between ports. Each line edits an application record. Save and reopen the versioned JSON file.",
             () => new RecordsPage()),
