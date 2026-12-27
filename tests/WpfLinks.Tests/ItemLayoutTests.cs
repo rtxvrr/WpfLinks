@@ -18,12 +18,12 @@ public partial class WindowTests
     [InlineData("VirtualItemsControl")]
     public Task ItemLayoutTracksCurrentViewOrderAndRecycledIds(string kind) => WithWindow(decorator =>
     {
-        var template = (DataTemplate)XamlReader.Parse("""
-            <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                          xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks">
-                <Border Height="28" wl:Links.Id="{Binding}" />
-            </DataTemplate>
-            """);
+        // The API tests concurrently load all six WpfLinks assemblies. Bind to
+        // this client's property rather than resolving an ambiguous short name.
+        var row = new FrameworkElementFactory(typeof(Border));
+        row.SetValue(FrameworkElement.HeightProperty, 28d);
+        row.SetBinding(Links.IdProperty, new Binding());
+        var template = new DataTemplate { VisualTree = row };
         var data = new ObservableCollection<string>(Enumerable.Range(0, 400).Select(i => $"item-{i:000}"));
         var items = new ListCollectionView(data);
         var control = kind switch

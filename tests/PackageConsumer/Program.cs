@@ -135,6 +135,7 @@ internal static class Program
             Require(!WpfLinks.Experimental.DirectInput.HasContact(view), "Contact adapter idle");
             WpfLinks.Experimental.DirectInput.SetIsEnabled(view, false);
             CheckRoutes(view, model.Connections);
+            CheckStableFeatures(view, model.Connections);
             var heights = new RowHeightIndex(5, 40);
             heights[1] = 100;
             Require(heights.Offset(2) == 140 && heights.Find(90) == 1, "Variable rows");
@@ -156,6 +157,36 @@ internal static class Program
             Console.Error.WriteLine(error);
             return 1;
         }
+    }
+
+    private static void CheckStableFeatures(Grid host, ObservableCollection<Link> records)
+    {
+        Require(Links.GetIsMultiSelectionEnabled(host) && Links.GetPortTemplate(host) != null,
+            "Multi-select and port template in XAML");
+        Links.SetTransitionDuration(host, TimeSpan.FromMilliseconds(120));
+        Links.SetHighlightChain(host, true);
+        records[0] = records[0].WithId("a");
+        records.Add(records[0].WithId("b"));
+        Links.SelectLinks(host, records);
+        var next = records[1].WithStyle(System.Windows.Media.Colors.Green, 2, LinkShape.Bezier);
+        records[1] = next;
+        Links.Synchronize(host);
+        Require(Links.GetSelectedLinks(host).Count == 2 && ReferenceEquals(Links.GetSelectedLink(host), next)
+            && Links.GetHighlightChain(host) && Links.GetTransitionDuration(host).TotalMilliseconds == 120,
+            "Stable group on replacement");
+        Links.SelectLinks(host, new Link[0]);
+        Links.SetTransitionDuration(host, TimeSpan.Zero);
+
+        var list = new ListBox { ItemsSource = new string[] { "one", "two" } };
+        host.Children.Add(list);
+        using (var layout = new ItemLinkLayout(host))
+        {
+            layout.Add<string>(list, id => id, Dock.Left, null, null, null, null, new string[0]);
+            Drain();
+            Require(layout.Reveal("two", null) && !layout.Reveal("missing", null), "Navigation by ID");
+        }
+        host.Children.Remove(list);
+        Require(Links.GetVirtualLayout(host) == null, "Adapter detached");
     }
 
     private static void CheckRoutes(Grid host, ObservableCollection<Link> records)

@@ -1,0 +1,607 @@
+System.Boolean WpfLinks.IVirtualLinkLayout.IsCollapsed(System.String groupId)
+System.Boolean WpfLinks.ItemLinkLayout.IsCollapsed(System.String groupId)
+System.Boolean WpfLinks.ItemLinkLayout.Reveal(System.String id, System.String port = null)
+System.Boolean WpfLinks.ItemLinkLayout.Reveal(WpfLinks.Link link)
+System.Boolean WpfLinks.Link.Equals(System.Object obj)
+System.Boolean WpfLinks.Link.Equals(WpfLinks.Link other)
+System.Boolean WpfLinks.LinkAddress.Equals(System.Object obj)
+System.Boolean WpfLinks.LinkAddress.Equals(WpfLinks.LinkAddress other)
+System.Boolean WpfLinks.LinkAppearance.get_Dashed()
+System.Boolean WpfLinks.LinkAppearance.get_LabelOnlyWhenSelected()
+System.Boolean WpfLinks.LinkBatch.Matches(System.Collections.Generic.IEnumerable`1[WpfLinks.Link] current)
+System.Boolean WpfLinks.LinkEdit.ApplyTo(System.Collections.ObjectModel.ObservableCollection`1[WpfLinks.Link] links)
+System.Boolean WpfLinks.LinkGroupEdit.Matches(System.Collections.Generic.IEnumerable`1[WpfLinks.Link] current)
+System.Boolean WpfLinks.LinkLabel.Equals(System.Object obj)
+System.Boolean WpfLinks.LinkLabel.Equals(WpfLinks.LinkLabel other)
+System.Boolean WpfLinks.LinkParent.Equals(System.Object obj)
+System.Boolean WpfLinks.LinkParent.Equals(WpfLinks.LinkParent other)
+System.Boolean WpfLinks.LinkSource`1.get_CanWrite()
+System.Boolean WpfLinks.LinkValidation.get_IsAllowed()
+System.Boolean WpfLinks.OffscreenEndpoint.Equals(System.Object obj)
+System.Boolean WpfLinks.OffscreenEndpoint.Equals(WpfLinks.OffscreenEndpoint other)
+System.Collections.Generic.IEnumerable`1[WpfLinks.Link] WpfLinks.LinkSearch.Find(System.Collections.Generic.IEnumerable`1[WpfLinks.Link] links, System.String text, WpfLinks.LinkSearchScope scope = 0)
+System.Collections.ObjectModel.ObservableCollection`1[T] WpfLinks.LinkSource`1.get_Records()
+System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.LinkBatchItem] WpfLinks.LinkBatch.get_Items()
+System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.LinkEdit] WpfLinks.LinkGroupEdit.get_Edits()
+System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.LinkBatch.Result(System.Boolean allowPartial)
+System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.LinkGroupEdit.get_After()
+System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.LinkGroupEdit.get_Before()
+System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.LinkTrace.Follow(WpfLinks.LinkAddress start, System.Int32 depth)
+System.Double WpfLinks.LinkAppearance.get_LabelMaxWidth()
+System.Double WpfLinks.LinkAppearance.get_LabelPosition()
+System.Double WpfLinks.LinkAppearance.get_MarkerSize()
+System.Double WpfLinks.LinkAppearance.get_Thickness()
+System.Double WpfLinks.Port.get_Offset()
+System.Double WpfLinks.Port.get_Radius()
+System.Double WpfLinks.RowHeightIndex.Offset(System.Int32 index)
+System.Double WpfLinks.RowHeightIndex.get_Item(System.Int32 index)
+System.Guid WpfLinks.LinkRequest.get_Operation()
+System.Int32 WpfLinks.Link.GetHashCode()
+System.Int32 WpfLinks.LinkAddress.GetHashCode()
+System.Int32 WpfLinks.LinkBatch.get_Duplicates()
+System.Int32 WpfLinks.LinkBatch.get_Rejected()
+System.Int32 WpfLinks.LinkBatch.get_Valid()
+System.Int32 WpfLinks.LinkChange.value__
+System.Int32 WpfLinks.LinkEdit.get_Index()
+System.Int32 WpfLinks.LinkEditKind.value__
+System.Int32 WpfLinks.LinkLabel.GetHashCode()
+System.Int32 WpfLinks.LinkMarker.value__
+System.Int32 WpfLinks.LinkParent.GetHashCode()
+System.Int32 WpfLinks.LinkSearchScope.value__
+System.Int32 WpfLinks.LinkShape.value__
+System.Int32 WpfLinks.LinkStatus.value__
+System.Int32 WpfLinks.LinkUniqueness.value__
+System.Int32 WpfLinks.OffscreenEndpoint.GetHashCode()
+System.Int32 WpfLinks.PortDirection.value__
+System.Int32 WpfLinks.PortOverflow.value__
+System.Int32 WpfLinks.PortRule.get_Capacity()
+System.Int32 WpfLinks.RowHeightIndex.Find(System.Double offset)
+System.Int32 WpfLinks.RowHeightIndex.get_Count()
+System.Int64 WpfLinks.LinkRequest.get_Revision()
+System.Nullable`1[System.Boolean] WpfLinks.LinkCandidate.get_RemoteSource()
+System.Nullable`1[System.Double] WpfLinks.Link.get_Thickness()
+System.Nullable`1[System.Windows.Media.Color] WpfLinks.Link.get_Color()
+System.Nullable`1[WpfLinks.LinkShape] WpfLinks.Link.get_Shape()
+System.Nullable`1[WpfLinks.LinkShape] WpfLinks.LinkAppearance.get_Shape()
+System.Nullable`1[WpfLinks.OffscreenEndpoint] WpfLinks.IVirtualLinkLayout.Locate(System.String id, System.String port)
+System.Nullable`1[WpfLinks.OffscreenEndpoint] WpfLinks.ItemLinkLayout.Locate(System.String id, System.String port)
+System.String WpfLinks.Link.ToString()
+System.String WpfLinks.Link.get_Id()
+System.String WpfLinks.Link.get_Source()
+System.String WpfLinks.Link.get_SourcePort()
+System.String WpfLinks.Link.get_Target()
+System.String WpfLinks.Link.get_TargetPort()
+System.String WpfLinks.LinkAddress.ToString()
+System.String WpfLinks.LinkAddress.get_Id()
+System.String WpfLinks.LinkAddress.get_Port()
+System.String WpfLinks.LinkAppearance.get_Label()
+System.String WpfLinks.LinkLabel.ToString()
+System.String WpfLinks.LinkLabel.get_Text()
+System.String WpfLinks.LinkParent.ToString()
+System.String WpfLinks.LinkParent.get_Child()
+System.String WpfLinks.LinkParent.get_Parent()
+System.String WpfLinks.LinkParent.get_ParentPort()
+System.String WpfLinks.LinkValidation.get_Code()
+System.String WpfLinks.LinkValidation.get_Message()
+System.String WpfLinks.OffscreenEndpoint.ToString()
+System.String WpfLinks.Port.get_DataType()
+System.String WpfLinks.Port.get_Id()
+System.String WpfLinks.PortRule.get_Type()
+System.Void WpfLinks.ItemLinkLayout.Add<T>(System.Windows.Controls.ItemsControl view, System.Func`2[T, System.String] id, System.Windows.Controls.Dock side, System.String port = null, System.Func`2[System.String, System.Boolean] isCollapsed = null, System.Action`1[System.String] expand = null, System.Func`2[T, System.Collections.Generic.IEnumerable`1[T]] children = null, params System.String[] additionalPorts) where T: None
+System.Void WpfLinks.ItemLinkLayout.Dispose()
+System.Void WpfLinks.ItemLinkLayout.Refresh()
+System.Void WpfLinks.Link.Deconstruct(out System.String& Source, out System.String& Target)
+System.Void WpfLinks.LinkAddress.Deconstruct(out System.String& Id, out System.String& Port)
+System.Void WpfLinks.LinkAppearance.set_Dashed(System.Boolean value)
+System.Void WpfLinks.LinkAppearance.set_EndMarker(WpfLinks.LinkMarker value)
+System.Void WpfLinks.LinkAppearance.set_Label(System.String value)
+System.Void WpfLinks.LinkAppearance.set_LabelMaxWidth(System.Double value)
+System.Void WpfLinks.LinkAppearance.set_LabelOffset(System.Windows.Vector value)
+System.Void WpfLinks.LinkAppearance.set_LabelOnlyWhenSelected(System.Boolean value)
+System.Void WpfLinks.LinkAppearance.set_LabelPosition(System.Double value)
+System.Void WpfLinks.LinkAppearance.set_MarkerSize(System.Double value)
+System.Void WpfLinks.LinkAppearance.set_Shape(System.Nullable`1[WpfLinks.LinkShape] value)
+System.Void WpfLinks.LinkAppearance.set_StartMarker(WpfLinks.LinkMarker value)
+System.Void WpfLinks.LinkAppearance.set_Stroke(System.Windows.Media.Brush value)
+System.Void WpfLinks.LinkAppearance.set_Thickness(System.Double value)
+System.Void WpfLinks.LinkApprovals.Cancel()
+System.Void WpfLinks.LinkLabel.Deconstruct(out System.String& Text, out System.Windows.Rect& Bounds)
+System.Void WpfLinks.LinkParent.Deconstruct(out System.String& Child, out System.String& Parent, out System.String& ParentPort)
+System.Void WpfLinks.LinkSource`1.Dispose()
+System.Void WpfLinks.LinkSource`1.ReplaceSource(System.Collections.ObjectModel.ObservableCollection`1[T] records)
+System.Void WpfLinks.OffscreenEndpoint.Deconstruct(out System.Windows.Point& Position, out System.Windows.Controls.Dock& Side)
+System.Void WpfLinks.Port.set_DataType(System.String value)
+System.Void WpfLinks.Port.set_Fill(System.Windows.Media.Brush value)
+System.Void WpfLinks.Port.set_Id(System.String value)
+System.Void WpfLinks.Port.set_Offset(System.Double value)
+System.Void WpfLinks.Port.set_Radius(System.Double value)
+System.Void WpfLinks.Port.set_Side(System.Windows.Controls.Dock value)
+System.Void WpfLinks.Port.set_Symbol(System.Windows.Media.Geometry value)
+System.Void WpfLinks.Port.set_Template(System.Windows.DataTemplate value)
+System.Void WpfLinks.RowHeightIndex.set_Item(System.Int32 index, System.Double value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_Color(System.Nullable`1[System.Windows.Media.Color] value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_Id(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_Shape(System.Nullable`1[WpfLinks.LinkShape] value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_Source(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_SourcePort(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_Target(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_TargetPort(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.Link.set_Thickness(System.Nullable`1[System.Double] value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.LinkAddress.set_Id(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.LinkAddress.set_Port(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.LinkLabel.set_Bounds(System.Windows.Rect value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.LinkLabel.set_Text(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.LinkParent.set_Child(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.LinkParent.set_Parent(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.LinkParent.set_ParentPort(System.String value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.OffscreenEndpoint.set_Position(System.Windows.Point value)
+System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) WpfLinks.OffscreenEndpoint.set_Side(System.Windows.Controls.Dock value)
+System.Windows.Controls.Dock WpfLinks.OffscreenEndpoint.get_Side()
+System.Windows.Controls.Dock WpfLinks.Port.get_Side()
+System.Windows.DataTemplate WpfLinks.Port.get_Template()
+System.Windows.Media.Brush WpfLinks.LinkAppearance.get_Stroke()
+System.Windows.Media.Brush WpfLinks.Port.get_Fill()
+System.Windows.Media.Geometry WpfLinks.Port.get_Symbol()
+System.Windows.Point WpfLinks.OffscreenEndpoint.get_Position()
+System.Windows.Rect WpfLinks.LinkLabel.get_Bounds()
+System.Windows.Vector WpfLinks.LinkAppearance.get_LabelOffset()
+WpfLinks.ItemLinkLayout implements System.IDisposable
+WpfLinks.ItemLinkLayout implements WpfLinks.IVirtualLinkLayout
+WpfLinks.ItemLinkLayout(System.Windows.FrameworkElement host)
+WpfLinks.Link WpfLinks.Link.<Clone>$()
+WpfLinks.Link WpfLinks.Link.WithId(System.String id)
+WpfLinks.Link WpfLinks.Link.WithPorts(System.String sourcePort, System.String targetPort)
+WpfLinks.Link WpfLinks.Link.WithStyle(System.Nullable`1[System.Windows.Media.Color] color, System.Nullable`1[System.Double] thickness, System.Nullable`1[WpfLinks.LinkShape] shape)
+WpfLinks.Link WpfLinks.LinkApprovals.Complete(System.Guid operation, System.Boolean approved, System.Int64 currentRevision, System.Func`2[WpfLinks.LinkAddress, System.Boolean] exists)
+WpfLinks.Link WpfLinks.LinkBatchItem.get_Proposal()
+WpfLinks.Link WpfLinks.LinkCandidate.get_Link()
+WpfLinks.Link WpfLinks.LinkDifference.get_After()
+WpfLinks.Link WpfLinks.LinkDifference.get_Before()
+WpfLinks.Link WpfLinks.LinkEdit.get_Original()
+WpfLinks.Link WpfLinks.LinkEdit.get_Proposed()
+WpfLinks.Link WpfLinks.LinkRequest.get_Proposal()
+WpfLinks.Link implements System.IEquatable`1[WpfLinks.Link]
+WpfLinks.Link(System.String Source, System.String Target)
+WpfLinks.LinkAddress implements System.IEquatable`1[WpfLinks.LinkAddress]
+WpfLinks.LinkAddress(System.String Id, System.String Port = null)
+WpfLinks.LinkAppearance()
+WpfLinks.LinkApprovals()
+WpfLinks.LinkBatch(System.Collections.Generic.IEnumerable`1[WpfLinks.Link] current, System.Collections.Generic.IEnumerable`1[WpfLinks.Link] proposals, WpfLinks.LinkUniqueness uniqueness = 0, System.Func`3[System.String, System.String, WpfLinks.PortRule] rules = null, System.Func`2[WpfLinks.Link, WpfLinks.LinkValidation] validate = null)
+WpfLinks.LinkChange WpfLinks.LinkDifference.get_Change()
+WpfLinks.LinkChange implements System.IComparable
+WpfLinks.LinkChange implements System.IConvertible
+WpfLinks.LinkChange implements System.IFormattable
+WpfLinks.LinkChange implements System.ISpanFormattable
+WpfLinks.LinkEditKind WpfLinks.LinkEdit.get_Kind()
+WpfLinks.LinkEditKind implements System.IComparable
+WpfLinks.LinkEditKind implements System.IConvertible
+WpfLinks.LinkEditKind implements System.IFormattable
+WpfLinks.LinkEditKind implements System.ISpanFormattable
+WpfLinks.LinkLabel implements System.IEquatable`1[WpfLinks.LinkLabel]
+WpfLinks.LinkLabel(System.String Text, System.Windows.Rect Bounds)
+WpfLinks.LinkMarker WpfLinks.LinkAppearance.get_EndMarker()
+WpfLinks.LinkMarker WpfLinks.LinkAppearance.get_StartMarker()
+WpfLinks.LinkMarker implements System.IComparable
+WpfLinks.LinkMarker implements System.IConvertible
+WpfLinks.LinkMarker implements System.IFormattable
+WpfLinks.LinkMarker implements System.ISpanFormattable
+WpfLinks.LinkParent WpfLinks.LinkParent.<Clone>$()
+WpfLinks.LinkParent implements System.IEquatable`1[WpfLinks.LinkParent]
+WpfLinks.LinkParent(System.String Child, System.String Parent, System.String ParentPort = null)
+WpfLinks.LinkRequest WpfLinks.LinkApprovals.Begin(WpfLinks.Link proposal, System.Int64 revision)
+WpfLinks.LinkRequest WpfLinks.LinkApprovals.get_Pending()
+WpfLinks.LinkSearch(System.Func`3[System.String, System.String, System.String] label)
+WpfLinks.LinkSearchScope implements System.IComparable
+WpfLinks.LinkSearchScope implements System.IConvertible
+WpfLinks.LinkSearchScope implements System.IFormattable
+WpfLinks.LinkSearchScope implements System.ISpanFormattable
+WpfLinks.LinkShape implements System.IComparable
+WpfLinks.LinkShape implements System.IConvertible
+WpfLinks.LinkShape implements System.IFormattable
+WpfLinks.LinkShape implements System.ISpanFormattable
+WpfLinks.LinkSource`1 implements System.Collections.Generic.ICollection`1[WpfLinks.Link]
+WpfLinks.LinkSource`1 implements System.Collections.Generic.IEnumerable`1[WpfLinks.Link]
+WpfLinks.LinkSource`1 implements System.Collections.Generic.IList`1[WpfLinks.Link]
+WpfLinks.LinkSource`1 implements System.Collections.Generic.IReadOnlyCollection`1[WpfLinks.Link]
+WpfLinks.LinkSource`1 implements System.Collections.Generic.IReadOnlyList`1[WpfLinks.Link]
+WpfLinks.LinkSource`1 implements System.Collections.ICollection
+WpfLinks.LinkSource`1 implements System.Collections.IEnumerable
+WpfLinks.LinkSource`1 implements System.Collections.IList
+WpfLinks.LinkSource`1 implements System.Collections.Specialized.INotifyCollectionChanged
+WpfLinks.LinkSource`1 implements System.ComponentModel.INotifyPropertyChanged
+WpfLinks.LinkSource`1 implements System.IDisposable
+WpfLinks.LinkSource`1 implements WpfLinks.ILinkSource
+WpfLinks.LinkSource`1(System.Collections.ObjectModel.ObservableCollection`1[T] records, System.Func`2[T, WpfLinks.Link] selector, System.Func`3[WpfLinks.Link, T, T] writer = null)
+WpfLinks.LinkStatus implements System.IComparable
+WpfLinks.LinkStatus implements System.IConvertible
+WpfLinks.LinkStatus implements System.IFormattable
+WpfLinks.LinkStatus implements System.ISpanFormattable
+WpfLinks.LinkTrace(System.Collections.Generic.IEnumerable`1[WpfLinks.Link] links)
+WpfLinks.LinkUniqueness implements System.IComparable
+WpfLinks.LinkUniqueness implements System.IConvertible
+WpfLinks.LinkUniqueness implements System.IFormattable
+WpfLinks.LinkUniqueness implements System.ISpanFormattable
+WpfLinks.LinkValidation WpfLinks.LinkBatchItem.get_Result()
+WpfLinks.OffscreenEndpoint implements System.IEquatable`1[WpfLinks.OffscreenEndpoint]
+WpfLinks.OffscreenEndpoint(System.Windows.Point Position, System.Windows.Controls.Dock Side)
+WpfLinks.Port implements System.Windows.ISealable
+WpfLinks.Port()
+WpfLinks.PortCollection implements System.Collections.Generic.ICollection`1[WpfLinks.Port]
+WpfLinks.PortCollection implements System.Collections.Generic.IEnumerable`1[WpfLinks.Port]
+WpfLinks.PortCollection implements System.Collections.Generic.IList`1[WpfLinks.Port]
+WpfLinks.PortCollection implements System.Collections.ICollection
+WpfLinks.PortCollection implements System.Collections.IEnumerable
+WpfLinks.PortCollection implements System.Collections.IList
+WpfLinks.PortCollection implements System.Collections.Specialized.INotifyCollectionChanged
+WpfLinks.PortCollection implements System.ComponentModel.INotifyPropertyChanged
+WpfLinks.PortCollection implements System.Windows.ISealable
+WpfLinks.PortCollection implements System.Windows.Media.Animation.IAnimatable
+WpfLinks.PortCollection implements System.Windows.Media.Composition.DUCE+IResource
+WpfLinks.PortCollection()
+WpfLinks.PortDirection WpfLinks.PortRule.get_Direction()
+WpfLinks.PortDirection implements System.IComparable
+WpfLinks.PortDirection implements System.IConvertible
+WpfLinks.PortDirection implements System.IFormattable
+WpfLinks.PortDirection implements System.ISpanFormattable
+WpfLinks.PortOverflow WpfLinks.PortRule.get_Overflow()
+WpfLinks.PortOverflow implements System.IComparable
+WpfLinks.PortOverflow implements System.IConvertible
+WpfLinks.PortOverflow implements System.IFormattable
+WpfLinks.PortOverflow implements System.ISpanFormattable
+WpfLinks.PortRule(WpfLinks.PortDirection direction = 0, System.String type = null, System.Int32 capacity = 0, WpfLinks.PortOverflow overflow = 0)
+WpfLinks.RowHeightIndex(System.Int32 count, System.Double estimate)
+enum WpfLinks.LinkChange : System.Enum
+enum WpfLinks.LinkEditKind : System.Enum
+enum WpfLinks.LinkMarker : System.Enum
+enum WpfLinks.LinkSearchScope : System.Enum
+enum WpfLinks.LinkShape : System.Enum
+enum WpfLinks.LinkStatus : System.Enum
+enum WpfLinks.LinkUniqueness : System.Enum
+enum WpfLinks.PortDirection : System.Enum
+enum WpfLinks.PortOverflow : System.Enum
+interface WpfLinks.IVirtualLinkLayout
+property System.Boolean WpfLinks.LinkAppearance.Dashed
+property System.Boolean WpfLinks.LinkAppearance.LabelOnlyWhenSelected
+property System.Boolean WpfLinks.LinkSource`1.CanWrite
+property System.Boolean WpfLinks.LinkValidation.IsAllowed
+property System.Collections.ObjectModel.ObservableCollection`1[T] WpfLinks.LinkSource`1.Records
+property System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.LinkBatchItem] WpfLinks.LinkBatch.Items
+property System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.LinkEdit] WpfLinks.LinkGroupEdit.Edits
+property System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.LinkGroupEdit.After
+property System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.LinkGroupEdit.Before
+property System.Double WpfLinks.LinkAppearance.LabelMaxWidth
+property System.Double WpfLinks.LinkAppearance.LabelPosition
+property System.Double WpfLinks.LinkAppearance.MarkerSize
+property System.Double WpfLinks.LinkAppearance.Thickness
+property System.Double WpfLinks.Port.Offset
+property System.Double WpfLinks.Port.Radius
+property System.Double WpfLinks.RowHeightIndex.Item
+property System.Guid WpfLinks.LinkRequest.Operation
+property System.Int32 WpfLinks.LinkBatch.Duplicates
+property System.Int32 WpfLinks.LinkBatch.Rejected
+property System.Int32 WpfLinks.LinkBatch.Valid
+property System.Int32 WpfLinks.LinkEdit.Index
+property System.Int32 WpfLinks.PortRule.Capacity
+property System.Int32 WpfLinks.RowHeightIndex.Count
+property System.Int64 WpfLinks.LinkRequest.Revision
+property System.Nullable`1[System.Boolean] WpfLinks.LinkCandidate.RemoteSource
+property System.Nullable`1[System.Double] WpfLinks.Link.Thickness
+property System.Nullable`1[System.Windows.Media.Color] WpfLinks.Link.Color
+property System.Nullable`1[WpfLinks.LinkShape] WpfLinks.Link.Shape
+property System.Nullable`1[WpfLinks.LinkShape] WpfLinks.LinkAppearance.Shape
+property System.String WpfLinks.Link.Id
+property System.String WpfLinks.Link.Source
+property System.String WpfLinks.Link.SourcePort
+property System.String WpfLinks.Link.Target
+property System.String WpfLinks.Link.TargetPort
+property System.String WpfLinks.LinkAddress.Id
+property System.String WpfLinks.LinkAddress.Port
+property System.String WpfLinks.LinkAppearance.Label
+property System.String WpfLinks.LinkLabel.Text
+property System.String WpfLinks.LinkParent.Child
+property System.String WpfLinks.LinkParent.Parent
+property System.String WpfLinks.LinkParent.ParentPort
+property System.String WpfLinks.LinkValidation.Code
+property System.String WpfLinks.LinkValidation.Message
+property System.String WpfLinks.Port.DataType
+property System.String WpfLinks.Port.Id
+property System.String WpfLinks.PortRule.Type
+property System.Windows.Controls.Dock WpfLinks.OffscreenEndpoint.Side
+property System.Windows.Controls.Dock WpfLinks.Port.Side
+property System.Windows.DataTemplate WpfLinks.Port.Template
+property System.Windows.Media.Brush WpfLinks.LinkAppearance.Stroke
+property System.Windows.Media.Brush WpfLinks.Port.Fill
+property System.Windows.Media.Geometry WpfLinks.Port.Symbol
+property System.Windows.Point WpfLinks.OffscreenEndpoint.Position
+property System.Windows.Rect WpfLinks.LinkLabel.Bounds
+property System.Windows.Vector WpfLinks.LinkAppearance.LabelOffset
+property WpfLinks.Link WpfLinks.LinkBatchItem.Proposal
+property WpfLinks.Link WpfLinks.LinkCandidate.Link
+property WpfLinks.Link WpfLinks.LinkDifference.After
+property WpfLinks.Link WpfLinks.LinkDifference.Before
+property WpfLinks.Link WpfLinks.LinkEdit.Original
+property WpfLinks.Link WpfLinks.LinkEdit.Proposed
+property WpfLinks.Link WpfLinks.LinkRequest.Proposal
+property WpfLinks.LinkChange WpfLinks.LinkDifference.Change
+property WpfLinks.LinkEditKind WpfLinks.LinkEdit.Kind
+property WpfLinks.LinkMarker WpfLinks.LinkAppearance.EndMarker
+property WpfLinks.LinkMarker WpfLinks.LinkAppearance.StartMarker
+property WpfLinks.LinkRequest WpfLinks.LinkApprovals.Pending
+property WpfLinks.LinkValidation WpfLinks.LinkBatchItem.Result
+property WpfLinks.LinkValidation WpfLinks.LinkValidation.Allowed
+property WpfLinks.PortDirection WpfLinks.PortRule.Direction
+property WpfLinks.PortOverflow WpfLinks.PortRule.Overflow
+sealed WpfLinks.ItemLinkLayout : System.Object
+sealed WpfLinks.Link : System.Object
+sealed WpfLinks.LinkAppearance : System.Object
+sealed WpfLinks.LinkApprovals : System.Object
+sealed WpfLinks.LinkBatch : System.Object
+sealed WpfLinks.LinkBatchItem : System.Object
+sealed WpfLinks.LinkCandidate : System.Object
+sealed WpfLinks.LinkDifference : System.Object
+sealed WpfLinks.LinkEdit : System.Object
+sealed WpfLinks.LinkGroupEdit : System.Object
+sealed WpfLinks.LinkParent : System.Object
+sealed WpfLinks.LinkRequest : System.Object
+sealed WpfLinks.LinkSearch : System.Object
+sealed WpfLinks.LinkSource`1 : System.Collections.ObjectModel.ObservableCollection`1[WpfLinks.Link] where T: ReferenceTypeConstraint
+sealed WpfLinks.LinkTrace : System.Object
+sealed WpfLinks.LinkValidation : System.Object
+sealed WpfLinks.Port : System.Windows.Freezable
+sealed WpfLinks.PortCollection : System.Windows.FreezableCollection`1[WpfLinks.Port]
+sealed WpfLinks.PortRule : System.Object
+sealed WpfLinks.RowHeightIndex : System.Object
+static System.Action`2[System.String, System.Boolean] WpfLinks.Links.GetGroupExpansionChanged(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Link.op_Equality(WpfLinks.Link left, WpfLinks.Link right)
+static System.Boolean WpfLinks.Link.op_Inequality(WpfLinks.Link left, WpfLinks.Link right)
+static System.Boolean WpfLinks.LinkAddress.op_Equality(WpfLinks.LinkAddress left, WpfLinks.LinkAddress right)
+static System.Boolean WpfLinks.LinkAddress.op_Inequality(WpfLinks.LinkAddress left, WpfLinks.LinkAddress right)
+static System.Boolean WpfLinks.LinkLabel.op_Equality(WpfLinks.LinkLabel left, WpfLinks.LinkLabel right)
+static System.Boolean WpfLinks.LinkLabel.op_Inequality(WpfLinks.LinkLabel left, WpfLinks.LinkLabel right)
+static System.Boolean WpfLinks.LinkParent.op_Equality(WpfLinks.LinkParent left, WpfLinks.LinkParent right)
+static System.Boolean WpfLinks.LinkParent.op_Inequality(WpfLinks.LinkParent left, WpfLinks.LinkParent right)
+static System.Boolean WpfLinks.Links.BeginKeyboardEdit(System.Windows.FrameworkElement host, WpfLinks.LinkAddress source)
+static System.Boolean WpfLinks.Links.BeginKeyboardReconnect(System.Windows.FrameworkElement host, System.Boolean moveSource)
+static System.Boolean WpfLinks.Links.ChooseEndpoint(System.Windows.FrameworkElement host, System.String id, System.String port = null)
+static System.Boolean WpfLinks.Links.ConfirmKeyboardEdit(System.Windows.FrameworkElement host, WpfLinks.LinkAddress target)
+static System.Boolean WpfLinks.Links.DeleteSelected(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetAllowElementDrag(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetAllowReconnect(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetAutoScroll(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetBundleGroupLinks(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetExpandOnHover(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetHighlightChain(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetHighlightTargets(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetIsExpanded(System.Windows.UIElement element)
+static System.Boolean WpfLinks.Links.GetIsMultiSelectionEnabled(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetIsSelectionEnabled(System.Windows.FrameworkElement element)
+static System.Boolean WpfLinks.Links.GetShowOffscreenLinks(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.GetTwoStep(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.IsEndpointVisible(System.Windows.FrameworkElement host, System.String id)
+static System.Boolean WpfLinks.Links.IsKeyboardEditing(System.Windows.FrameworkElement host)
+static System.Boolean WpfLinks.Links.PreviewKeyboardTarget(System.Windows.FrameworkElement host, System.Nullable`1[WpfLinks.LinkAddress] address)
+static System.Boolean WpfLinks.OffscreenEndpoint.op_Equality(WpfLinks.OffscreenEndpoint left, WpfLinks.OffscreenEndpoint right)
+static System.Boolean WpfLinks.OffscreenEndpoint.op_Inequality(WpfLinks.OffscreenEndpoint left, WpfLinks.OffscreenEndpoint right)
+[netcoreapp3.0,net5.0-windows,net10.0-windows] static System.Collections.Generic.IReadOnlyList`1[WpfLinks.Link] WpfLinks.Links.GetBundleMembers(System.Windows.FrameworkElement host, WpfLinks.Link link)
+static System.Collections.ObjectModel.ObservableCollection`1[WpfLinks.LinkParent] WpfLinks.Links.GetParents(System.Windows.FrameworkElement element)
+static System.Collections.ObjectModel.ObservableCollection`1[WpfLinks.Link] WpfLinks.Links.GetConnections(System.Windows.FrameworkElement host)
+static System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.LinkAddress] WpfLinks.Links.GetKeyboardChoices(System.Windows.FrameworkElement host)
+static System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.LinkCandidate] WpfLinks.Links.InspectAt(System.Windows.FrameworkElement host, System.Windows.Point point)
+static System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.LinkDifference] WpfLinks.LinkComparison.Compare(System.Collections.Generic.IEnumerable`1[WpfLinks.Link] before, System.Collections.Generic.IEnumerable`1[WpfLinks.Link] after, System.Boolean useIds = True)
+[net35,net40,net45] static System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.Links.GetBundleMembers(System.Windows.FrameworkElement host, WpfLinks.Link link)
+static System.Collections.ObjectModel.ReadOnlyCollection`1[WpfLinks.Link] WpfLinks.Links.GetSelectedLinks(System.Windows.FrameworkElement host)
+static System.Double WpfLinks.Links.GetCurvature(System.Windows.FrameworkElement element)
+static System.Double WpfLinks.Links.GetThickness(System.Windows.FrameworkElement element)
+static System.Func`1[System.String] WpfLinks.Links.GetNewLinkId(System.Windows.FrameworkElement host)
+static System.Func`2[System.String, System.Nullable`1[System.Boolean]] WpfLinks.Links.GetGroupExpanded(System.Windows.FrameworkElement host)
+static System.Func`2[WpfLinks.Link, WpfLinks.LinkAppearance] WpfLinks.Links.GetStyleResolver(System.Windows.FrameworkElement host)
+static System.Func`2[WpfLinks.Link, WpfLinks.LinkValidation] WpfLinks.Links.GetHintFilter(System.Windows.FrameworkElement host)
+static System.Func`2[WpfLinks.LinkEdit, WpfLinks.LinkValidation] WpfLinks.Links.GetValidator(System.Windows.FrameworkElement host)
+static System.Func`3[System.String, System.String, System.Boolean] WpfLinks.Links.GetEndpointExists(System.Windows.FrameworkElement host)
+static System.Func`3[System.String, System.String, WpfLinks.PortRule] WpfLinks.Links.GetPortRules(System.Windows.FrameworkElement host)
+static System.Nullable`1[System.Boolean] WpfLinks.Links.GetHighContrast(System.Windows.FrameworkElement host)
+static System.Nullable`1[WpfLinks.LinkLabel] WpfLinks.Links.GetLabel(System.Windows.FrameworkElement host, WpfLinks.Link link)
+static System.Predicate`1[WpfLinks.Link] WpfLinks.Links.GetConnectionFilter(System.Windows.FrameworkElement element)
+static System.Predicate`1[WpfLinks.Link] WpfLinks.Links.GetFocusFilter(System.Windows.FrameworkElement host)
+static System.String WpfLinks.Links.GetHoverGroup(System.Windows.FrameworkElement host)
+static System.String WpfLinks.Links.GetId(System.Windows.UIElement element)
+static System.String WpfLinks.Links.GetPendingPort(System.Windows.FrameworkElement host)
+static System.String WpfLinks.Links.GetPendingSource(System.Windows.FrameworkElement host)
+static System.TimeSpan WpfLinks.Links.GetHoverDelay(System.Windows.FrameworkElement host)
+static System.TimeSpan WpfLinks.Links.GetTransitionDuration(System.Windows.FrameworkElement host)
+static System.Void WpfLinks.Links.AddEditRejectedHandler(System.Windows.FrameworkElement host, System.Windows.RoutedEventHandler handler)
+static System.Void WpfLinks.Links.AddSelectionChangedHandler(System.Windows.FrameworkElement host, System.Windows.RoutedEventHandler handler)
+static System.Void WpfLinks.Links.CancelEdit(System.Windows.FrameworkElement host)
+static System.Void WpfLinks.Links.ClearResult(System.Windows.FrameworkElement host)
+static System.Void WpfLinks.Links.InvalidateStyle(System.Windows.FrameworkElement host, WpfLinks.Link link = null)
+static System.Void WpfLinks.Links.Refresh(System.Windows.FrameworkElement host)
+static System.Void WpfLinks.Links.RefreshFocus(System.Windows.FrameworkElement host)
+static System.Void WpfLinks.Links.RemoveEditRejectedHandler(System.Windows.FrameworkElement host, System.Windows.RoutedEventHandler handler)
+static System.Void WpfLinks.Links.RemoveSelectionChangedHandler(System.Windows.FrameworkElement host, System.Windows.RoutedEventHandler handler)
+static System.Void WpfLinks.Links.SelectLinks(System.Windows.FrameworkElement host, System.Collections.Generic.IEnumerable`1[WpfLinks.Link] selection)
+static System.Void WpfLinks.Links.SetActivationKey(System.Windows.FrameworkElement element, System.Windows.Input.Key value)
+static System.Void WpfLinks.Links.SetAllowElementDrag(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetAllowReconnect(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetAutoScroll(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetBatchEditCommand(System.Windows.FrameworkElement host, System.Windows.Input.ICommand value)
+static System.Void WpfLinks.Links.SetBundleGroupLinks(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetConnectionFilter(System.Windows.FrameworkElement element, System.Predicate`1[WpfLinks.Link] value)
+static System.Void WpfLinks.Links.SetConnections(System.Windows.FrameworkElement host, System.Collections.ObjectModel.ObservableCollection`1[WpfLinks.Link] value)
+static System.Void WpfLinks.Links.SetCreateCommand(System.Windows.FrameworkElement host, System.Windows.Input.ICommand value)
+static System.Void WpfLinks.Links.SetCurvature(System.Windows.FrameworkElement element, System.Double value)
+static System.Void WpfLinks.Links.SetDeleteCommand(System.Windows.FrameworkElement host, System.Windows.Input.ICommand value)
+static System.Void WpfLinks.Links.SetDragButton(System.Windows.FrameworkElement element, System.Windows.Input.MouseButton value)
+static System.Void WpfLinks.Links.SetEndpointExists(System.Windows.FrameworkElement host, System.Func`3[System.String, System.String, System.Boolean] value)
+static System.Void WpfLinks.Links.SetExpandOnHover(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetFocusFilter(System.Windows.FrameworkElement host, System.Predicate`1[WpfLinks.Link] value)
+static System.Void WpfLinks.Links.SetGroupExpanded(System.Windows.FrameworkElement host, System.Func`2[System.String, System.Nullable`1[System.Boolean]] value)
+static System.Void WpfLinks.Links.SetGroupExpansionChanged(System.Windows.FrameworkElement host, System.Action`2[System.String, System.Boolean] value)
+static System.Void WpfLinks.Links.SetHighContrast(System.Windows.FrameworkElement host, System.Nullable`1[System.Boolean] value)
+static System.Void WpfLinks.Links.SetHighlightChain(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetHighlightTargets(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetHintFilter(System.Windows.FrameworkElement host, System.Func`2[WpfLinks.Link, WpfLinks.LinkValidation] value)
+static System.Void WpfLinks.Links.SetHoverDelay(System.Windows.FrameworkElement host, System.TimeSpan value)
+static System.Void WpfLinks.Links.SetId(System.Windows.UIElement element, System.String value)
+static System.Void WpfLinks.Links.SetInspectCommand(System.Windows.FrameworkElement host, System.Windows.Input.ICommand value)
+static System.Void WpfLinks.Links.SetIsExpanded(System.Windows.UIElement element, System.Boolean value)
+static System.Void WpfLinks.Links.SetIsMultiSelectionEnabled(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetIsSelectionEnabled(System.Windows.FrameworkElement element, System.Boolean value)
+static System.Void WpfLinks.Links.SetModifiers(System.Windows.FrameworkElement host, System.Windows.Input.ModifierKeys value)
+static System.Void WpfLinks.Links.SetNewLinkId(System.Windows.FrameworkElement host, System.Func`1[System.String] value)
+static System.Void WpfLinks.Links.SetParents(System.Windows.FrameworkElement element, System.Collections.ObjectModel.ObservableCollection`1[WpfLinks.LinkParent] value)
+static System.Void WpfLinks.Links.SetPortRules(System.Windows.FrameworkElement host, System.Func`3[System.String, System.String, WpfLinks.PortRule] value)
+static System.Void WpfLinks.Links.SetPortTemplate(System.Windows.FrameworkElement host, System.Windows.DataTemplate value)
+static System.Void WpfLinks.Links.SetPorts(System.Windows.UIElement element, WpfLinks.PortCollection value)
+static System.Void WpfLinks.Links.SetPreviewLink(System.Windows.FrameworkElement host, WpfLinks.Link value)
+static System.Void WpfLinks.Links.SetReconnectCommand(System.Windows.FrameworkElement host, System.Windows.Input.ICommand value)
+static System.Void WpfLinks.Links.SetSelectedLink(System.Windows.FrameworkElement element, WpfLinks.Link value)
+static System.Void WpfLinks.Links.SetSelectionStroke(System.Windows.FrameworkElement element, System.Windows.Media.Brush value)
+static System.Void WpfLinks.Links.SetShape(System.Windows.FrameworkElement element, WpfLinks.LinkShape value)
+static System.Void WpfLinks.Links.SetShowOffscreenLinks(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetStroke(System.Windows.FrameworkElement element, System.Windows.Media.Brush value)
+static System.Void WpfLinks.Links.SetStyleResolver(System.Windows.FrameworkElement host, System.Func`2[WpfLinks.Link, WpfLinks.LinkAppearance] value)
+static System.Void WpfLinks.Links.SetThickness(System.Windows.FrameworkElement element, System.Double value)
+static System.Void WpfLinks.Links.SetTransitionDuration(System.Windows.FrameworkElement host, System.TimeSpan value)
+static System.Void WpfLinks.Links.SetTwoStep(System.Windows.FrameworkElement host, System.Boolean value)
+static System.Void WpfLinks.Links.SetUniqueness(System.Windows.FrameworkElement host, WpfLinks.LinkUniqueness value)
+static System.Void WpfLinks.Links.SetValidator(System.Windows.FrameworkElement host, System.Func`2[WpfLinks.LinkEdit, WpfLinks.LinkValidation] value)
+static System.Void WpfLinks.Links.SetVirtualLayout(System.Windows.FrameworkElement host, WpfLinks.IVirtualLinkLayout value)
+static System.Void WpfLinks.Links.Synchronize(System.Windows.FrameworkElement host)
+static System.Windows.DataTemplate WpfLinks.Links.GetPortTemplate(System.Windows.FrameworkElement host)
+static System.Windows.Input.ICommand WpfLinks.Links.GetBatchEditCommand(System.Windows.FrameworkElement host)
+static System.Windows.Input.ICommand WpfLinks.Links.GetCreateCommand(System.Windows.FrameworkElement host)
+static System.Windows.Input.ICommand WpfLinks.Links.GetDeleteCommand(System.Windows.FrameworkElement host)
+static System.Windows.Input.ICommand WpfLinks.Links.GetInspectCommand(System.Windows.FrameworkElement host)
+static System.Windows.Input.ICommand WpfLinks.Links.GetReconnectCommand(System.Windows.FrameworkElement host)
+static System.Windows.Input.Key WpfLinks.Links.GetActivationKey(System.Windows.FrameworkElement element)
+static System.Windows.Input.ModifierKeys WpfLinks.Links.GetModifiers(System.Windows.FrameworkElement host)
+static System.Windows.Input.MouseButton WpfLinks.Links.GetDragButton(System.Windows.FrameworkElement element)
+static System.Windows.Media.Brush WpfLinks.Links.GetSelectionStroke(System.Windows.FrameworkElement element)
+static System.Windows.Media.Brush WpfLinks.Links.GetStroke(System.Windows.FrameworkElement element)
+static System.Windows.Media.Geometry WpfLinks.Links.GetPath(System.Windows.FrameworkElement host, WpfLinks.Link link)
+static WpfLinks.IVirtualLinkLayout WpfLinks.Links.GetVirtualLayout(System.Windows.FrameworkElement host)
+static WpfLinks.Link WpfLinks.Links.GetPreviewLink(System.Windows.FrameworkElement host)
+static WpfLinks.Link WpfLinks.Links.GetSelectedLink(System.Windows.FrameworkElement element)
+static WpfLinks.Link WpfLinks.Links.HitTest(System.Windows.FrameworkElement host, System.Windows.Point point)
+static WpfLinks.LinkChange WpfLinks.LinkChange.Added = 0
+static WpfLinks.LinkChange WpfLinks.LinkChange.Reconnected = 2
+static WpfLinks.LinkChange WpfLinks.LinkChange.Removed = 1
+static WpfLinks.LinkComparison : System.Object
+static WpfLinks.LinkEditKind WpfLinks.LinkEditKind.Create = 0
+static WpfLinks.LinkEditKind WpfLinks.LinkEditKind.Delete = 1
+static WpfLinks.LinkEditKind WpfLinks.LinkEditKind.Reconnect = 2
+static WpfLinks.LinkMarker WpfLinks.LinkMarker.Arrow = 1
+static WpfLinks.LinkMarker WpfLinks.LinkMarker.Diamond = 4
+static WpfLinks.LinkMarker WpfLinks.LinkMarker.Dot = 3
+static WpfLinks.LinkMarker WpfLinks.LinkMarker.None = 0
+static WpfLinks.LinkMarker WpfLinks.LinkMarker.Ring = 2
+static WpfLinks.LinkSearchScope WpfLinks.LinkSearchScope.Either = 0
+static WpfLinks.LinkSearchScope WpfLinks.LinkSearchScope.Source = 1
+static WpfLinks.LinkSearchScope WpfLinks.LinkSearchScope.Target = 2
+static WpfLinks.LinkShape WpfLinks.LinkShape.Arc = 2
+static WpfLinks.LinkShape WpfLinks.LinkShape.Bezier = 0
+static WpfLinks.LinkShape WpfLinks.LinkShape.RoundedStep = 4
+static WpfLinks.LinkShape WpfLinks.LinkShape.Straight = 1
+static WpfLinks.LinkShape WpfLinks.LinkShape.Wave = 3
+static WpfLinks.LinkShape WpfLinks.Links.GetShape(System.Windows.FrameworkElement element)
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.Bundled = 2
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.Continuation = 1
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.DuplicateId = 11
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.DuplicatePort = 13
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.Hidden = 14
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.InactiveHost = 3
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.InvalidEndpoint = 6
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.InvalidParent = 7
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.MissingAdornerLayer = 4
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.MissingPort = 12
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.NotInCollection = 5
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.Offscreen = 15
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.Overlap = 16
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.ParentCycle = 8
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.SameEndpoint = 9
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.Unrealized = 10
+static WpfLinks.LinkStatus WpfLinks.LinkStatus.Visible = 0
+static WpfLinks.LinkStatus WpfLinks.Links.GetStatus(System.Windows.FrameworkElement host, WpfLinks.Link link)
+static WpfLinks.LinkUniqueness WpfLinks.LinkUniqueness.Directed = 1
+static WpfLinks.LinkUniqueness WpfLinks.LinkUniqueness.Parallel = 2
+static WpfLinks.LinkUniqueness WpfLinks.LinkUniqueness.Undirected = 0
+static WpfLinks.LinkUniqueness WpfLinks.Links.GetUniqueness(System.Windows.FrameworkElement host)
+static WpfLinks.LinkValidation WpfLinks.LinkValidation.Reject(System.String code, System.String message)
+static WpfLinks.LinkValidation WpfLinks.LinkValidation.get_Allowed()
+static WpfLinks.LinkValidation WpfLinks.Links.Create(System.Windows.FrameworkElement host, WpfLinks.Link proposal)
+static WpfLinks.LinkValidation WpfLinks.Links.EditSelected(System.Windows.FrameworkElement host, System.Func`2[WpfLinks.Link, WpfLinks.Link] transform)
+static WpfLinks.LinkValidation WpfLinks.Links.GetLastResult(System.Windows.FrameworkElement host)
+static WpfLinks.LinkValidation WpfLinks.Links.GetTargetHint(System.Windows.FrameworkElement host)
+static WpfLinks.LinkValidation WpfLinks.Links.Reconnect(System.Windows.FrameworkElement host, WpfLinks.Link original, WpfLinks.Link proposal)
+static WpfLinks.Links : System.Object
+static WpfLinks.PortCollection WpfLinks.Links.GetPorts(System.Windows.UIElement element)
+static WpfLinks.PortDirection WpfLinks.PortDirection.Any = 0
+static WpfLinks.PortDirection WpfLinks.PortDirection.Input = 1
+static WpfLinks.PortDirection WpfLinks.PortDirection.Output = 2
+static WpfLinks.PortOverflow WpfLinks.PortOverflow.Reject = 0
+static WpfLinks.PortOverflow WpfLinks.PortOverflow.Replace = 1
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ActivationKeyProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.AllowElementDragProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.AllowReconnectProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.AutoScrollProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.BatchEditCommandProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.BundleGroupLinksProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ConnectionFilterProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ConnectionsProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.CreateCommandProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.CurvatureProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.DeleteCommandProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.DragButtonProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.EndpointExistsProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ExpandOnHoverProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.FocusFilterProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.GroupExpandedProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.GroupExpansionChangedProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.HighContrastProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.HighlightChainProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.HighlightTargetsProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.HintFilterProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.HoverDelayProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.HoverGroupProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.IdProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.InspectCommandProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.IsExpandedProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.IsMultiSelectionEnabledProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.IsSelectionEnabledProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.LastResultProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ModifiersProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.NewLinkIdProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ParentsProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.PendingPortProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.PendingSourceProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.PortRulesProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.PortTemplateProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.PortsProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.PreviewLinkProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ReconnectCommandProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.SelectedLinkProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.SelectionStrokeProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ShapeProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ShowOffscreenLinksProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.StrokeProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.StyleResolverProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.TargetHintProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ThicknessProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.TransitionDurationProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.TwoStepProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.UniquenessProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.ValidatorProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Links.VirtualLayoutProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.DataTypeProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.FillProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.IdProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.OffsetProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.RadiusProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.SideProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.SymbolProperty
+static readonly System.Windows.DependencyProperty WpfLinks.Port.TemplateProperty
+static readonly System.Windows.RoutedEvent WpfLinks.Links.EditRejectedEvent
+static readonly System.Windows.RoutedEvent WpfLinks.Links.SelectionChangedEvent
+struct WpfLinks.LinkAddress : System.ValueType
+struct WpfLinks.LinkLabel : System.ValueType
+struct WpfLinks.OffscreenEndpoint : System.ValueType

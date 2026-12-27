@@ -6,6 +6,7 @@
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="WpfLinks.api.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="xunit.v3" Version="3.2.2" PrivateAssets="all" />
     <ProjectReference Include="../../src/WpfLinks/WpfLinks.csproj" />
   </ItemGroup>

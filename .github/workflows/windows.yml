@@ -27,6 +27,9 @@ jobs:
       - name: Run a stable client with the current library
         shell: pwsh
         run: ./eng/Test-Api.ps1
+      - name: Swap assemblies under unchanged Framework and Windows clients
+        shell: pwsh
+        run: ./eng/Test-Upgrade.ps1
       - run: dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check-input
       - name: Check static XAML fixtures
         shell: pwsh
