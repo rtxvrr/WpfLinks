@@ -84,3 +84,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 076 | Check static XAML before loading a view | 0.2.0 | Share a bounded XML reader between a standalone checker and an editable example, excluding dynamic and repeated declarations. |
 | 077 | Exercise routing in installed package clients | 0.2.0 | Run custom routing, obstacle search, branches, snapshots and configuration checks through every consumer target. |
 | 078 | Keep window overlays out of interactive sessions | 0.2.0 | Offer paired windows in the demo and retain the rejected overlay comparison only on the hosted Windows runner. |
+| 079 | Reuse frozen pens across recycled rows | 0.2.0 | Read host drawing options once per refresh and share immutable default pens without retaining recycled records or freezing application brushes. |

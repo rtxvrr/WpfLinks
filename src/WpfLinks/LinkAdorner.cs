@@ -241,15 +241,16 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                     highlighted = next;
                 }
             }
+            var settings = ReadDrawingOptions();
             foreach (var id in moved)
             {
                 bounds.Remove(id);
                 if (endpoints.GetValueOrDefault(id) is { } element)
-                    UpdatePorts(id, element, Links.GetStroke(host));
+                    UpdatePorts(id, element, settings.Stroke);
                 projection.Collect(id, affected);
             }
             foreach (var index in affected)
-                RefreshLine(index);
+                RefreshLine(index, settings);
         }
         selectionDirty = false;
         styleChanges.Clear();
@@ -285,7 +286,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     {
         ReadTheme();
         bounds.Clear();
-        var stroke = Links.GetStroke(host);
+        var settings = ReadDrawingOptions();
+        var stroke = settings.Stroke;
         ports.Begin();
         affected.Clear();
         foreach (var (id, element) in endpoints)
@@ -312,7 +314,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             if (!affected.Contains(paintOrder[i]))
                 Release(paintOrder[i]);
         foreach (var index in affected)
-            RefreshLine(index);
+            RefreshLine(index, settings);
     }
 
     private void Release(int index)
@@ -416,21 +418,40 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             ports.Update(element, id, Resolve(id), list, ink ?? stroke, Viewport(element), paper);
     }
 
-    private void RefreshLine(int i)
+    private Pen? commonPen;
+    private readonly record struct DrawingOptions(Brush Stroke, double Thickness, LinkShape Shape, double Curvature,
+        Func<Link, LinkAppearance?>? Resolve, Experimental.RouteBuilder? Builder, bool ShowOffscreen);
+
+    private DrawingOptions ReadDrawingOptions()
+    {
+        var stroke = Links.GetStroke(host);
+        var thickness = Links.GetThickness(host);
+        if (!stroke.IsFrozen)
+            commonPen = null;
+        else if (commonPen == null || commonPen.Brush != stroke || commonPen.Thickness != thickness)
+        {
+            commonPen = new Pen(stroke, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            commonPen.Freeze();
+        }
+        return new DrawingOptions(stroke, thickness, Links.GetShape(host), Links.GetCurvature(host),
+            Links.GetStyleResolver(host), Experimental.Routing.GetBuilder(host), Links.GetShowOffscreenLinks(host));
+    }
+
+    private void RefreshLine(int i, in DrawingOptions settings)
     {
         if (Metrics is { } metrics)
             metrics.RouteVisits++;
-        var stroke = Links.GetStroke(host);
-        var resolver = Links.GetStyleResolver(host);
+        var stroke = settings.Stroke;
+        var resolver = settings.Resolve;
         var link = links[i];
         var existing = lines.GetValueOrDefault(i);
         var appearance = resolver == null ? null : existing != null ? existing.Style(link, resolver) : resolver(link);
-        var shape = appearance?.Shape ?? link.Shape ?? Links.GetShape(host);
-        var curvature = Links.GetCurvature(host);
-        var thickness = Links.GetThickness(host);
+        var shape = appearance?.Shape ?? link.Shape ?? settings.Shape;
+        var curvature = settings.Curvature;
+        var thickness = settings.Thickness;
         LinkRoute? route = null;
         Trunk? trunk = null;
-        var builder = Experimental.Routing.GetBuilder(host);
+        var builder = settings.Builder;
         Experimental.RouteRequest? request = null;
         bool clipStart = false, clipEnd = false;
         if (projection[i] is { } edge)
@@ -449,7 +470,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                     Vector.Multiply(end.Position - start.Position, b!.Value.Center - a!.Value.Center) > 0))
                     Build(start, end, edge.Lane, edge.Start);
             }
-            else if (clipStart != clipEnd && Links.GetShowOffscreenLinks(host) &&
+            else if (clipStart != clipEnd && settings.ShowOffscreen &&
                      Boundary(clipStart ? edge.Start : edge.End) is { } boundary)
             {
                 var start = clipStart ? boundary : from ?? Attachment.Automatic(a!.Value, boundary.Position);
@@ -508,7 +529,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             line.Draw(route, ink ?? Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd, paper, true, Metrics, ends, label);
         else
             line.Draw(route, ink ?? appearance?.Stroke ?? stroke, width,
-                ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics, ends, label);
+                ink == null && appearance?.Stroke == null ? link.Color : null, clipStart, clipEnd, paper, false, Metrics, ends, label, commonPen);
         bridgesDirty |= revision != line.DrawingRevision;
     }
 
@@ -776,7 +797,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         {
             using var empty = Visual.RenderOpen();
             InvalidateStyle();
-            Visual.Opacity = 1;
+            if (Visual.Opacity != 1)
+                Visual.Opacity = 1;
             Stem = null;
             previous = null;
             path = null;
@@ -793,6 +815,15 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             startMarker = endMarker = false;
         }
 
+        private static readonly Pen DefaultHitPen = CreateHitPen();
+
+        private static Pen CreateHitPen()
+        {
+            var pen = new Pen(Brushes.Black, 10);
+            pen.Freeze();
+            return pen;
+        }
+
         internal bool Contains(Point point, bool useBounds, RefreshMetrics? metrics)
         {
             if (metrics != null)
@@ -801,7 +832,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 return false;
             if (metrics != null)
                 metrics.StrokeTests++;
-            hitPen ??= new Pen(Brushes.Black, Math.Max(10, pen!.Thickness + 6));
+            hitPen ??= pen!.Thickness <= 4 ? DefaultHitPen : new Pen(Brushes.Black, pen.Thickness + 6);
             return MarkerContains(point) || (decorated?.Stroke ?? path).StrokeContains(hitPen, point);
         }
 
@@ -827,7 +858,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
         internal void Draw(LinkRoute? value, Brush brush, double thickness, Color? tint,
             bool clipStart = false, bool clipEnd = false, Brush? paper = null, bool active = false,
-            RefreshMetrics? metrics = null, EndStyle decorations = default, LabelStyle label = default)
+            RefreshMetrics? metrics = null, EndStyle decorations = default, LabelStyle label = default, Pen? shared = null)
         {
             bool patterned = paper == null ? decorations.Dashed : active;
             bool restyle = pen == null || stroke != brush || color != tint || pen.Thickness != thickness ||
@@ -866,14 +897,20 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
                 dashed = patterned;
                 stroke = brush;
                 color = tint;
-                pen = new Pen(tint.HasValue ? new SolidColorBrush(tint.Value) : brush, thickness)
+                if (!dashed && !ends.HasSymbols && tint == null && shared?.Brush == brush && shared.Thickness == thickness)
+                    pen = shared;
+                else
                 {
-                    DashStyle = dashed ? DashStyles.Dash : DashStyles.Solid,
-                    StartLineCap = ends.Start == LinkMarker.None ? PenLineCap.Round : PenLineCap.Flat,
-                    EndLineCap = ends.End == LinkMarker.None ? PenLineCap.Round : PenLineCap.Flat
-                };
-                if (tint.HasValue || brush.IsFrozen)
-                    pen.Freeze();
+                    pen = new Pen(tint.HasValue ? new SolidColorBrush(tint.Value) : brush, thickness)
+                    {
+                        StartLineCap = ends.Start == LinkMarker.None ? PenLineCap.Round : PenLineCap.Flat,
+                        EndLineCap = ends.End == LinkMarker.None ? PenLineCap.Round : PenLineCap.Flat
+                    };
+                    if (dashed)
+                        pen.DashStyle = DashStyles.Dash;
+                    if (tint.HasValue || brush.IsFrozen)
+                        pen.Freeze();
+                }
                 hitPen = null;
             }
             var visible = decorated?.Stroke ?? path;

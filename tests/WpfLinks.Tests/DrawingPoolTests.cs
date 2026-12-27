@@ -63,6 +63,47 @@ public partial class WindowTests
     });
 
     [Fact]
+    public Task SharedStrokesDoNotFreezeOrRetainMutableSettings() => WithWindow(decorator =>
+    {
+        var host = new Canvas();
+        Place(host, new BareEndpoint(), "a", 10, 10);
+        Place(host, new BareEndpoint(), "b", 240, 10);
+        Place(host, new BareEndpoint(), "c", 240, 100);
+        var first = new Link("a", "b");
+        var second = new Link("a", "c");
+        Links.SetHighContrast(host, false);
+        Links.SetConnections(host, [first, second]);
+        decorator.Child = host;
+        var layer = GetAdorner(host);
+        Pen Read(int index)
+        {
+            Links.Synchronize(host);
+            var view = (DrawingVisual)VisualTreeHelper.GetChild(layer, index);
+            return Assert.IsType<GeometryDrawing>(Assert.Single(view.Drawing.Children)).Pen;
+        }
+        var original = Read(0);
+        Assert.True(original.IsFrozen);
+        Assert.Same(original, Read(1));
+        Links.SetThickness(host, 7);
+        Assert.NotSame(original, Read(0));
+        Assert.Same(Read(0), Read(1));
+        Assert.Equal(7, Read(1).Thickness);
+        Links.SetStyleResolver(host, record => record == first ? new LinkAppearance { Dashed = true } : null);
+        Assert.NotEmpty(Read(0).DashStyle.Dashes);
+        Assert.Empty(Read(1).DashStyle.Dashes);
+        var mutable = new SolidColorBrush(Colors.Teal);
+        Links.SetStroke(host, mutable);
+        Assert.Same(mutable, Read(1).Brush);
+        Assert.False(mutable.IsFrozen);
+        mutable.Color = Colors.Coral;
+        Assert.Equal(Colors.Coral, ((SolidColorBrush)Read(0).Brush).Color);
+        Links.SetStyleResolver(host, null);
+        Links.SetStroke(host, Brushes.Olive);
+        Assert.Same(Brushes.Olive, Read(1).Brush);
+        Assert.Same(Read(0), Read(1));
+    });
+
+    [Fact]
     public Task DrawsOnePathForEachOfTwentyFiveGroupPairs() => WithWindow(decorator =>
     {
         var host = new Canvas();
