@@ -6,7 +6,7 @@ namespace WpfLinks;
 // Tests attach a counter to one overlay. Ordinary windows never allocate a log or read a clock.
 internal sealed class RefreshMetrics
 {
-    internal int IndexPasses, ProjectionPasses, RouteVisits;
+    internal int IndexPasses, ProjectionPasses, ParentPasses, RouteVisits;
     internal long IndexTicks, ProjectionTicks, DrawingTicks;
     private long start;
 

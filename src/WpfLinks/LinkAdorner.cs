@@ -16,6 +16,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly Pen probe = new(Brushes.Black, 1);
     private readonly PortScene ports = new();
     private readonly Projection projection = new();
+    private IEnumerable<LinkParent>? pendingParents;
+    private bool parentsDirty;
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Anchor?> bounds = new(StringComparer.Ordinal);
     private readonly Dictionary<Transform, TransformWatch> observers = [];
@@ -48,7 +50,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
 
     internal void SetParents(IEnumerable<LinkParent>? parents)
     {
-        projection.SetParents(parents);
+        pendingParents = parents;
+        parentsDirty = true;
         RequestRefresh(reindex: true);
     }
 
@@ -128,6 +131,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             Index(AdornedElement);
             Metrics?.EndIndex();
             Metrics?.Start();
+            if (parentsDirty)
+            {
+                projection.SetParents(pendingParents);
+                pendingParents = null;
+                parentsDirty = false;
+                if (Metrics is { } counters)
+                    counters.ParentPasses++;
+            }
             projection.Update(links, IsCollapsed, Links.GetBundleGroupLinks(host));
             Metrics?.EndProjection();
             indexDirty = false;
@@ -367,7 +378,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         return clip;
     }
 
-    private void EnsureFresh()
+    internal void EnsureFresh()
     {
         if (positionsDirty || moved.Count != 0)
             Refresh();

@@ -36,3 +36,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 028 | Document compatibility and priorities | 0.2.0 | Describe package selection, runtime evidence, language constraints and proposals for larger workloads. |
 | 029 | Clear legacy WPF selection | 0.2.0 | Handle null selection on CLR 2 without dropping a simple two-way binding or bypassing custom validation. |
 | 030 | Profile visible link work | 0.2.0 | Measure projection, layout, drawing, picking and allocations while recycling 40 routes in two model sizes. |
+| 031 | Batch parent index updates | 0.2.0 | Coalesce parent edits before the next frame and flush them on demand or before hit testing. |

@@ -48,4 +48,10 @@ public static partial class Links
 
     /// <summary>Queues a refresh after a virtual layout changes independently of WPF layout.</summary>
     public static void Refresh(FrameworkElement host) => Session(host)?.QueueRefresh();
+
+    /// <summary>Applies pending link and parent changes immediately using current layout coordinates.</summary>
+    /// <remarks>Consecutive collection changes normally share one update on the next frame.
+    /// Call this on the UI thread after a batch if a consumer needs the drawing sooner.
+    /// Hit testing already synchronizes automatically. This method does not force WPF layout.</remarks>
+    public static void Synchronize(FrameworkElement host) => Session(host)?.Synchronize();
 }
