@@ -19,6 +19,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private IEnumerable<LinkParent>? pendingParents;
     private bool parentsDirty;
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
+    private readonly List<string> previousGroups = [];
+    private readonly Func<string, bool> collapsed;
     private readonly Dictionary<string, Anchor?> bounds = new(StringComparer.Ordinal);
     private readonly Dictionary<Transform, TransformWatch> observers = [];
     private readonly List<Transform> expired = [];
@@ -29,6 +31,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private Point pointer;
     private bool pending;
     private bool indexDirty = true;
+    private bool projectionDirty = true;
+    private bool checkVirtualGroups;
     private bool positionsDirty = true;
     private bool scanOnLayout;
     private int highlighted = -1;
@@ -38,6 +42,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     {
         this.host = host;
         this.links = links;
+        collapsed = IsCollapsed;
         children = new VisualCollection(this);
         children.Add(ports.Visual);
         IsHitTestVisible = false;
@@ -87,6 +92,35 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         Schedule();
     }
 
+    internal void ModelChanged()
+    {
+        projectionDirty = true;
+        RequestRefresh(reindex: true);
+    }
+
+    internal void VirtualLayoutChanged()
+    {
+        checkVirtualGroups = true;
+        RequestRefresh(reindex: true);
+    }
+
+    private bool GroupsChanged()
+    {
+        // A virtual parent may expand without a notification when its first child
+        // is realized. The adapter exposes no version, so recheck tracked groups.
+        if (checkVirtualGroups || Links.GetVirtualLayout(host) != null)
+            return projection.AnyGroupChanged(collapsed);
+        // A header can gain or lose its container as rows scroll past the viewport.
+        // Without an adapter, an absent header always resolves as expanded.
+        foreach (var id in previousGroups)
+            if (!endpoints.ContainsKey(id) && projection.GroupChanged(id, collapsed))
+                return true;
+        foreach (var id in endpoints.Keys)
+            if (projection.GroupChanged(id, collapsed))
+                return true;
+        return false;
+    }
+
     internal void LayoutChanged()
     {
         // LayoutUpdated is dispatcher-wide. Most layouts only need fresh coordinates.
@@ -126,10 +160,20 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         if (indexDirty)
         {
             Metrics?.Start();
+            previousGroups.Clear();
+            foreach (var id in endpoints.Keys)
+                if (projection.TracksGroup(id))
+                    previousGroups.Add(id);
             endpoints.Clear();
             scanOnLayout = false;
             Index(AdornedElement);
+            projectionDirty = projectionDirty || parentsDirty || GroupsChanged();
+            checkVirtualGroups = false;
+            indexDirty = false;
             Metrics?.EndIndex();
+        }
+        if (projectionDirty)
+        {
             Metrics?.Start();
             if (parentsDirty)
             {
@@ -139,9 +183,9 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 if (Metrics is { } counters)
                     counters.ParentPasses++;
             }
-            projection.Update(links, IsCollapsed, Links.GetBundleGroupLinks(host));
+            projection.Update(links, collapsed, Links.GetBundleGroupLinks(host));
             Metrics?.EndProjection();
-            indexDirty = false;
+            projectionDirty = false;
         }
         Metrics?.Start();
         var refreshAll = positionsDirty || lines.Count != links.Count + 1;
@@ -211,7 +255,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 UpdatePorts(id, element, stroke);
         }
         ports.End();
-        int next = OwnerOf(Links.GetSelectedLink(host));
+        int next = projection.OwnerOf(Links.GetSelectedLink(host));
         bool reorder = next != highlighted || lines.Count != links.Count + 1;
         // Restore collection order before resizing. The last line is always the drag guide.
         if (reorder && highlighted >= 0 && highlighted < lines.Count - 2)
@@ -241,19 +285,10 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             RefreshLine(i);
     }
 
-    private int OwnerOf(Link? link)
-    {
-        if (link != null)
-            for (int i = 0; i < links.Count; i++)
-                if (ReferenceEquals(link, links[i]))
-                    return projection.Owner(i);
-        return -1;
-    }
-
     internal BundleLinks Members(Link link)
     {
         EnsureFresh();
-        var index = OwnerOf(link);
+        var index = projection.OwnerOf(link);
         if (index < 0 || projection[index] == null)
             return Links.NoMembers;
         var result = new List<Link>();

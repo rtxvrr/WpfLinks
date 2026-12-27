@@ -36,7 +36,7 @@ public static partial class Links
     /// <summary>Identifies the optional adapter for virtualized endpoints.</summary>
     public static readonly DependencyProperty VirtualLayoutProperty = DependencyProperty.RegisterAttached(
         "VirtualLayout", typeof(IVirtualLinkLayout), typeof(Links),
-        new PropertyMetadata(null, (sender, _) => Session(sender)?.QueueRefresh()));
+        new PropertyMetadata(null, (sender, _) => Session(sender)?.VirtualLayoutChanged()));
 
     /// <summary>Gets the adapter used when a container has been recycled.</summary>
     public static IVirtualLinkLayout? GetVirtualLayout(FrameworkElement host) =>
@@ -47,7 +47,7 @@ public static partial class Links
         host.SetValue(VirtualLayoutProperty, value);
 
     /// <summary>Queues a refresh after a virtual layout changes independently of WPF layout.</summary>
-    public static void Refresh(FrameworkElement host) => Session(host)?.QueueRefresh();
+    public static void Refresh(FrameworkElement host) => Session(host)?.VirtualLayoutChanged();
 
     /// <summary>Applies pending link and parent changes immediately using current layout coordinates.</summary>
     /// <remarks>Consecutive collection changes normally share one update on the next frame.

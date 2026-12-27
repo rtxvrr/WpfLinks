@@ -85,6 +85,50 @@ public partial class WindowTests
         Assert.Null(overlay.RouteAt(0));
     });
 
+    [Fact]
+    public Task ReprojectsOnlyWhenAnAncestorChangesState() => WithWindow(decorator =>
+    {
+        var host = new Canvas();
+        var layout = new RecycledRows { Collapsed = true };
+        Place(host, new BareEndpoint(), "source", 10, 30);
+        Links.SetParents(host, [new("child", "inner"), new("inner", "group", "summary")]);
+        Links.SetConnections(host, [new Link("source", "child") { TargetPort = "in" }]);
+        Links.SetShowOffscreenLinks(host, true);
+        Links.SetVirtualLayout(host, layout);
+        decorator.Child = host;
+        var overlay = GetAdorner(host);
+        var metrics = new RefreshMetrics();
+        overlay.Metrics = metrics;
+        Assert.Equal(new Point(210, 190), overlay.RouteAt(0)?.End);
+        var header = new BareEndpoint();
+        Links.SetIsExpanded(header, false);
+        Links.SetPorts(header, [new Port { Id = "summary", Side = Dock.Left }]);
+        Place(host, header, "group", 240, 120);
+        DrainDispatcher();
+        Assert.Equal(new Point(240, 135), overlay.RouteAt(0)?.End);
+        Assert.Equal(0, metrics.ProjectionPasses);
+
+        var duplicate = new BareEndpoint();
+        Place(host, duplicate, "group", 240, 20);
+        DrainDispatcher();
+        Assert.Equal(new Point(230, 190), overlay.RouteAt(0)?.End);
+        Assert.Equal(1, metrics.ProjectionPasses);
+        host.Children.Remove(duplicate);
+        DrainDispatcher();
+        Assert.Equal(new Point(240, 135), overlay.RouteAt(0)?.End);
+        Assert.Equal(2, metrics.ProjectionPasses);
+
+        host.Children.Remove(header);
+        DrainDispatcher();
+        Assert.Equal(new Point(210, 190), overlay.RouteAt(0)?.End);
+        Assert.Equal(2, metrics.ProjectionPasses);
+        layout.Collapsed = false;
+        Links.Refresh(host);
+        Links.Synchronize(host);
+        Assert.Equal(new Point(230, 190), overlay.RouteAt(0)?.End);
+        Assert.Equal(3, metrics.ProjectionPasses);
+    });
+
     private sealed class RecycledRows : IVirtualLinkLayout
     {
         public bool Collapsed { get; set; }

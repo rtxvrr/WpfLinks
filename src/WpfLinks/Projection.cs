@@ -12,12 +12,36 @@ internal sealed class Projection
     private readonly Dictionary<PortPair, int> counts = [];
     private readonly Dictionary<EndpointKey, EndpointKey?> cache = [];
     private readonly Dictionary<string, List<int>> incident = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, bool> collapsedGroups = new(StringComparer.Ordinal);
+    private readonly Dictionary<Link, int> indices = new(new ByReference());
     private Edge?[] edges = [];
     private int[] owners = [];
     private readonly Dictionary<PortPair, int> bundles = [];
 
     internal Edge? this[int index] => edges[index];
     internal int Owner(int index) => owners[index];
+    internal int OwnerOf(Link? link) =>
+        link != null && indices.TryGetValue(link, out var index) ? owners[index] : -1;
+
+    // Equal records can occupy different lanes. Selection refers to the actual instance.
+    private sealed class ByReference : IEqualityComparer<Link>
+    {
+        public bool Equals(Link? x, Link? y) => ReferenceEquals(x, y);
+        public int GetHashCode(Link link) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(link);
+    }
+
+    internal bool TracksGroup(string id) => collapsedGroups.ContainsKey(id);
+
+    internal bool GroupChanged(string id, Func<string, bool> collapsed) =>
+        collapsedGroups.TryGetValue(id, out var state) && state != collapsed(id);
+
+    internal bool AnyGroupChanged(Func<string, bool> collapsed)
+    {
+        foreach (var group in collapsedGroups)
+            if (group.Value != collapsed(group.Key))
+                return true;
+        return false;
+    }
 
     internal void Collect(string id, HashSet<int> indices)
     {
@@ -45,12 +69,18 @@ internal sealed class Projection
         counts.Clear();
         cache.Clear();
         incident.Clear();
+        indices.Clear();
+        collapsedGroups.Clear();
+        Func<string, bool> state = GroupState;
         for (int i = 0; i < links.Count; i++)
         {
             edges[i] = null;
             owners[i] = i;
             var link = links[i];
-            if (link == null || Resolve(new(link.Source, link.SourcePort)) is not { } a
+            if (link == null)
+                continue;
+            indices.TryAdd(link, i);
+            if (Resolve(new(link.Source, link.SourcePort)) is not { } a
                 || Resolve(new(link.Target, link.TargetPort)) is not { } b || a.Id == b.Id)
                 continue;
             var key = Pair(a, b);
@@ -83,7 +113,14 @@ internal sealed class Projection
         EndpointKey? Resolve(EndpointKey key)
         {
             if (!cache.TryGetValue(key, out var value))
-                cache[key] = value = hierarchy.Resolve(key, collapsed);
+                cache[key] = value = hierarchy.Resolve(key, state);
+            return value;
+        }
+
+        bool GroupState(string id)
+        {
+            if (!collapsedGroups.TryGetValue(id, out var value))
+                collapsedGroups[id] = value = collapsed(id);
             return value;
         }
     }

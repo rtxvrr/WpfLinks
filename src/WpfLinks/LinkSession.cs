@@ -73,6 +73,10 @@ internal sealed class LinkSession : IDisposable
 
     internal void RefreshStyle() => overlay.RequestRefresh();
 
+    internal void ModelChanged() => overlay.ModelChanged();
+
+    internal void VirtualLayoutChanged() => overlay.VirtualLayoutChanged();
+
     internal void Synchronize() => overlay.EnsureFresh();
 
     internal BundleLinks Members(Link link) => overlay.Members(link);
@@ -87,7 +91,7 @@ internal sealed class LinkSession : IDisposable
 
     private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        QueueRefresh();
+        ModelChanged();
         if (e.Action != NotifyCollectionChangedAction.Add)
             CheckSelection();
     }

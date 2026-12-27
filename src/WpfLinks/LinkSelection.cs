@@ -44,7 +44,7 @@ public static partial class Links
     /// <summary>Identifies the option to combine routes between two group ports.</summary>
     public static readonly DependencyProperty BundleGroupLinksProperty = DependencyProperty.RegisterAttached(
         "BundleGroupLinks", typeof(bool), typeof(Links),
-        new PropertyMetadata(false, (sender, _) => Session(sender)?.QueueRefresh()));
+        new PropertyMetadata(false, (sender, _) => Session(sender)?.ModelChanged()));
 
     /// <summary>Gets whether links projected onto the same two group ports share a path.</summary>
     public static bool GetBundleGroupLinks(FrameworkElement host) => (bool)host.GetValue(BundleGroupLinksProperty);
