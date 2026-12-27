@@ -52,7 +52,10 @@ to work without a modifier. Press **Esc** during a drag to cancel.
 
 Append `-- --studio` for a smaller explorer with two nesting levels and
 a two-port camera. Append `-- --audio` to try a TextBox, ComboBox and
-ToggleButtons. All samples edit in-memory data.
+ToggleButtons. Choose **Examples** to open the other working samples.
+The [data examples](docs/data.md) include a JSON file round trip,
+50,000 variable-height rows and editable DataGrid cells. The examples
+write files only when you choose to save or export.
 
 ## Add a link to a view
 

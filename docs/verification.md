@@ -23,6 +23,13 @@ activation or input capture.
 dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 ```
 
+The shorter `--check-quick` pass makes four jumps per template. The
+normal check makes 100, changes both the list width and template and
+repeats the same 100 jumps. It also reads and writes a uniquely named
+temporary test document. Use `--check-input` only on a dedicated test
+desktop. This mode edits a grid cell and writes a sample range to the
+clipboard. Windows CI uses this mode.
+
 | Area | Evidence |
 | --- | --- |
 | Geometry | Rectangle intersection and outward normals under rotation, scaling, skew and reflection, plus Bézier tangents, coincident ends and separated paths. |
@@ -36,6 +43,8 @@ dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 | Compatibility | Compare 27 public signatures in six builds. Compile a .NET 10 client with v0.1.0, substitute the new DLL, check the unchanged client and load its XAML. |
 | Workload | Compare [recycling costs](profiling.md), 5,000 parent additions, 300 preview moves and 10,000 seeded hit tests. |
 | Demo | Three windows load. Verify five shapes and group links. Select Feed 1, recycle its row, connect to Output 2500, undo, then compare the original sequence by reference. Separately undo and redo 50 mixed edits. |
+| Data and files | Replace and release observed items, rebind a collection and restore a missing port. Round-trip a document and reject malformed input before replacing records. |
+| Virtual controls | Align 100 seeded jumps twice in 50,000 variable rows. Filter, sort and freeze DataGrid columns. Test six controls at four layout scales independently of the monitor DPI. |
 
 ## Compare scroll loads
 
@@ -94,6 +103,6 @@ wheel input in the audio example. Repeat on displays with different
 DPI settings and on the target application's own control templates.
 
 The automated suite exercises WPF methods and routed events. The physical
-mouse pass remains [open](physical-input.md). The virtualized demo uses fixed-height rows.
-Variable-height recycling, custom clip shapes, cross-window links,
+mouse pass remains [open](physical-input.md). The stress window uses fixed-height
+rows. A separate gallery sample covers variable heights. Custom clip shapes, cross-window links,
 popups, stylus and touch are unverified.

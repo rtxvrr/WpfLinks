@@ -88,6 +88,18 @@ internal static class Program
             Require(Links.GetPendingSource(view) == "source" && !view.IsMouseCaptured, "Pending source ID");
             Require(Links.ChooseEndpoint(view, "target", "in") && model.Connections.Count == 1 &&
                 link.Equals(model.Connections[0]) && Links.GetPendingSource(view) == null, "Two-click creation");
+            Require(Links.GetPath(view, model.Connections[0]).IsFrozen, "Read-only path geometry");
+            var heights = new RowHeightIndex(5, 40);
+            heights[1] = 100;
+            Require(heights.Offset(2) == 140 && heights.Find(90) == 1, "Variable rows");
+            var keys = new ObservableCollection<string> { "a" };
+            using (var mapped = new LinkSource<string>(keys,
+                key => new Link(key, "sink"), (item, previous) => item.Source))
+            {
+                keys[0] = "b";
+                mapped.Add(new Link("c", "sink"));
+                Require(keys.Count == 2 && keys[1] == "c" && mapped[0].Source == "b", "Record mapping");
+            }
             window.Close();
             app.Shutdown();
             Console.WriteLine("Passed on CLR " + Environment.Version + " with " + typeof(Link).Assembly.FullName);
