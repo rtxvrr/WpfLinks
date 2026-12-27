@@ -53,3 +53,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 045 | Bind and save domain records | 0.2.0 | Project observable application records into links and round-trip stable IDs, ports and style keys in the demo. |
 | 046 | Track variable row heights | 0.2.0 | Keep a measured height index, rediscover the scroll owner after a template swap and check the port alignment of 50,000 virtual rows. |
 | 047 | Connect editable grid cells | 0.2.0 | Keep cell ports tied to record IDs across sorting, filtering, column freezing and recycling while preserving normal editing. |
+| 048 | Measure ports on native controls | 0.2.0 | Add a DPI-aware input fixture for WPF grids, trees, virtual lists, editors and nested viewports with explicit hardware checks. |

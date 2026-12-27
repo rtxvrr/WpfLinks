@@ -30,8 +30,28 @@ internal static partial class DemoCheck
             await CheckRecords(gallery);
             await CheckRows(gallery, quick ? 4 : 100);
             await CheckGrid(gallery, input);
+            await CheckInputScales(gallery);
         }
         finally { gallery.Close(); }
+    }
+
+    private static async Task CheckInputScales(GalleryWindow window)
+    {
+        var fixture = await Page<InputPage>(window, "input");
+        double maximum = 0;
+        for (int control = 0; control < fixture.Kind.Items.Count; control++)
+        {
+            fixture.Kind.SelectedIndex = control;
+            for (int scale = 0; scale < fixture.Scale.Items.Count; scale++)
+            {
+                fixture.Scale.SelectedIndex = scale;
+                await Idle();
+                double error = fixture.MeasurePorts();
+                Require(error <= 1, $"{fixture.Kind.Text} at {fixture.Scale.Text} missed a port by {error} DIP.");
+                maximum = Math.Max(maximum, error);
+            }
+        }
+        Console.WriteLine($"Input fixtures: 6 controls x 4 layout scales, max error {maximum:F3} DIP.");
     }
 
     private static async Task CheckRows(GalleryWindow window, int jumps)

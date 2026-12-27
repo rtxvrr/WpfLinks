@@ -18,6 +18,9 @@ public partial class GalleryWindow : Window
         new("grid", "DataGrid cells",
             "Click an OUT port, then an IN port. Sort or filter the grid, then use Show both cells to find a link by its original IDs.",
             () => new GridPage()),
+        new("input", "Input and DPI",
+            "Choose a control and change its layout scale. Move the window to another display to measure the actual monitor scale.",
+            () => new InputPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

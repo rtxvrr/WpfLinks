@@ -5,9 +5,15 @@ The automated tests use off-screen windows and do not certify mouse
 hardware, display changes, focus transfer to another process or scaling.
 
 Record the commit, OS build, WPF runtime, display scales, theme, control
-template and gesture. Use the stress demo for virtualized lists and the
-audio sample for text editing. Run the other cases in a host containing
-the specified controls and a shared adorner layer.
+template and gesture. Choose **Examples → Input and DPI**. The demo
+requests per-monitor awareness through its [manifest](../samples/WpfLinks.Demo/app.manifest).
+Windows selects the first supported awareness mode in the list.
+[Application manifests](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests)
+
+Use **Measure** after moving the window, changing a theme or scrolling.
+The layout-scale picker exercises transforms in a single window. Record
+the reported monitor scale separately. Use **DataGrid cells** for
+sorting and range tests and **Variable rows** for long lists.
 
 | Case | 100% | 125% | 150% | 200% | Observe |
 | --- | --- | --- | --- | --- | --- |
