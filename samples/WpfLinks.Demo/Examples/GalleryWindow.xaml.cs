@@ -33,6 +33,9 @@ public partial class GalleryWindow : Window
         new("trace", "Trace a path",
             "Follow the arrows from a chosen output. Change depth and close the processing group. The trace still follows the hidden records and stops at cycles.",
             () => new TracePage()),
+        new("audit", "Find problems",
+            "Review all 5,000 sources. Filter by issue, select a row and send it to Main. The optional rule also blocks Reserve. Totals include collapsed and offscreen rows.",
+            () => new AuditPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

@@ -35,6 +35,7 @@ internal static partial class DemoCheck
             await CheckApprovals(gallery);
             await CheckComparison(gallery);
             await CheckTrace(gallery);
+            await CheckAudit(gallery);
         }
         finally { gallery.Close(); }
     }
