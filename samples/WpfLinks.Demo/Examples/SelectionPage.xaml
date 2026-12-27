@@ -1,0 +1,74 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="WpfLinks.Demo.SelectionPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Button x:Name="Reload" Content="Reload copies" Click="Reload_Click" />
+            <Button x:Name="Redirect" Content="Send to reserve" Click="Redirect_Click" />
+            <Button x:Name="Remove" Content="Delete" Click="Remove_Click" />
+            <Button x:Name="Undo" Content="Undo" Click="Undo_Click" />
+            <CheckBox x:Name="Chain" Content="Highlight chain" IsChecked="True" Margin="8,0,0,6" />
+        </WrapPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource Sheet}" Padding="12" Margin="0,12,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" x:Name="Summary" Style="{DynamicResource Caption}"
+                           AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6" />
+                <ListBox x:Name="Rows" Height="140" SelectionMode="Extended" SelectionChanged="RowsChanged"
+                         AutomationProperties.Name="Connections" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="6,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="76" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="30" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Id}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Source}" />
+                                <TextBlock Grid.Column="2" Text="→" />
+                                <TextBlock Grid.Column="3" Text="{Binding Target}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+        <Border Style="{DynamicResource Sheet}" Padding="22,8">
+            <Grid x:Name="Host" Background="Transparent" Focusable="True"
+                  wl:Links.IsMultiSelectionEnabled="True" wl:Links.Uniqueness="Parallel"
+                  wl:Links.HighlightChain="{Binding IsChecked, ElementName=Chain}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110" /><ColumnDefinition />
+                    <ColumnDefinition Width="110" /><ColumnDefinition /><ColumnDefinition Width="110" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <Border Style="{DynamicResource Endpoint}" wl:Links.Id="Camera">
+                    <TextBlock Text="Camera" />
+                </Border>
+                <Border Style="{DynamicResource Endpoint}" Grid.Row="1" wl:Links.Id="Mic">
+                    <TextBlock Text="Mic" />
+                </Border>
+                <Border Style="{DynamicResource Endpoint}" Grid.Column="2" wl:Links.Id="Mixer">
+                    <TextBlock Text="Mixer" />
+                </Border>
+                <Border Style="{DynamicResource Endpoint}" Grid.Column="2" Grid.Row="1" wl:Links.Id="Reserve">
+                    <TextBlock Text="Reserve" />
+                </Border>
+                <Border Style="{DynamicResource Endpoint}" Grid.Column="4" wl:Links.Id="Stream">
+                    <TextBlock Text="Stream" />
+                </Border>
+                <Border Style="{DynamicResource Endpoint}" Grid.Row="2" wl:Links.Id="Monitor">
+                    <TextBlock Text="Monitor" />
+                </Border>
+                <Border Style="{DynamicResource Endpoint}" Grid.Column="4" Grid.Row="2" wl:Links.Id="Archive">
+                    <TextBlock Text="Archive" />
+                </Border>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>
