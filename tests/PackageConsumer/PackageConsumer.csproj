@@ -4,7 +4,8 @@
     <OutputType>Exe</OutputType>
     <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
     <UseWPF>true</UseWPF>
-    <LangVersion>12.0</LangVersion>
+    <LangVersion Condition="'$(TargetFramework)' == 'net35'">3</LangVersion>
+    <LangVersion Condition="$(TargetFramework.StartsWith('net4'))">7.3</LangVersion>
     <DefaultItemExcludes>$(DefaultItemExcludes);packages/**;feed/**</DefaultItemExcludes>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
     <UseAppHost>false</UseAppHost>

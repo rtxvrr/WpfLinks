@@ -32,3 +32,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 024 | Document the load test | 0.2.0 | Explain the data distribution, scroll timing, virtualization adapter and group selection rules. |
 | 025 | Target legacy WPF frameworks | 0.2.0 | Build the same controls and routing code for full .NET Framework, .NET Core and Windows .NET consumers. |
 | 026 | Verify WPF package consumers | 0.2.0 | Build a separate XAML app against the packed library and verify framework selection, rendering and bindings. |
+| 027 | Support classic CSharp callers | 0.2.0 | Let clients using C# 3 and 7.3 set port IDs and stroke overrides without init-only syntax. |

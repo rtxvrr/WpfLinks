@@ -23,6 +23,14 @@ public sealed record Link(string Source, string Target)
     /// <summary>Overrides the host route type.</summary>
     public LinkShape? Shape { get; init; }
 
+    /// <summary>Returns a copy with the given port IDs. Pass null for automatic edge attachment.</summary>
+    public Link WithPorts(string? sourcePort, string? targetPort) =>
+        this with { SourcePort = sourcePort, TargetPort = targetPort };
+
+    /// <summary>Returns a copy with new stroke overrides. Each null uses the host setting.</summary>
+    public Link WithStyle(Color? color, double? thickness, LinkShape? shape) =>
+        this with { Color = color, Thickness = thickness, Shape = shape };
+
 #if NET35
     // The synthesized class record comparison calls Type.op_Equality, added in CLR 4.
     /// <inheritdoc />
