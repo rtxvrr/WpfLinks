@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-# Run from the repository root after building Release. The checkout needs the v0.1.0 tag.
+# Run after a Release build in a checkout containing the stable source history.
 param(
     [string]$Candidate = 'src/WpfLinks/bin/Release/net10.0-windows/WpfLinks.dll'
 )
@@ -10,11 +10,9 @@ $scratch = (New-Item -ItemType Directory -Path "artifacts/api-$([Guid]::NewGuid(
 $client = Join-Path $scratch 'client'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ApiClient') -Destination $client -Recurse
 
-$tag = 'refs/tags/v0.1.0'
-$commit = git rev-parse --verify "$tag^{commit}"
-if ($commit -ne '3d5978caea66cabac80737d3c96568c6d90454e7') {
-    throw "Unexpected v0.1.0 commit $commit"
-}
+# v0.1.0 is a local release tag. The immutable commit is also in the branch history.
+$commit = '3d5978caea66cabac80737d3c96568c6d90454e7'
+git merge-base --is-ancestor $commit HEAD
 $archive = Join-Path $scratch 'v0.1.0.zip'
 git archive --format=zip --output=$archive $commit -- src/WpfLinks Directory.Build.props global.json
 $old = Join-Path $scratch 'old'

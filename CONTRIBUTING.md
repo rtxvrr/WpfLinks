@@ -37,7 +37,7 @@ Get-FileHash artifacts/WpfLinks.0.2.0.nupkg
 ./eng/Test-Consumers.ps1
 ```
 
-The API check needs the stable tag in the local checkout. It builds a
+The API check needs the stable commit in the local history. It builds a
 client once against v0.1.0 and runs the same client with both assemblies.
 The test suite also checks the v0.1.0 public signatures in all six builds.
 When a new version becomes stable, review its public additions by target

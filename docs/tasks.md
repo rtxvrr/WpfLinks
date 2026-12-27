@@ -45,3 +45,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 037 | Measure curve picking costs | 0.2.0 | Compare bounded stroke selection with an exhaustive search at ten thousand reproducible points. |
 | 038 | Track the staged implementation plan | 0.2.0 | Map all 48 proposals to dependencies, acceptance checks and measured outcomes, including the outstanding physical input matrix. |
 | 039 | Check the drag guide independently | 0.2.0 | Verify named preview anchors and cancellation without assuming a preview occupies a connection slot. |
+| 040 | Pin the stable client source commit | 0.2.0 | Build the compatibility fixture from the exact stable revision even in a clone with no release tags. |
