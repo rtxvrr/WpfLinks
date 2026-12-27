@@ -57,6 +57,9 @@ public partial class WindowTests
             long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
             Assert.Same(links[offset], hit);
             Assert.Equal(0, metrics.ProjectionPasses);
+            Assert.Equal(visible, metrics.RouteVisits);
+            Assert.Equal(visible, overlay.DrawingCount);
+            Assert.Equal(visible + 2, VisualTreeHelper.GetChildrenCount(overlay));
             Assert.NotNull(overlay.RouteAt(offset + visible - 1));
             if (frame >= 0)
                 timings[frame] = new(metrics, drawn - start, picked - drawn, bytes);

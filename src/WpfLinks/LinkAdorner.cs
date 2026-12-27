@@ -12,7 +12,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     private readonly FrameworkElement host;
     private readonly ObservableCollection<Link> links;
     private readonly VisualCollection children;
-    private readonly List<Line> lines = [];
+    private readonly Dictionary<int, Line> lines = [];
+    private readonly List<int> paintOrder = [];
+    private readonly Line guide = new();
+    private const int SpareLimit = 64;
+    private readonly Stack<Line> spare = new();
+    private bool orderDirty;
+    internal int DrawingCount => lines.Count;
+    internal int SpareCount => spare.Count;
     private readonly Pen probe = new(Brushes.Black, 1);
     private readonly PortScene ports = new();
     private readonly Projection projection = new();
@@ -44,6 +51,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         this.links = links;
         collapsed = IsCollapsed;
         children = new VisualCollection(this);
+        children.Add(guide.Visual);
         children.Add(ports.Visual);
         IsHitTestVisible = false;
         ClipToBounds = true;
@@ -188,7 +196,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             projectionDirty = false;
         }
         Metrics?.Start();
-        var refreshAll = positionsDirty || lines.Count != links.Count + 1;
+        var refreshAll = positionsDirty;
         if (refreshAll)
         {
             foreach (var watch in observers.Values)
@@ -209,6 +217,8 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             foreach (var index in affected)
                 RefreshLine(index);
         }
+        if (orderDirty)
+            UpdateOrder();
         moved.Clear();
         Metrics?.EndDrawing();
 
@@ -227,7 +237,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                     Links.GetShape(host), Links.GetCurvature(host), surface: host.RenderSize);
             }
         }
-        lines[lines.Count - 1].Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
+        guide.Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
 
         if (refreshAll)
         {
@@ -249,40 +259,63 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         bounds.Clear();
         var stroke = Links.GetStroke(host);
         ports.Begin();
+        affected.Clear();
         foreach (var (id, element) in endpoints)
         {
-            if (element != null)
-                UpdatePorts(id, element, stroke);
+            if (element == null)
+                continue;
+            UpdatePorts(id, element, stroke);
+            // A continuation needs one real, visible end. Measure even clipped
+            // endpoints once to keep their transform subscriptions current.
+            if (projection.HasLinks(id) && Resolve(id) != null)
+                projection.Collect(id, affected);
         }
         ports.End();
-        int next = projection.OwnerOf(Links.GetSelectedLink(host));
-        bool reorder = next != highlighted || lines.Count != links.Count + 1;
-        // Restore collection order before resizing. The last line is always the drag guide.
-        if (reorder && highlighted >= 0 && highlighted < lines.Count - 2)
-        {
-            children.RemoveAt(lines.Count - 2);
-            children.Insert(highlighted, lines[highlighted].Visual);
-        }
-        while (lines.Count > links.Count + 1)
-        {
-            children.RemoveAt(lines.Count - 1);
-            lines.RemoveAt(lines.Count - 1);
-        }
-        while (lines.Count < links.Count + 1)
-        {
-            var line = new Line();
-            lines.Add(line);
-            children.Insert(children.Count - 1, line.Visual);
-        }
 
+        int next = projection.OwnerOf(Links.GetSelectedLink(host));
+        orderDirty |= next != highlighted;
         highlighted = next;
-        if (reorder && highlighted >= 0 && highlighted < links.Count - 1)
+        // Retire last frame's paths before allocating replacements. The old
+        // indices may no longer be valid after a collection reset.
+        for (int i = paintOrder.Count - 1; i >= 0; i--)
+            if (!affected.Contains(paintOrder[i]))
+                Release(paintOrder[i]);
+        foreach (var index in affected)
+            RefreshLine(index);
+    }
+
+    private void Release(int index)
+    {
+        if (!lines.Remove(index, out var line))
+            return;
+        orderDirty = true;
+        if (spare.Count < SpareLimit)
         {
-            children.RemoveAt(highlighted);
-            children.Insert(links.Count - 1, lines[highlighted].Visual);
+            line.Clear();
+            spare.Push(line);
         }
-        for (int i = 0; i < links.Count; i++)
-            RefreshLine(i);
+    }
+
+    private void UpdateOrder()
+    {
+        paintOrder.Clear();
+        foreach (var index in lines.Keys)
+            if (index != highlighted)
+                paintOrder.Add(index);
+        paintOrder.Sort();
+        if (lines.ContainsKey(highlighted))
+            paintOrder.Add(highlighted);
+
+        // A recycled drawing can stay attached if it already has the right slot.
+        int same = 0;
+        while (same < paintOrder.Count && same < children.Count - 2 &&
+               children[same] == lines[paintOrder[same]].Visual)
+            same++;
+        if (children.Count - 2 > same)
+            children.RemoveRange(same, children.Count - 2 - same);
+        for (int i = same; i < paintOrder.Count; i++)
+            children.Insert(i, lines[paintOrder[i]].Visual);
+        orderDirty = false;
     }
 
     internal BundleLinks Members(Link link)
@@ -313,11 +346,6 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         var curvature = Links.GetCurvature(host);
         var thickness = Links.GetThickness(host);
         var link = links[i];
-        if (link == null || projection.Owner(i) != i)
-        {
-            lines[i].Draw(null, stroke, thickness, null);
-            return;
-        }
         LinkRoute? route = null;
         bool clipStart = false, clipEnd = false;
         if (projection[i] is { } edge)
@@ -346,11 +374,22 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             }
         }
 
+        if (route == null)
+        {
+            Release(i);
+            return;
+        }
+        if (!lines.TryGetValue(i, out var line))
+        {
+            line = spare.Count > 0 ? spare.Pop() : new Line();
+            lines.Add(i, line);
+            orderDirty = true;
+        }
         var width = link.Thickness is double t && t > 0 && Compatibility.IsFinite(t) ? t : thickness;
         if (i == highlighted)
-            lines[i].Draw(route, Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd);
+            line.Draw(route, Links.GetSelectionStroke(host), width + 2, null, clipStart, clipEnd);
         else
-            lines[i].Draw(route, stroke, width, link.Color, clipStart, clipEnd);
+            line.Draw(route, stroke, width, link.Color, clipStart, clipEnd);
     }
 
     private Attachment? Boundary(EndpointKey key)
@@ -442,16 +481,17 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         return port != null && list.Count(p => p.Id == port) == 1 && ports.Find(new(id, port)) != null;
     }
 
-    internal LinkRoute? RouteAt(int index) => lines[index].Route;
+    internal LinkRoute? RouteAt(int index) => lines.GetValueOrDefault(index)?.Route;
 
     internal Link? HitLink(Point point)
     {
         EnsureFresh();
-        int best = highlighted >= 0 && lines[highlighted].Contains(point) ? highlighted : -1;
+        int best = -1;
         double? distance = null;
-        for (int i = links.Count - 1; i >= 0; i--)
+        for (int slot = paintOrder.Count - 1; slot >= 0; slot--)
         {
-            if (i == highlighted || !lines[i].Contains(point))
+            int i = paintOrder[slot];
+            if (!lines[i].Contains(point))
                 continue;
             if (best < 0)
             {
@@ -590,6 +630,18 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         private Pen? hitPen;
         private bool startMarker;
         private bool endMarker;
+
+        internal void Clear()
+        {
+            using var empty = Visual.RenderOpen();
+            previous = null;
+            path = null;
+            stroke = null;
+            color = null;
+            pen = hitPen = null;
+            hitBounds = Rect.Empty;
+            startMarker = endMarker = false;
+        }
 
         internal bool Contains(Point point)
         {

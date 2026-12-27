@@ -31,6 +31,7 @@ internal sealed class Projection
     }
 
     internal bool TracksGroup(string id) => collapsedGroups.ContainsKey(id);
+    internal bool HasLinks(string id) => incident.ContainsKey(id);
 
     internal bool GroupChanged(string id, Func<string, bool> collapsed) =>
         collapsedGroups.TryGetValue(id, out var state) && state != collapsed(id);

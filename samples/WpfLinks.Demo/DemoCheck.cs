@@ -136,8 +136,15 @@ internal static class DemoCheck
         var host = demo.Surface;
         var overlay = AdornerLayer.GetAdornerLayer(host).GetAdorners(host)
             .Single(a => a.GetType().Assembly == typeof(Links).Assembly);
-        int CountPaths() => Enumerable.Range(0, demo.Connections.Count)
-            .Count(i => !((DrawingVisual)VisualTreeHelper.GetChild(overlay, i)).ContentBounds.IsEmpty);
+        int CountPaths()
+        {
+            // Only the guide and the port layer may have empty bounds.
+            int paths = VisualTreeHelper.GetChildrenCount(overlay) - 2;
+            Require(Enumerable.Range(0, paths).All(i =>
+                !((DrawingVisual)VisualTreeHelper.GetChild(overlay, i)).ContentBounds.IsEmpty),
+                "A hidden path kept a drawing.");
+            return paths;
+        }
         int Realized() => ExplorerWindow.Descendants(host).Count(x => Links.GetId(x) != null);
         void CheckVirtualization()
         {
@@ -179,7 +186,9 @@ internal static class DemoCheck
         demo.ShowButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(RealizedId(distant.Source) && RealizedId(distant.Target), "Show endpoints did not realize both rows.");
-        Require(!((DrawingVisual)VisualTreeHelper.GetChild(overlay, demo.Connections.Count - 1)).ContentBounds.IsEmpty,
+        Require(CountPaths() > 0 && ReferenceEquals(Links.GetSelectedLink(host), distant) &&
+            ((DrawingVisual)VisualTreeHelper.GetChild(overlay, CountPaths() - 1)).Drawing.Children
+                .OfType<GeometryDrawing>().Any(d => d.Pen?.Brush == Links.GetSelectionStroke(host)),
             "The selected path is missing after recycling.");
         CheckVirtualization();
         demo.DenseButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
