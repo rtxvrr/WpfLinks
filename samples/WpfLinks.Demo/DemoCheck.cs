@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace WpfLinks.Demo;
 
-internal static class DemoCheck
+internal static partial class DemoCheck
 {
     // Use the real window and its default template without taking focus or capturing input.
     private static void ShowOffScreen(Window window)
@@ -63,6 +63,7 @@ internal static class DemoCheck
                 HistoryCheck.Run();
                 await CheckExplorer();
                 await CheckStress();
+                await CheckGallery();
                 Application.Current.Shutdown(0);
             }
             catch (Exception error)

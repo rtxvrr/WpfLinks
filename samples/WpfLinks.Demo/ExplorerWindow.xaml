@@ -241,6 +241,9 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <DockPanel Grid.ColumnSpan="2">
+            <Button DockPanel.Dock="Right" Content="_Examples" Click="Examples_Click"
+                    Background="#2159A5" Foreground="White" BorderBrush="#2159A5"
+                    VerticalAlignment="Center" ToolTip="Open working examples and test data" />
             <StackPanel x:Name="StressActions" DockPanel.Dock="Right" Orientation="Horizontal"
                         VerticalAlignment="Center" Visibility="Collapsed">
                 <Button Content="Shuffle 200" Click="Shuffle_Click" ToolTip="Replace the connections with 200 new pairs across all groups" />

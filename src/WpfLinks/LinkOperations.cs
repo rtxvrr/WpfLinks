@@ -69,6 +69,8 @@ public static partial class Links
             _ => GetReconnectCommand(host)
         };
         var command = Command();
+        if (command == null && links is ILinkSource { CanWrite: false })
+            return LinkValidation.Reject("read-only", "This collection needs an edit command or a record writer.");
         var session = Session(host);
         var validator = GetValidator(host);
         var filter = GetConnectionFilter(host);

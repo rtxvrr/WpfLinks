@@ -120,6 +120,22 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
         }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
+    private GalleryWindow? examples;
+
+    private void Examples_Click(object sender, RoutedEventArgs e)
+    {
+        if (examples != null)
+        {
+            if (examples.WindowState == WindowState.Minimized)
+                examples.WindowState = WindowState.Normal;
+            examples.Activate();
+            return;
+        }
+        examples = new GalleryWindow { Owner = this };
+        examples.Closed += (_, _) => examples = null;
+        examples.Show();
+    }
+
     private void Reveal(string id)
     {
         while (parentById.TryGetValue(id, out var group))
