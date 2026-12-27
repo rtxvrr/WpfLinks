@@ -19,9 +19,10 @@
             <CheckBox x:Name="Block" Content="Close corridor" />
             <CheckBox x:Name="Expire" Content="Zero budget" />
             <TextBlock Text="Move wall" Margin="4,7,8,0" />
-            <Slider x:Name="Move" Width="140" Minimum="-45" Maximum="45" VerticalAlignment="Center"
+            <Slider x:Name="Move" Width="100" Minimum="-45" Maximum="45" VerticalAlignment="Center"
                     Margin="0,0,8,6" AutomationProperties.Name="Move middle wall" />
             <Button x:Name="Burst" Content="Rapid moves" Click="RunBurst" />
+            <Button x:Name="Hold" Content="Hold reply" Click="HoldReply" ToolTip="Pause a completed result, move the wall and release the old result." />
         </WrapPanel>
         <Border Style="{DynamicResource Sheet}" DockPanel.Dock="Bottom" Margin="0,12,0,0">
             <StackPanel>

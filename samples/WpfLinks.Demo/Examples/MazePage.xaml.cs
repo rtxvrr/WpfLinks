@@ -16,6 +16,8 @@ public partial class MazePage : UserControl
     internal int Discarded { get; private set; }
 
     private CancellationTokenSource? active;
+    private TaskCompletionSource? held;
+    internal bool Holding => held != null;
     private RouteRequest? accepted;
     private int revision;
 
@@ -38,7 +40,7 @@ public partial class MazePage : UserControl
         Move.ValueChanged += (_, _) => { Shift.X = Move.Value; QueueSearch(); };
         Host.SizeChanged += (_, _) => QueueSearch();
         Loaded += Retry;
-        Unloaded += (_, _) => Cancel();
+        Unloaded += (_, _) => { Cancel(); Release(); };
     }
 
     private void ChangeCorridor(object sender, RoutedEventArgs e)
@@ -58,7 +60,7 @@ public partial class MazePage : UserControl
         active = null;
     }
 
-    private void QueueSearch()
+    private void QueueSearch(bool hold = false)
     {
         Cancel();
         if (!IsLoaded)
@@ -68,13 +70,13 @@ public partial class MazePage : UserControl
         Routing.Invalidate(Host, Item);
         Status.Text = "Finding a clear path…";
         active = new CancellationTokenSource();
-        Latest = Compute(revision, active.Token);
+        Latest = Compute(revision, active.Token, hold);
     }
 
     private Rect[] Walls() => new[] { First, Middle, Last }
         .Select(wall => new Rect(wall.TranslatePoint(default, Host), wall.RenderSize)).ToArray();
 
-    private async Task Compute(int version, CancellationToken token)
+    private async Task Compute(int version, CancellationToken token, bool hold)
     {
         await Dispatcher.Yield(DispatcherPriority.Loaded);
         if (version != revision || !IsLoaded || Routing.GetRequest(Host, Item) is not { } request)
@@ -87,10 +89,19 @@ public partial class MazePage : UserControl
         var clock = Stopwatch.StartNew();
         var answer = await Task.Run(() => ObstacleRouter.Find(request, obstacles, budget,
             () => token.IsCancellationRequested));
+        if (hold && held == null && !token.IsCancellationRequested && IsLoaded)
+        {
+            held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            Hold.Content = "Release reply";
+            Status.Text = "Result held · change the wall, then release the reply";
+            await held.Task;
+        }
         if (version != revision || !IsLoaded || request != Routing.GetRequest(Host, Item) ||
             !obstacles.SequenceEqual(Walls()))
         {
             Discarded++;
+            if (hold && IsLoaded)
+                Detail.Text = $"Ignored obsolete request {version}. The current route is unchanged. Total discarded: {Discarded}.";
             if (version == revision && IsLoaded)
                 QueueSearch();
             return;
@@ -109,6 +120,21 @@ public partial class MazePage : UserControl
         };
         Detail.Text = $"Request {version}   ·   {clock.Elapsed.TotalMilliseconds:0.00} ms including dispatch" +
             $"   ·   {budget.TotalMilliseconds:0} ms search budget   ·   {Discarded} obsolete requests discarded";
+    }
+
+    private void HoldReply(object sender, RoutedEventArgs e)
+    {
+        if (Holding)
+            Release();
+        else
+            QueueSearch(hold: true);
+    }
+
+    private void Release()
+    {
+        held?.TrySetResult();
+        held = null;
+        Hold.Content = "Hold reply";
     }
 
     private void RunBurst(object sender, RoutedEventArgs e)

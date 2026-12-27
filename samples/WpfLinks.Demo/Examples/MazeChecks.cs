@@ -27,6 +27,24 @@ internal static partial class DemoCheck
         Require(page.Path?.Status == ObstacleStatus.Found && page.Applied == applied + 1 &&
             page.Discarded >= discarded + 23, "An older request overwrote a newer wall position.");
 
+        Click(page.Hold);
+        var delayed = page.Latest;
+        for (int i = 0; i < 80 && !page.Holding; ++i)
+            await Task.Delay(20);
+        Require(page.Holding, "The worker never delivered the held route.");
+        page.Block.IsChecked = true;
+        await Settled();
+        var blocked = page.Path;
+        applied = page.Applied;
+        discarded = page.Discarded;
+        Click(page.Hold);
+        await delayed;
+        Require(blocked?.Status == ObstacleStatus.Blocked && ReferenceEquals(page.Path, blocked) &&
+            page.Applied == applied && page.Discarded == discarded + 1 &&
+            Routing.GetResult(page.Host, page.Item) == RouteResult.Automatic,
+            "An old successful path crossed a newly closed corridor.");
+        Console.WriteLine("Obstacle routing: 24 rapid moves, closed corridor, timeout and late success passed.");
+
         async Task Settled()
         {
             await Idle();
