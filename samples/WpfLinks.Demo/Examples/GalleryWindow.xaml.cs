@@ -42,6 +42,9 @@ public partial class GalleryWindow : Window
         new("routes", "Custom routes",
             "Switch between two application routers and a built-in curve. Move the endpoint or change the clearance. The invalid example falls back to the automatic path.",
             () => new RoutesPage()),
+        new("maze", "Obstacle routing",
+            "Move the central barrier, close the corridor or deliberately expire the time budget. Dashes indicate the automatic fallback when no safe route is available.",
+            () => new MazePage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];
