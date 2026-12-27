@@ -49,3 +49,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 041 | Route link edits through commands | 0.2.0 | Validate links, enforce optional direction and capacity rules, and let the demo own edits through undoable commands. |
 | 042 | Connect and retarget visible ports | 0.2.0 | Keep a two-step source across recycling, show eligible ports and reconnect either end of a selected path. |
 | 043 | Assist drags through lists | 0.2.0 | Scroll the nearest viewport during a drag and expand hovered groups with rollback on cancellation. |
+| 044 | Verify editing across WPF targets | 0.2.0 | Exercise the editing API from a packaged XAML client and document the new gestures, rules and validation limits. |

@@ -1,5 +1,8 @@
 # Gestures, ports and nested lists
 
+For two-click connections, dragging a selected end, scrolling at the
+edge, hover expansion and command bindings, see [editing connections](editing.md).
+
 ## Choose when dragging starts
 
 The host checks the mouse button and exact modifier mask on mouse down.
@@ -39,8 +42,8 @@ right edge. Leave enough space on both sides of the border for a marker.
 
 The endpoint ID and port ID are separate fields on `Link`. Null denotes
 automatic attachment. A missing or ambiguous named port hides its link
-until the port can be resolved again. Entering the same pair in reverse
-does not add a duplicate. Different ports on the same pair of controls
+until the port can be resolved again. The default uniqueness policy
+rejects the same pair in reverse. Different ports on the same pair of controls
 can have independent links. A gesture cannot link an element to itself.
 
 Set `Links.Shape` to `Bezier` for a curve guided by port directions,

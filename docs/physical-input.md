@@ -23,6 +23,13 @@ disappears, capture is released and a second drag works once. Switch themes
 while a line is selected. Move the window between monitors with different
 scales, then resize and scroll again.
 
+In the explorer, arm **Feed 1** with **Two clicks**, scroll until its
+container is reused, then click **Output 2500**. Repeat with Escape.
+Move both orange handles, including on a selected member of a bundle.
+Hold near the inside edge of a nested list and check which viewer moves.
+Hover over two collapsed headers, cancel and confirm that manually
+expanded groups stay open. Repeat with **Reject next edit**.
+
 For a named port, measure the port center and the path end in the same
 host coordinates after layout. Record the maximum Euclidean distance
 in device-independent pixels. Require at most 1 DIP on both ends. In a

@@ -65,6 +65,29 @@ internal static class Program
             model.Connections.Clear();
             Drain();
             Require(model.Selected == null && Links.GetSelectedLink(view) == null, "Selection after collection reset");
+            Require(Links.GetTwoStep(view) && Links.GetAllowReconnect(view) && Links.GetHighlightTargets(view) &&
+                Links.GetAutoScroll(view) && Links.GetExpandOnHover(view) &&
+                Links.GetHoverDelay(view) == TimeSpan.FromMilliseconds(400), "Gesture properties");
+            Links.SetUniqueness(view, LinkUniqueness.Directed);
+            var original = link.WithId("first");
+            var reverse = new Link("target", "source").WithPorts("in", "out").WithId("second");
+            Require(Links.Create(view, original).IsAllowed && Links.Create(view, reverse).IsAllowed,
+                "Opposite directions");
+            Require(!Links.Create(view, link).IsAllowed && Links.GetLastResult(view).Code == "duplicate",
+                "Repeated direction");
+            var replacement = styled.WithId("first");
+            Require(Links.Reconnect(view, original, replacement).IsAllowed, "Replace by identity");
+            Drain();
+            Require(ReferenceEquals(Links.GetSelectedLink(view), replacement) &&
+                ReferenceEquals(model.Connections[0], replacement) && Links.DeleteSelected(view) &&
+                ReferenceEquals(model.Connections[0], reverse), "Delete replacement only");
+            model.Connections.Clear();
+            Drain();
+            Require(Links.ChooseEndpoint(view, "source", "out"), "Choose a source");
+            Links.Synchronize(view);
+            Require(Links.GetPendingSource(view) == "source" && !view.IsMouseCaptured, "Pending source ID");
+            Require(Links.ChooseEndpoint(view, "target", "in") && model.Connections.Count == 1 &&
+                link.Equals(model.Connections[0]) && Links.GetPendingSource(view) == null, "Two-click creation");
             window.Close();
             app.Shutdown();
             Console.WriteLine("Passed on CLR " + Environment.Version + " with " + typeof(Link).Assembly.FullName);

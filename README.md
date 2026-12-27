@@ -23,12 +23,24 @@ The load test starts with 2,500 rows per side and 200 distinct links.
 Hold **Shift** and drag from a source to a destination. Choose **Drag**
 to work without a modifier. Press **Esc** during a drag to cancel.
 
+- Enable **Two clicks**, click the port on **Feed 1**, choose **Last rows**
+  and click the port on **Output 2500**. Use **Show ends** to check the
+  result. **Top** returns both lists to the start.
+- Select a line and drag either orange handle to move one end. Try
+  **Undo** and **Redo** after moving, deleting or replacing a link.
+- Under **Editing**, choose **Directed** and **Both directions** for a
+  return path or **Parallel** for repeated pairs. Try a busy input with
+  **One · reject if busy** and **One · replace if busy**. Hover over a
+  crossed-out port during an edit to see why it cannot accept the link.
+- While dragging, hold near a list edge to scroll or over a collapsed
+  header to expand it. Adjust the delay under **While dragging**.
+  See [editing connections](docs/editing.md) for the corresponding API.
 - Drag from **Rack 1** to **Hub 1** for a direct group link. The group
   headers also represent their children when collapsed.
 - **Drag from rows** lets the entire row start or finish a link.
   Clear it to require the circular ports. A plain click toggles a group.
 - **Show offscreen links** keeps a line to the edge of a scrolled list.
-  Pick a line or an entry in **Connections**, then choose **Show endpoints**.
+  Pick a line or an entry in **Connections**, then choose **Show ends**.
 - **Shuffle 200** replaces the current links and expands the lists.
   **Dense 200** replaces the links with pairs in the first five groups
   per side and collapses the lists. Turn off **Bundle group links** to

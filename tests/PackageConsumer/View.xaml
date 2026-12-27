@@ -3,6 +3,8 @@
       xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
       Background="Transparent" Width="320" Height="140"
       wl:Links.Connections="{Binding Connections}" wl:Links.SelectedLink="{Binding Selected, Mode=TwoWay}"
+      wl:Links.TwoStep="True" wl:Links.AllowReconnect="True" wl:Links.HighlightTargets="True"
+      wl:Links.AutoScroll="True" wl:Links.ExpandOnHover="True" wl:Links.HoverDelay="0:0:0.4"
       wl:Links.AllowElementDrag="True" wl:Links.ShowOffscreenLinks="True" wl:Links.BundleGroupLinks="True">
     <TextBox wl:Links.Id="source" Text="Source" Width="80" Height="40" Margin="10"
              HorizontalAlignment="Left" VerticalAlignment="Center">

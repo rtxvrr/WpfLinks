@@ -14,7 +14,7 @@ archive on `windows-2025`. For package comparisons, see [Contributing](../CONTRI
 ## What the checks exercise
 
 Run the [build commands](../CONTRIBUTING.md). The window tests run on STA
-threads. Five cases briefly request actual mouse capture. Use a free
+threads. Some cases briefly request actual mouse capture. Use a free
 desktop or a Windows runner for the full suite. The following demo check
 uses the real application entry point and off-screen windows without
 activation or input capture.
@@ -28,11 +28,14 @@ dotnet run --project samples/WpfLinks.Demo -c Release --no-build -- --check
 | Geometry | Rectangle intersection and outward normals under rotation, scaling, skew and reflection, plus Bézier tangents, coincident ends and separated paths. |
 | Layout | Real Grid, Canvas, ItemsControl, TreeViewItem, StackPanel and ScrollViewer instances, including a plain UIElement added after load. |
 | Input | Exact modifier checks, an activation key, capture loss, Escape, capture reentrancy, connection filtering, hit tests over a text editor, a crossing and 81 links between two collapsed groups. |
+| Editing | Exercise disabled and deferred commands, competing edits, direction, capacity, type, repeated pairs and IDs. Compare indexed previews with final validation across 72 cases. Hover 300 times over a visible port among 1,000 rows without running the final validator. |
+| Reconnection | Move each handle, including on a reversed bundle member. Verify the untouched record, style, ID, index and selection. Cancel if the original disappears or a port fills up. |
+| Drag assistance | Advance the timer in tests. Check the nearest scroll viewer, edge speed, recycled IDs, nested expansion, cancellation, timer cleanup and rollback after a rejected drop. |
 | Hierarchy | Independent collapse on both sides, removal and recreation of children, restoration to the same port, nested groups, cycles, duplicate parents and an iterative walk of 50,000 parent records. |
 | Lifetime | Two windows, 100 reloads and collection replacements. Verify subscriptions and collection of retired sessions, transforms, publishers and containers. |
 | Compatibility | Compare 27 public signatures in six builds. Compile a .NET 10 client with v0.1.0, substitute the new DLL, check the unchanged client and load its XAML. |
 | Workload | Compare [recycling costs](profiling.md), 5,000 parent additions, 300 preview moves and 10,000 seeded hit tests. |
-| Demo | Three windows load. The checks exercise gestures, five shapes, group links, selection, reveal, deletion, Undo, Reset, recycling and scrolling. |
+| Demo | Three windows load. Verify five shapes and group links. Select Feed 1, recycle its row, connect to Output 2500, undo, then compare the original sequence by reference. Separately undo and redo 50 mixed edits. |
 
 ## Compare scroll loads
 
@@ -42,7 +45,7 @@ groups, and the remaining 188 pairs are drawn across the lists without
 duplicates. Shuffle increments the seed. Dense mode limits the same
 algorithm to the first five groups on each side.
 
-With the initial window size, one local check counted 24 realized
+With the initial window size, one local check counted 26 realized
 endpoints including headers. Of 200 records, 18 had visible paths and
 six had both ends in view. After choosing **Dense 200** the test found
 25 group paths. Turning off bundling showed 200 paths for each shape.
