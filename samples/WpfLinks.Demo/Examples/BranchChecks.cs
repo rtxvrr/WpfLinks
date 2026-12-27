@@ -16,6 +16,11 @@ internal static partial class DemoCheck
         var snapshot = LinkScene.Capture(host);
         Require(snapshot.Paths.Count == 101 && snapshot.Paths.All(p => p.Label == null),
             "An unlabeled SVG should have exactly 100 branches and one shared trunk.");
+        Require(snapshot.Paths.Count(path => path.Opacity == 1) == 2 && snapshot.Paths.Last().Opacity == 1,
+            "The selected path must include its shared segment.");
+        page.Dim.IsChecked = false;
+        Require(LinkScene.Capture(host).Paths.All(path => path.Opacity == 1), "Clearing focus left a dimmed part.");
+        page.Dim.IsChecked = true;
         var point = label!.Value.Bounds.TopLeft + (label.Value.Bounds.BottomRight - label.Value.Bounds.TopLeft) * .5;
         var choices = Links.InspectAt(host, point);
         Require(choices.Count == 100 && choices.Select(c => c.Link).SequenceEqual(source), "Incomplete branch list.");

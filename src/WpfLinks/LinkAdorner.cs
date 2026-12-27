@@ -201,7 +201,8 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             projectionDirty = false;
             focusDirty |= focusing || Links.GetFocusFilter(host) != null;
         }
-        if (focusDirty)
+        bool focusChanged = focusDirty;
+        if (focusChanged)
             ApplyFocus();
         Metrics?.Start();
         var updateTools = positionsDirty || selectionDirty || moved.Count != 0 || toolsDirty || styleChanges.Count != 0;
@@ -256,8 +257,14 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         styleChanges.Clear();
         if (orderDirty)
             UpdateOrder();
-        if (trunks != null && updateTools)
-            RefreshTrunks();
+        if (trunks != null)
+        {
+            if (updateTools)
+                RefreshTrunks();
+            else if (focusChanged)
+                foreach (var trunk in trunks.Values)
+                    SetTrunkEmphasis(trunk);
+        }
         moved.Clear();
         Metrics?.EndDrawing();
 
@@ -531,7 +538,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         if (builder != null && request is { } parameters)
             route = line.RouteWith(builder, link, parameters, route.Value);
         if (focusing)
-            SetEmphasis(i, line);
+            SetEmphasis(line, Emphasized(i));
         var ends = default(EndStyle);
         if (appearance != null && projection[i] is { } visible)
         {

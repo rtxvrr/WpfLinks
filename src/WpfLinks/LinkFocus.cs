@@ -58,12 +58,14 @@ internal sealed partial class LinkAdorner
                     focused.Add(projection.Owner(i));
             }
         foreach (var (index, line) in lines)
-            SetEmphasis(index, line);
+            SetEmphasis(line, Emphasized(index));
     }
 
-    private void SetEmphasis(int index, Line line)
+    private bool Emphasized(int index) => !focusing || focused.Contains(index) || index == previewIndex;
+
+    private static void SetEmphasis(Line line, bool emphasize)
     {
-        double opacity = !focusing || focused.Contains(index) || index == previewIndex ? 1 : .15;
+        double opacity = emphasize ? 1 : .15;
         if (line.Visual.Opacity != opacity)
             line.Visual.Opacity = opacity;
     }

@@ -11,6 +11,38 @@ namespace WpfLinks.Tests;
 public partial class WindowTests
 {
     [Fact]
+    public Task TrunkEmphasisFollowsItsVisibleBranchesAndPreview() => WithWindow(decorator =>
+    {
+        var host = new Canvas { Background = Brushes.White };
+        var source = new Border { Width = 25, Height = 40 };
+        Links.SetPorts(source, [new Port { Id = "out" }]);
+        Place(host, source, "a", 10, 100);
+        Place(host, new Border { Width = 20, Height = 20 }, "top", 260, 20);
+        var lower = new Border { Width = 20, Height = 20 };
+        Place(host, lower, "bottom", 260, 180);
+        var first = new Link("a", "top").WithPorts("out", null);
+        var second = new Link("a", "bottom").WithPorts("out", null);
+        Branches.SetLength(host, 80);
+        Links.SetConnections(host, [first, second]);
+        decorator.Child = host;
+        _ = GetAdorner(host);
+
+        double[] Opacities() => LinkScene.Capture(host).Paths.Select(path => path.Opacity).ToArray();
+        Links.SetFocusFilter(host, _ => false);
+        Assert.Equal(new[] { .15, .15, .15 }, Opacities());
+        Links.SetPreviewLink(host, second);
+        Assert.Equal(new[] { .15, 1, 1 }, Opacities());
+        Links.SetPreviewLink(host, null);
+        Assert.Equal(new[] { .15, .15, .15 }, Opacities());
+        Links.SetFocusFilter(host, link => ReferenceEquals(link, second));
+        Assert.Equal(new[] { .15, 1, 1 }, Opacities());
+        lower.Visibility = Visibility.Collapsed;
+        Assert.Equal(new[] { .15, .15 }, Opacities());
+        Links.SetFocusFilter(host, null);
+        Assert.Equal(new[] { 1d, 1d }, Opacities());
+    });
+
+    [Fact]
     public Task TrunkClickOffersEveryBranchAndOnlyOneCountLabel() => WithWindow(decorator =>
     {
         var host = new Canvas { Background = Brushes.White };

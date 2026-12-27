@@ -101,6 +101,7 @@ internal sealed partial class LinkAdorner
                 trunk.Count = trunk.Targets.Count;
                 trunk.CountStyle.Label = trunk.Count > 1 ? trunk.Count.ToString(CultureInfo.InvariantCulture) : null;
             }
+            SetTrunkEmphasis(trunk);
             bool preview = trunk.Owners.Contains(previewIndex);
             bool active = preview || trunk.Owners.Contains(highlighted);
             var brush = active ? Links.GetSelectionStroke(host) : Links.GetStroke(host);
@@ -108,6 +109,17 @@ internal sealed partial class LinkAdorner
             drawing.Draw(trunk.Route, ink ?? brush, Links.GetThickness(host) + (preview ? 4 : active ? 2 : 0),
                 null, paper: paper, active: active, label: label);
         }
+    }
+
+    private void SetTrunkEmphasis(Trunk trunk)
+    {
+        foreach (int i in trunk.Owners)
+            if (Emphasized(i))
+            {
+                SetEmphasis(trunk.Drawing, true);
+                return;
+            }
+        SetEmphasis(trunk.Drawing, false);
     }
 
     private Trunk? HitTrunk(Point point)
