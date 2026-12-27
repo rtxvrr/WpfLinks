@@ -21,6 +21,9 @@ public partial class GalleryWindow : Window
         new("input", "Input and DPI",
             "Choose a control and change its layout scale. Move the window to another display to measure the actual monitor scale.",
             () => new InputPage()),
+        new("batch", "Bulk edit",
+            "Select tracks and a destination. Preview counts all selected pairs. Dashed lines are proposals. Apply only valid links or require the entire batch to pass.",
+            () => new BatchPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

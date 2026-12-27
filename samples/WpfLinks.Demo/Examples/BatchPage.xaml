@@ -1,0 +1,66 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="WpfLinks.Demo.BatchPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
+             xmlns:demo="clr-namespace:WpfLinks.Demo">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top">
+            <Button Content="Select all" x:Name="SelectTracks" Click="SelectAll_Click" />
+            <Button Content="Clear" Click="Clear_Click" />
+            <ComboBox x:Name="Destination" SelectedIndex="0" MinWidth="135" AutomationProperties.Name="Destination">
+                <ComboBoxItem Content="Main bus" />
+                <ComboBoxItem Content="Spare bus" />
+            </ComboBox>
+            <Button x:Name="Preview" Content="Preview" Click="Preview_Click" />
+            <Button x:Name="Cancel" Content="Cancel" Click="Cancel_Click" />
+        </WrapPanel>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Button x:Name="Atomic" Content="Apply all or none" Click="Apply_Click" />
+            <Button x:Name="Partial" Content="Apply valid" Click="Apply_Click" />
+            <Button x:Name="Undo" Content="Undo batch" Click="Undo_Click" />
+            <Button Content="Reset" Click="Reset_Click" />
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Notice" Style="{DynamicResource Caption}"
+                   Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite" />
+        <Border Style="{DynamicResource Sheet}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" x:Name="Summary" Style="{DynamicResource Title}" Margin="0,0,0,10" />
+                <Grid x:Name="Host" Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="245" /><ColumnDefinition /><ColumnDefinition Width="166" />
+                    </Grid.ColumnDefinitions>
+                    <ListBox x:Name="Tracks" FlowDirection="RightToLeft" SelectionMode="Extended" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling"
+                             AutomationProperties.Name="Tracks" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid FlowDirection="LeftToRight" Margin="6,4,13,4" Height="29" wl:Links.Id="{Binding Id}" Background="Transparent">
+                                    <wl:Links.Ports>
+                                        <wl:PortCollection><wl:Port Id="out" Side="Right" Radius="5" /></wl:PortCollection>
+                                    </wl:Links.Ports>
+                                    <TextBlock Text="{Binding Id}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Status}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <UniformGrid Grid.Column="2" Columns="1">
+                        <Border Style="{DynamicResource Endpoint}" wl:Links.Id="Main bus">
+                            <wl:Links.Ports>
+                                <wl:PortCollection><wl:Port Id="in" Side="Left" /></wl:PortCollection>
+                            </wl:Links.Ports>
+                            <TextBlock Text="Main bus" />
+                        </Border>
+                        <Border Style="{DynamicResource Endpoint}" wl:Links.Id="Spare bus">
+                            <wl:Links.Ports>
+                                <wl:PortCollection><wl:Port Id="in" Side="Left" /></wl:PortCollection>
+                            </wl:Links.Ports>
+                            <TextBlock Text="Spare bus" />
+                        </Border>
+                    </UniformGrid>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

@@ -10,6 +10,7 @@ internal sealed class LinkHints
 {
     private readonly ObservableCollection<Link>? links;
     private readonly Link? original;
+    private int nextIndex;
     private readonly int originalIndex = -1;
     private readonly Func<Link, LinkValidation>? filter;
     private readonly LinkUniqueness uniqueness;
@@ -28,17 +29,25 @@ internal sealed class LinkHints
     }
 
     internal LinkHints(FrameworkElement host, Link? original)
+        : this(Links.GetConnections(host), original, Links.GetUniqueness(host),
+            Links.GetPortRules(host), Links.GetHintFilter(host))
     {
-        links = Links.GetConnections(host);
+    }
+
+    internal LinkHints(ObservableCollection<Link>? links, Link? original, LinkUniqueness uniqueness,
+        Func<string, string?, PortRule?>? rules, Func<Link, LinkValidation>? filter)
+    {
+        this.links = links;
         this.original = original;
-        filter = Links.GetHintFilter(host);
-        uniqueness = Links.GetUniqueness(host);
-        rules = Links.GetPortRules(host);
+        this.filter = filter;
+        this.uniqueness = uniqueness;
+        this.rules = rules;
         if (uniqueness == LinkUniqueness.Parallel)
             records = new HashSet<Link>(new ReferenceComparer());
         if (links == null)
             return;
 
+        nextIndex = links.Count;
         for (int i = 0; i < links.Count; i++)
         {
             var link = links[i];
@@ -49,22 +58,27 @@ internal sealed class LinkHints
                 originalIndex = i;
                 continue;
             }
-            records?.Add(link);
-            if (link.Id != null)
-                ids[link.Id] = ids.ContainsKey(link.Id) ? -2 : i;
-            if (Compatibility.IsBlank(link.Source) || Compatibility.IsBlank(link.Target))
-                continue;
-            var source = new EndpointKey(link.Source, link.SourcePort);
-            var target = new EndpointKey(link.Target, link.TargetPort);
-            if (rules != null)
-            {
-                Register(source, i);
-                if (!source.Equals(target))
-                    Register(target, i);
-            }
-            if (uniqueness != LinkUniqueness.Parallel || rules != null)
-                pairs.TryAdd(new Pair(source, target), i);
+            Index(link, i);
         }
+    }
+
+    private void Index(Link link, int i)
+    {
+        records?.Add(link);
+        if (link.Id != null)
+            ids[link.Id] = ids.ContainsKey(link.Id) ? -2 : i;
+        if (Compatibility.IsBlank(link.Source) || Compatibility.IsBlank(link.Target))
+            return;
+        var source = new EndpointKey(link.Source, link.SourcePort);
+        var target = new EndpointKey(link.Target, link.TargetPort);
+        if (rules != null)
+        {
+            Register(source, i);
+            if (!source.Equals(target))
+                Register(target, i);
+        }
+        if (uniqueness != LinkUniqueness.Parallel || rules != null)
+            pairs.TryAdd(new Pair(source, target), i);
     }
 
     private void Register(EndpointKey key, int index)
@@ -77,7 +91,7 @@ internal sealed class LinkHints
     private int PairIndex(EndpointKey source, EndpointKey target) =>
         pairs.TryGetValue(new Pair(source, target), out int index) ? index : -1;
 
-    internal LinkValidation Check(Link proposal)
+    internal LinkValidation Check(Link proposal, bool reserve = false)
     {
         if (links == null)
             return LinkRules.MissingCollection();
@@ -93,10 +107,16 @@ internal sealed class LinkHints
         };
         slots.TryGetValue(source, out facts.Source);
         slots.TryGetValue(target, out facts.Target);
-        var result = LinkRules.Check(proposal, original, uniqueness, rules, facts, out _);
-        if (!result.IsAllowed || filter == null)
+        var result = LinkRules.Check(proposal, original, uniqueness, rules, facts, out int victim);
+        if (!result.IsAllowed)
             return result;
-        return filter(proposal) ?? LinkValidation.Reject("hint", "The preview filter returned no result.");
+        if (reserve && victim >= 0)
+            return LinkValidation.Reject("would-replace", "A batch cannot evict an existing link.");
+        if (filter != null)
+            result = filter(proposal) ?? LinkValidation.Reject("hint", "The preview filter returned no result.");
+        if (reserve && result.IsAllowed)
+            Index(proposal, nextIndex++);
+        return result;
     }
 }
 

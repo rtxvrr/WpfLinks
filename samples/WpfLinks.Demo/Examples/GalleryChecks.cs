@@ -31,6 +31,7 @@ internal static partial class DemoCheck
             await CheckRows(gallery, quick ? 4 : 100);
             await CheckGrid(gallery, input);
             await CheckInputScales(gallery);
+            await CheckBatch(gallery);
         }
         finally { gallery.Close(); }
     }
