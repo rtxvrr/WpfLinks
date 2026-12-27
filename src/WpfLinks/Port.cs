@@ -12,6 +12,14 @@ public sealed class Port : Freezable
     public static readonly DependencyProperty IdProperty =
         DependencyProperty.Register(nameof(Id), typeof(string), typeof(Port), new PropertyMetadata(""));
 
+    /// <summary>Identifies a declared signal type for configuration diagnostics.</summary>
+    public static readonly DependencyProperty DataTypeProperty =
+        DependencyProperty.Register(nameof(DataType), typeof(string), typeof(Port));
+
+    /// <summary>Gets or sets the type used by diagnostics in the absence of a host rule.
+    /// Use Links.PortRules to enforce type constraints when the user edits a connection.</summary>
+    public string? DataType { get => (string?)GetValue(DataTypeProperty); set => SetValue(DataTypeProperty, value); }
+
     /// <summary>Identifies the side in the owner's local coordinates.</summary>
     public static readonly DependencyProperty SideProperty =
         DependencyProperty.Register(nameof(Side), typeof(Dock), typeof(Port), new PropertyMetadata(Dock.Right),

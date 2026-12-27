@@ -60,6 +60,9 @@ public partial class GalleryWindow : Window
         new("windows", "Window boundaries",
             "Open a second view, then press Send and Receive. Each half draws to the same named handoff. Compare focus, hit testing and DPI before trying a temporary overlay.",
             () => new WindowsPage()),
+        new("diagnostics", "Runtime diagnostics",
+            "These live controls contain three configuration errors. Repair them one at a time. The checks read the current view and leave the connection collection alone.",
+            () => new DiagnosticsPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

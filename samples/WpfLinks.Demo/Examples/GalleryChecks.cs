@@ -44,6 +44,7 @@ internal static partial class DemoCheck
             await CheckPoints(gallery);
             await CheckSvg(gallery);
             await CheckWindows(gallery, input);
+            await CheckDiagnostics(gallery);
         }
         finally { gallery.Close(); }
     }
