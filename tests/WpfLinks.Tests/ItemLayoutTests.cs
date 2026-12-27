@@ -62,6 +62,8 @@ public partial class WindowTests
         Links.SetId(first, "source");
         panel.Children.Add(first);
         FrameworkElement scroll = kind == "ItemsControl" ? new ScrollViewer { Content = control } : control;
+        var translation = new System.Windows.Media.TranslateTransform();
+        scroll.RenderTransform = translation;
         Grid.SetColumn(scroll, 1);
         panel.Children.Add(scroll);
         var link = new Link("source", "item-000");
@@ -80,6 +82,12 @@ public partial class WindowTests
         Assert.True(layout.Reveal("item-399"));
         DrainDispatcher();
         Assert.Equal(LinkStatus.Continuation, Links.GetStatus(panel, link));
+        var overlay = GetAdorner(panel);
+        double x = overlay.RouteAt(0)!.Value.End.X;
+        translation.X = 9;
+        Links.Synchronize(panel);
+        Assert.Equal(x + 9, overlay.RouteAt(0)!.Value.End.X, 2);
+        translation.X = 0;
         Assert.False(layout.Reveal("item-000", "unknown"));
         Assert.True(layout.Reveal("item-000"));
         DrainDispatcher();
@@ -111,6 +119,43 @@ public partial class WindowTests
         layout.Dispose();
         Assert.Null(Links.GetVirtualLayout(panel));
         Assert.Throws<ObjectDisposedException>(() => layout.Reveal("item-001"));
+    });
+
+    [Fact]
+    public Task ItemLayoutPollsOffscreenGroupsOnlyOnNotification() => WithWindow(decorator =>
+    {
+        const int count = 10_000;
+        var rows = Enumerable.Range(0, count).Select(i => $"group-{i}").ToArray();
+        var view = new ListBox { ItemsSource = rows };
+        var current = new Border();
+        Links.SetId(current, "temporary");
+        var panel = new Grid { Children = { view, current } };
+        Links.SetParents(panel, new(Enumerable.Range(0, count).Select(i => new LinkParent($"leaf-{i}", rows[i]))));
+        Links.SetConnections(panel, new(Enumerable.Range(0, count).Select(i => new Link($"leaf-{i}", $"target-{i}"))));
+        int calls = 0;
+        bool collapsed = false;
+        using var layout = new ItemLinkLayout(panel);
+        layout.Add<string>(view, id => id, Dock.Left, isCollapsed: id =>
+        {
+            calls++;
+            return collapsed && id == rows[count - 1];
+        });
+        decorator.Child = panel;
+        var overlay = GetAdorner(panel);
+        Assert.True(calls >= count);
+        calls = 0;
+        for (int i = 0; i < 10; i++)
+        {
+            Links.SetId(current, rows[i]);
+            Links.Synchronize(panel);
+        }
+        Assert.InRange(calls, 0, 20);
+        collapsed = true;
+        var metrics = new RefreshMetrics();
+        overlay.Metrics = metrics;
+        Links.Refresh(panel);
+        Links.Synchronize(panel);
+        Assert.Equal(1, metrics.ProjectionPasses);
     });
 
     [Fact]

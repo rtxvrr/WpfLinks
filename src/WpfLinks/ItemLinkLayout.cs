@@ -146,18 +146,22 @@ public sealed partial class ItemLinkLayout : IVirtualLinkLayout, IDisposable
         internal readonly List<string> Path = path;
     }
 
-    private Dictionary<string, string?> Parents()
+    internal void InvalidateBounds()
     {
-        var parents = new Dictionary<string, string?>(StringComparer.Ordinal);
-        if (Links.GetParents(host) is { } edges)
-            foreach (var edge in edges)
-                if (edge != null && !Compatibility.IsBlank(edge.Child) &&
-                    !parents.TryAdd(edge.Child, edge.Parent))
-                    parents[edge.Child] = null;
+        foreach (var column in columns)
+            column.InvalidateBounds();
+    }
+
+    private LinkHierarchy Parents()
+    {
+        if (Links.Session(host) is { } session)
+            return session.Hierarchy;
+        var parents = new LinkHierarchy();
+        parents.Reset(Links.GetParents(host));
         return parents;
     }
 
-    private Request? Plan(string id, string? port, Dictionary<string, string?> parents)
+    private Request? Plan(string id, string? port, LinkHierarchy parents)
     {
         if (Compatibility.IsBlank(id))
             return null;
@@ -183,7 +187,7 @@ public sealed partial class ItemLinkLayout : IVirtualLinkLayout, IDisposable
                     collapsed = true;
             }
 
-            if (!parents.TryGetValue(id, out var parent))
+            if (!parents.TryGetParent(id, out var parent))
                 parent = row?.Parent;
             else if (Compatibility.IsBlank(parent))
                 return null;
@@ -306,7 +310,9 @@ public sealed partial class ItemLinkLayout : IVirtualLinkLayout, IDisposable
             Links.Refresh(layout.host);
         }
 
-        private void LayoutUpdated(object? sender, EventArgs args) => bounds = null;
+        private void LayoutUpdated(object? sender, EventArgs args) => InvalidateBounds();
+
+        internal void InvalidateBounds() => bounds = null;
 
         internal void Invalidate()
         {

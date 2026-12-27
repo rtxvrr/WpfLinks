@@ -10,6 +10,9 @@ public partial class GalleryWindow : Window
     private sealed record Example(string Key, string Title, string Instructions, Func<UserControl> Create);
     private static readonly Example[] Pages =
     [
+        new("patch", "Patch bay",
+            "Drag from an input to an output. Select a line and press Delete to remove it. Switch shapes or fold the inputs while connected.",
+            () => new PatchPage()),
         new("data", "Data and files",
             "Shift-drag between ports. Each line edits an application record. Save and reopen the versioned JSON file.",
             () => new RecordsPage()),
@@ -37,6 +40,9 @@ public partial class GalleryWindow : Window
         new("trace", "Trace a path",
             "Follow the arrows from a chosen output. Change depth and close the processing group. The trace still follows the hidden records and stops at cycles.",
             () => new TracePage()),
+        new("fan", "Shared source",
+            "Move one source with 200 or 1,000 live destinations. Compare a single record replacement with updating the whole fan.",
+            () => new FanPage()),
         new("audit", "Find problems",
             "Review all 5,000 sources. Filter by issue, select a row and send it to Main. The optional rule also blocks Reserve. Totals include collapsed and offscreen rows.",
             () => new AuditPage()),

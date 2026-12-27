@@ -1,0 +1,31 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<UserControl x:Class="WpfLinks.Demo.FanPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks" Unloaded="Stop">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top">
+            <ComboBox x:Name="Count" SelectedIndex="0" AutomationProperties.Name="Visible paths">
+                <ComboBoxItem Content="200 visible" />
+                <ComboBoxItem Content="1,000 visible" />
+            </ComboBox>
+            <Button x:Name="LoadGraph" Content="Load 100,000 links" Click="LoadGraph_Click" />
+            <Button x:Name="Run" Content="Start motion" Click="Toggle" IsEnabled="False" />
+            <Button x:Name="Change" Content="Recolor one" Click="Recolor" IsEnabled="False" />
+            <Button Content="Clear" Click="Clear" />
+        </WrapPanel>
+        <TextBlock x:Name="Report" DockPanel.Dock="Bottom" Margin="0,10,0,0" Style="{DynamicResource Caption}"
+                   Text="Load the graph, then start the moving source. Timings exclude WPF composition." />
+        <Border Style="{DynamicResource Sheet}">
+            <Grid x:Name="Host" wl:Links.Thickness="0.85" wl:Links.Stroke="#562269B8">
+                <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="7"
+                        Background="{DynamicResource Accent}" Padding="16,8" wl:Links.Id="hub">
+                    <Border.RenderTransform><TranslateTransform x:Name="Motion" /></Border.RenderTransform>
+                    <TextBlock Foreground="{DynamicResource Paper}" Text="Source" FontWeight="SemiBold" />
+                </Border>
+                <UniformGrid x:Name="Targets" Columns="1" Width="12" HorizontalAlignment="Right"
+                             UseLayoutRounding="False" IsHitTestVisible="False" />
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

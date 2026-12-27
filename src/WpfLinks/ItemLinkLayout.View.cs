@@ -96,7 +96,12 @@ public sealed partial class ItemLinkLayout
             pending?.Abort();
             pending = null;
             if (view is ListBox list)
-                list.ScrollIntoView(row.Item);
+            {
+                // ScrollIntoView uses item equality. Prefer the verified view index
+                // for applications where distinct records compare equal.
+                if (!Bring(list, row))
+                    list.ScrollIntoView(row.Item);
+            }
 #if !NET35
             else if (view is DataGrid grid)
                 grid.ScrollIntoView(row.Item);

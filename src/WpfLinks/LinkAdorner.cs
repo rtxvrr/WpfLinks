@@ -23,6 +23,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
     private readonly Pen probe = new(Brushes.Black, 1);
     private readonly PortScene ports = new();
     private readonly Projection projection = new();
+    internal LinkHierarchy Hierarchy => projection.Hierarchy;
     private IEnumerable<LinkParent>? pendingParents;
     private bool parentsDirty;
     private readonly Dictionary<string, UIElement?> endpoints = new(StringComparer.Ordinal);
@@ -98,6 +99,28 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         Schedule();
     }
 
+    internal bool Replace(int index, Link previous, Link next)
+    {
+        if (projectionDirty || parentsDirty || trunks != null || !projection.Replace(index, previous, next))
+            return false;
+        focusDirty |= focusing || Links.GetFocusFilter(host) != null;
+        selectionDirty = true;
+        int owner = projection.OwnerOf(next);
+        if (lines.TryGetValue(owner, out var drawing))
+            drawing.InvalidateStyle();
+        // A newly connected element may need transform and clip observers.
+        if (previous.Source != next.Source || previous.Target != next.Target ||
+            previous.SourcePort != next.SourcePort || previous.TargetPort != next.TargetPort)
+            RequestRefresh();
+        else
+        {
+            if (drawing != null)
+                styleChanges.Add(owner);
+            Schedule();
+        }
+        return true;
+    }
+
     internal void ModelChanged()
     {
         projectionDirty = true;
@@ -118,9 +141,9 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
     private bool GroupsChanged()
     {
-        // A virtual parent may expand without a notification when its first child
-        // is realized. The adapter exposes no version, so recheck tracked groups.
-        if (checkVirtualGroups || Links.GetVirtualLayout(host) != null)
+        // ItemLinkLayout reports view changes explicitly. A custom layout may
+        // change its answer for an unrealized ancestor during recycling.
+        if (checkVirtualGroups || Links.GetVirtualLayout(host) is not (null or ItemLinkLayout))
             return projection.AnyGroupChanged(collapsed);
         // A header can gain or lose its container as rows scroll past the viewport.
         // Without an adapter, an absent header always resolves as expanded.
@@ -295,6 +318,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
         bounds.Clear();
         var settings = ReadDrawingOptions();
         var stroke = settings.Stroke;
+        bool watchView = settings.ShowOffscreen && Links.GetVirtualLayout(host) is ItemLinkLayout;
         ports.Begin();
         affected.Clear();
         foreach (var (id, element) in endpoints)
@@ -304,7 +328,7 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             UpdatePorts(id, element, stroke);
             // A continuation needs one real, visible end. Measure even clipped
             // endpoints once to keep their transform subscriptions current.
-            if (projection.HasLinks(id) && Resolve(id) != null)
+            if ((watchView || projection.HasLinks(id)) && Resolve(id) != null)
                 projection.Collect(id, affected);
         }
         ports.End();
@@ -775,6 +799,13 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
 
         internal void Changed(object? sender, EventArgs e)
         {
+            // A recycled endpoint has no transform subscription of its own.
+            if (Links.GetShowOffscreenLinks(owner.host) && Links.GetVirtualLayout(owner.host) is ItemLinkLayout layout)
+            {
+                layout.InvalidateBounds();
+                owner.RequestRefresh();
+                return;
+            }
             foreach (var id in Ids)
                 owner.moved.Add(id);
             owner.Schedule();
