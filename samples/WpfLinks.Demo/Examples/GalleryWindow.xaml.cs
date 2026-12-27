@@ -36,6 +36,9 @@ public partial class GalleryWindow : Window
         new("audit", "Find problems",
             "Review all 5,000 sources. Filter by issue, select a row and send it to Main. The optional rule also blocks Reserve. Totals include collapsed and offscreen rows.",
             () => new AuditPage()),
+        new("contact", "Touch and pen",
+            "Drag a circular grip or enable two taps. Swipe the row body to scroll. Each successful gesture should add exactly one route. This example needs a real pen or touchscreen for hardware checks.",
+            () => new ContactPage()),
     ];
 
     private readonly Dictionary<string, UserControl> pages = [];

@@ -40,6 +40,7 @@ internal sealed partial class LinkSession : IDisposable
         overlay = new LinkAdorner(host, links);
         layer.Add(overlay);
         inputRoot.PreviewMouseDown += Start;
+        ListenForContacts(Experimental.DirectInput.GetIsEnabled(host));
         host.PreviewKeyDown += HostKeyDown;
         host.LayoutUpdated += LayoutUpdated;
         host.AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(GroupChanged), true);
@@ -85,7 +86,9 @@ internal sealed partial class LinkSession : IDisposable
 
     internal void GestureChanged()
     {
-        if (draft != null && (!dragging && !KeyboardEditing && !Links.GetTwoStep(host) ||
+        if (HasContact && tapping != Links.GetTwoStep(host))
+            Cancel();
+        if (draft != null && (!dragging && !HasContact && !KeyboardEditing && !Links.GetTwoStep(host) ||
             draft.Original != null && !Links.GetAllowReconnect(host)))
             Cancel();
         Links.Hint(host, null);
@@ -164,7 +167,7 @@ internal sealed partial class LinkSession : IDisposable
 
     private void Start(object sender, MouseButtonEventArgs e)
     {
-        if (KeyboardEditing || Mouse.Captured != null || !host.IsVisible || !host.IsEnabled || !host.IsHitTestVisible)
+        if (IgnoreMouse(e.StylusDevice != null) || KeyboardEditing || Mouse.Captured != null || !host.IsVisible || !host.IsEnabled || !host.IsHitTestVisible)
             return;
         var point = e.GetPosition(host);
         if (!new Rect(host.RenderSize).Contains(point))
@@ -361,7 +364,7 @@ internal sealed partial class LinkSession : IDisposable
 
     internal bool Choose(EndpointKey key)
     {
-        if (disposed || dragging || capturing || KeyboardEditing || !Links.GetTwoStep(host))
+        if (disposed || dragging || capturing || HasContact || KeyboardEditing || !Links.GetTwoStep(host))
             return false;
         var pending = draft;
         var target = overlay.VisibleEndpoint(key);
@@ -561,6 +564,7 @@ internal sealed partial class LinkSession : IDisposable
 
     internal void Cancel()
     {
+        ReleaseContact();
         ClearBodyPress();
         if (draft == null)
             return;
@@ -595,6 +599,7 @@ internal sealed partial class LinkSession : IDisposable
             return;
         disposed = true;
         Cancel();
+        ListenForContacts(false);
         inputRoot.PreviewMouseDown -= Start;
         host.PreviewKeyDown -= HostKeyDown;
         host.LayoutUpdated -= LayoutUpdated;

@@ -84,7 +84,7 @@ internal sealed class PortScene
 
     internal LinkValidation? Hint(EndpointKey key) => markers.GetValueOrDefault(key)?.Result;
 
-    internal PortHit? Hit(Point point, UIElement? onTop, bool includeBody = false)
+    internal PortHit? Hit(Point point, UIElement? onTop, bool includeBody = false, double minimumRadius = 0)
     {
         PortHit? result = null;
         double best = double.PositiveInfinity;
@@ -93,7 +93,7 @@ internal sealed class PortScene
             if (onTop != null && marker.Owner != onTop)
                 continue;
             var distance = (point - marker.Anchor.Position).LengthSquared;
-            var radius = marker.Radius + 3;
+            var radius = Math.Max(marker.Radius + 3, minimumRadius);
             if ((!includeBody && distance > radius * radius) || distance > best ||
                 !marker.Owner.IsEnabled || !marker.Owner.IsHitTestVisible)
                 continue;

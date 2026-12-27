@@ -110,7 +110,7 @@ internal sealed partial class LinkAdorner
             var from = key.Port != null ? ports.Find(key) :
                 anchor is { } bounds ? Attachment.Automatic(bounds, pointer) : null;
             from ??= Boundary(key);
-            var target = Links.Session(host)?.Pick(pointer);
+            var target = Links.Session(host)?.PickPreview(pointer);
             if (hints != null)
                 Hover(target);
             if (from is { } start && (key.Port != null || anchor?.Contains(pointer) != true))

@@ -62,7 +62,7 @@ internal sealed partial class LinkSession
 
     private bool ArmKeyboard(LinkDraft edit)
     {
-        if (disposed || draft != null || capturing)
+        if (disposed || draft != null || capturing || HasContact)
             return false;
         if (!overlay.StillValid(edit) || draft != null || disposed)
             return false;

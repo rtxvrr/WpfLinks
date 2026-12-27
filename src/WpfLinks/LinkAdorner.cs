@@ -558,10 +558,10 @@ internal sealed partial class LinkAdorner : Adorner, IDisposable
             Refresh();
     }
 
-    internal PortHit? PickPort(Point point, UIElement? onTop)
+    internal PortHit? PickPort(Point point, UIElement? onTop, double minimumRadius = 0)
     {
         EnsureFresh();
-        return ports.Hit(point, onTop);
+        return ports.Hit(point, onTop, minimumRadius: minimumRadius);
     }
 
     internal PortHit? NearestPort(Point point, UIElement owner)
