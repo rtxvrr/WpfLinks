@@ -18,6 +18,7 @@ internal sealed partial class LinkAdorner
 
     internal void SetDraft(LinkDraft? value, Point? at = null)
     {
+        keyboardTarget = null;
         activeDraft = value;
         previewDraft = at.HasValue ? value : null;
         pointer = at.GetValueOrDefault();
@@ -99,7 +100,9 @@ internal sealed partial class LinkAdorner
     private void DrawPreview()
     {
         LinkRoute? route = null;
-        if (previewDraft is { } draft)
+        if (keyboardTarget is { } selected && activeDraft is { } keyboard)
+            route = KeyboardRoute(keyboard, selected);
+        else if (previewDraft is { } draft)
         {
             var key = projection.Project(draft.Fixed);
             var anchor = Resolve(key.Id);
@@ -118,10 +121,10 @@ internal sealed partial class LinkAdorner
                     draft.Original?.Shape ?? Links.GetShape(host), Links.GetCurvature(host), surface: host.RenderSize);
             }
         }
-        var width = previewDraft?.Original?.Thickness is double t && t > 0 && Compatibility.IsFinite(t)
+        var width = activeDraft?.Original?.Thickness is double t && t > 0 && Compatibility.IsFinite(t)
             ? t : Links.GetThickness(host);
         guide.Draw(route, Links.GetStroke(host), width,
-            previewDraft?.Original?.Color);
+            activeDraft?.Original?.Color);
     }
 
     internal Point? GetHandle(bool source)

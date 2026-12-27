@@ -60,6 +60,7 @@ public partial class ExplorerWindow
 
     private void UpdateRules()
     {
+        QueueKeyboard();
         Links.ClearResult(Surface);
         var mode = PairPicker.SelectedIndex switch
         {

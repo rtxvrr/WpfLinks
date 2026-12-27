@@ -435,8 +435,46 @@
                     </UniformGrid.Resources>
                     <RadioButton x:Name="EditTab" GroupName="Sidebar" IsChecked="True" Content="Edit" />
                     <RadioButton x:Name="FindTab" GroupName="Sidebar" Content="Find" />
+                    <RadioButton x:Name="KeysTab" GroupName="Sidebar" Content="_Keys" />
                 </UniformGrid>
                 <Grid>
+                    <DockPanel Margin="12,10" Visibility="{Binding IsChecked, ElementName=KeysTab, Converter={StaticResource VisibleIf}}">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock Text="KEYBOARD" Style="{StaticResource Caption}" />
+                            <TextBlock Text="Choose a source. Press Enter twice to connect or Esc to cancel." Margin="0,6" TextWrapping="Wrap" />
+                            <TextBlock x:Name="KeyHeading" Margin="0,0,0,6" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <UniformGrid Rows="1" Margin="0,6">
+                                <Button Content="Start" x:Name="BeginKey" Click="ChooseKey_Click" Margin="0,0,3,0" />
+                                <Button Content="Cancel" x:Name="CancelKey" Click="CancelKey_Click" Margin="3,0,0,0" />
+                            </UniformGrid>
+                            <TextBlock Text="Selected connection" Style="{StaticResource Caption}" Margin="0,6" />
+                            <TextBlock x:Name="KeySelected" TextWrapping="Wrap" Margin="0,0,0,6" />
+                            <UniformGrid Rows="2" Columns="2">
+                                <Button x:Name="MoveFromKey" Content="Source" Click="MoveKey_Click" Margin="0,0,3,4" />
+                                <Button x:Name="MoveToKey" Content="Target" Click="MoveKey_Click" Margin="3,0,0,4" />
+                                <Button x:Name="InspectKey" Content="Inspect" Click="InspectKey_Click" Margin="0,0,3,0" />
+                                <Button x:Name="RemoveKey" Content="Delete" Click="Delete_Click" Margin="3,0,0,0" />
+                            </UniformGrid>
+                            <TextBlock Text="In the port list, R moves the target, Shift+R the source, F inspects and Delete removes the selected link."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                        <ListBox x:Name="KeyPorts" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="KeyPressed"
+                                 BorderBrush="#D4DFEB" AutomationProperties.Name="Visible ports" SelectionChanged="KeyPortChanged">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="6,5" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
                     <DockPanel Margin="12,10" Visibility="{Binding IsChecked, ElementName=FindTab, Converter={StaticResource VisibleIf}}">
                         <StackPanel DockPanel.Dock="Top">
                             <Button Content="All connections" x:Name="AllResults" Visibility="Collapsed" Margin="0,0,0,6" />

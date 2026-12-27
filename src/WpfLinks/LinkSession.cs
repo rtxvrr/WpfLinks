@@ -11,7 +11,7 @@ using System.Windows.Media.Media3D;
 
 namespace WpfLinks;
 
-internal sealed class LinkSession : IDisposable
+internal sealed partial class LinkSession : IDisposable
 {
     private readonly FrameworkElement host;
     private readonly ObservableCollection<Link> links;
@@ -83,7 +83,7 @@ internal sealed class LinkSession : IDisposable
 
     internal void GestureChanged()
     {
-        if (draft != null && (!dragging && !Links.GetTwoStep(host) ||
+        if (draft != null && (!dragging && !KeyboardEditing && !Links.GetTwoStep(host) ||
             draft.Original != null && !Links.GetAllowReconnect(host)))
             Cancel();
         Links.Hint(host, null);
@@ -160,7 +160,7 @@ internal sealed class LinkSession : IDisposable
 
     private void Start(object sender, MouseButtonEventArgs e)
     {
-        if (Mouse.Captured != null || !host.IsVisible || !host.IsEnabled || !host.IsHitTestVisible)
+        if (KeyboardEditing || Mouse.Captured != null || !host.IsVisible || !host.IsEnabled || !host.IsHitTestVisible)
             return;
         var point = e.GetPosition(host);
         if (!new Rect(host.RenderSize).Contains(point))
@@ -357,7 +357,7 @@ internal sealed class LinkSession : IDisposable
 
     internal bool Choose(EndpointKey key)
     {
-        if (disposed || dragging || capturing || !Links.GetTwoStep(host))
+        if (disposed || dragging || capturing || KeyboardEditing || !Links.GetTwoStep(host))
             return false;
         var pending = draft;
         var target = overlay.VisibleEndpoint(key);
@@ -562,6 +562,7 @@ internal sealed class LinkSession : IDisposable
             return;
 
         draft = null;
+        KeyboardEditing = false;
         var assist = Assistance;
         Assistance = null;
         bool captured = dragging;

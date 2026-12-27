@@ -70,6 +70,7 @@ public partial class ExplorerWindow : Window, IVirtualLinkLayout
         DataContext = this;
         ConfigureEdits();
         ConfigureSearch();
+        ConfigureKeys();
         RoutePicker.SelectionChanged += (_, _) => QueueBundleUpdate();
         BundleToggle.Checked += (_, _) => QueueBundleUpdate();
         BundleToggle.Unchecked += (_, _) => QueueBundleUpdate();
