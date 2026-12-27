@@ -97,3 +97,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 089 | Export paths from gallery examples | 0.2.0 | Save a label-free SVG directly from each single-host example and check the exported XML in the demo. |
 | 090 | Keep route markers inside short segments | 0.2.0 | Shrink or omit a marker before it crosses the first turn and verify obstacle paths remain orthogonal in SVG. |
 | 091 | Document routing experiments and integration limits | 0.2.0 | Describe routing, safe export, XAML checks and the evidence against a transparent cross-window overlay. |
+| 092 | Update the demo guide and verification record | 0.2.0 | Map all eight stages to their examples, record comparable measurements and identify the remaining hardware checks. |

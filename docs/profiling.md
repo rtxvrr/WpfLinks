@@ -53,6 +53,28 @@ guide and the port layer. The model and its incident index still hold
 all 100,000 records. These measurements do not describe the cost of
 100,000 simultaneously visible strokes.
 
+## Reusing an unchanged path
+
+A second pair of runs used the same fixture after the editing work.
+The renderer now shares a frozen default pen. During one refresh it can
+transfer a plain drawing to a re-bound row at the same position. An
+unused spare is cleared before the refresh returns. A changed endpoint,
+style or route still draws again.
+
+| Revision | Links | Refresh p50 / p95 / p99 in ms | Median bytes |
+| --- | ---: | --- | ---: |
+| 78f9815 | 10,000 | 0.4390 / 0.5218 / 0.6968 | 72,416 |
+| 8604124 | 10,000 | 0.2221 / 0.2471 / 0.2817 | 26,336 |
+| 78f9815 | 100,000 | 0.3135 / 0.3692 / 0.5700 | 72,416 |
+| 8604124 | 100,000 | 0.1984 / 0.2443 / 0.3027 | 26,336 |
+
+All four cases kept 42 visuals, visited 40 routes per step and performed
+zero graph rebuilds. At 8604124 each size needed only 40 drawing updates
+over 200 steps. The test verifies the picked record on every step, even
+when the geometry is reused. Allocations fell by 46,080 bytes per step.
+The two graph sizes use the same visible workload. Differences in their
+timings do not imply that adding records improves performance.
+
 ## Picking a curve
 
 At 99aea8a the bounds check rejected 68–70% of candidates in four

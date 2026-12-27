@@ -21,14 +21,15 @@ dotnet run --project samples/WpfLinks.Demo -c Release --no-restore
 
 The load test starts with 2,500 rows per side and 200 distinct links.
 Hold **Shift** and drag from a source to a destination. Choose **Drag**
-to work without a modifier. Press **Esc** during a drag to cancel.
+to work without a modifier or **Custom…** to pick the button, extra key
+and modifiers independently. Press **Esc** during a drag to cancel.
 
 - Enable **Two clicks**, click the port on **Feed 1**, choose **Last rows**
   and click the port on **Output 2500**. Use **Show ends** to check the
   result. **Top** returns both lists to the start.
 - Select a line and drag either orange handle to move one end. Try
   **Undo** and **Redo** after moving, deleting or replacing a link.
-- Under **Editing**, choose **Directed** and **Both directions** for a
+- Under **Edit**, choose **Directed** and **Both directions** for a
   return path or **Parallel** for repeated pairs. Try a busy input with
   **One · reject if busy** and **One · replace if busy**. Hover over a
   crossed-out port during an edit to see why it cannot accept the link.
@@ -55,9 +56,10 @@ to work without a modifier. Press **Esc** during a drag to cancel.
 - **Style** changes port symbols, line ends and labels. Try a ring at the
   source and an arrow at the destination. See [styling](docs/styling.md)
   to map a connection state to a resource.
-- Choose a shape and run **Test scroll**. It scrolls both lists for ten
-  seconds and reports WPF rendering intervals. Compare the same dataset
-  with bundling enabled and disabled. See [measurements](docs/verification.md).
+- Open **Stats** to count paths and inspect the selected record. Choose
+  **Dense 200** and **Test scroll**. After ten seconds, choose **Pin this
+  run**, turn off **Bundle group links** and run the test again.
+  The panel reports [WPF callback intervals](docs/verification.md).
 
 Append `-- --studio` for a smaller explorer with two nesting levels and
 a two-port camera. Append `-- --audio` to try a TextBox, ComboBox and
@@ -68,6 +70,29 @@ write files only when you choose to save or export.
 Try [bulk selection, delayed replies, comparison, tracing and issue
 filters](docs/model-examples.md) on the built-in datasets. The experimental
 touch and pen adapter is disabled by default.
+
+## Try a specific example
+
+Open **Examples** or pass a key on the command line. The window keeps
+your edits when you switch between examples.
+
+```powershell
+dotnet run --project samples/WpfLinks.Demo -c Release -- --examples maze
+```
+
+| Goal | Keys | Details |
+| --- | --- | --- |
+| Bind records, load JSON or try virtual rows and cells | `data`, `rows`, `grid` | [Data and virtualization](docs/data.md) |
+| Measure alignment or test larger contact zones | `input`, `contact` | [Input checks](docs/physical-input.md) |
+| Preview bulk changes or reorder approval replies | `batch`, `approve` | [Model examples](docs/model-examples.md) |
+| Compare revisions, trace a cycle or find unmatched rows | `compare`, `trace`, `audit` | [Model examples](docs/model-examples.md) |
+| Route around walls, mark crossings or edit bends | `routes`, `maze`, `bridge`, `branches`, `points` | [Routing experiments](docs/routing.md) |
+| Export SVG or compare local views | `svg`, `windows` | [Integration limits](docs/integration.md) |
+| Locate invalid IDs, port types or missing hosts | `diagnostics`, `xaml` | [Runtime and static checks](docs/integration.md) |
+
+Use **Style → Save visible SVG…** to export from the explorer. The file
+omits captions, endpoint names and UI content. The separate SVG example
+lets you approve one specific caption and examine the result.
 
 ## Add a link to a view
 
@@ -139,9 +164,11 @@ The query observes pending collection edits. A burst of parent changes
 normally needs just one index rebuild on the next frame.
 
 The overlay follows rectangular bounds and 2D transforms within one
-visual tree. Links pass over intervening controls. Automatic obstacle
-routing, arbitrary clip paths, touch, stylus, popups and links across
-separate windows are outside the tested scope.
+visual tree. Links pass over intervening controls by default. Applications
+can supply explicit rectangles to the experimental obstacle router.
+Arbitrary clip shapes and continuous links between windows are outside
+the contract. The window example keeps separate local paths. Physical
+touch, pen and mixed-monitor behavior still need [device tests](docs/physical-input.md).
 
 [Gestures, ports and nested lists](docs/interaction.md) ·
 [Tests and timings](docs/verification.md) · [Roadmap](docs/roadmap.md) ·

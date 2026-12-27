@@ -29,7 +29,9 @@ repeats the same 100 jumps. It also reads and writes a uniquely named
 temporary test document. Use `--check-input` only on a dedicated test
 desktop. This mode edits a grid cell and writes a sample range to the
 clipboard. It also checks keyboard focus recovery and routes events from
-a WPF test touch device. Windows CI uses this mode.
+a WPF test touch device. Windows CI uses this mode and checks native
+window boundaries on its dedicated desktop. The XAML command runs
+separately on one intentional failure and one clean document.
 
 | Area | Evidence |
 | --- | --- |
@@ -45,7 +47,14 @@ a WPF test touch device. Windows CI uses this mode.
 | Workload | Compare [recycling costs](profiling.md), 5,000 parent additions, 300 preview moves and 10,000 seeded hit tests. |
 | Demo | Three windows load. Verify five shapes and group links. Select Feed 1, recycle its row, connect to Output 2500, undo, then compare the original sequence by reference. Separately undo and redo 50 mixed edits. |
 | Data and files | Replace and release observed items, rebind a collection and restore a missing port. Round-trip a document and reject malformed input before replacing records. |
-| Virtual controls | Align 100 seeded jumps twice in 50,000 variable rows. Filter, sort and freeze DataGrid columns. Test six controls at four layout scales independently of the monitor DPI. |
+| Virtual controls | Align 100 seeded jumps twice in 50,000 variable rows. Filter, sort and freeze DataGrid columns. Check six controls at four layout scales and four visual DPI scales. Parse all 96 measurements and keep missing paths distinct from zero error. |
+| Explorer | Bind all five drag buttons, optional keys and modifiers. Test a compact 800 × 480 DIP work area, selection by pointer coordinates and bounded realization after scaling. |
+| Navigation | Search both ends and closed groups. Inspect 20 overlapping paths and 30 continuations. Test keyboard editing, UI Automation names, a single rejection notification per attempt and a contrast palette swap. |
+| Styling | Compare label placement against a densely sampled reference. Check markers at short turns, both directions, five shapes and two scales. Restyle one record and count one drawing change. |
+| Operations | Preview 100 proposals, deliver out-of-order replies, compare stable and anonymous records, trace a cycle and verify issue counts over 5,000 sources. |
+| Routing | Try two custom builders and an invalid result. Move walls 24 times, close the corridor and release a stale answer. Count one crossing and 100 selectable branches. Scroll and resize editable waypoints. |
+| Export | Parse geometry-only SVG from 15 examples, 200 paths of each built-in shape and a clipped crossing. Compare repeated bytes across cultures. Allow one caption and hide it with its route. |
+| Diagnostics | Repair three live declarations, run static checks on separate hosts and dynamic values, and reject malformed XML, DTDs and oversized input. |
 
 ## Compare scroll loads
 
@@ -61,13 +70,21 @@ six had both ends in view. After choosing **Dense 200** the test found
 25 group paths. Turning off bundling showed 200 paths for each shape.
 The exact number of realized rows depends on layout and cache size.
 
-Choose **Test scroll** after setting up the desired case. The lists
-move for ten seconds and return to their starting positions. Repeat
-with the same window size and data while changing one option. The mean
-and 95th percentile describe elapsed time between distinct WPF rendering
-callbacks on the UI thread. They include dispatcher delays and do not
-measure when the display presents each frame. A hidden test window
-cannot establish the experience on a visible monitor.
+Open **Stats** and choose **Test scroll**. After ten seconds the lists
+return to their starting positions. Choose **Pin this run** and change
+only the option you want to compare. Keep the same seed, size, offset,
+selection and display scale. Use **Refresh snapshot** separately to
+count current paths. The snapshot action is disabled during sampling.
+
+The mean, median, 95th and 99th percentiles describe elapsed time between
+distinct WPF rendering callbacks on the UI thread. They include dispatcher
+delays. The peak and the number of intervals over 33 ms help expose a
+pause that a mean would hide. In one offscreen trial at 93601e9 with
+seed 43, Dense 200, Bézier and an 894 × 469 DIP surface at 100% scale,
+the bundled and unbundled p95 values were 22.1 and 22.4 ms respectively.
+Both runs had five intervals longer than 33 ms. The difference is too
+small for a general conclusion. An offscreen run cannot establish when
+the display presents a frame.
 
 ## Motion measurements
 
@@ -105,5 +122,8 @@ DPI settings and on the target application's own control templates.
 
 The automated suite exercises WPF methods and routed events. The physical
 mouse pass remains [open](physical-input.md). The stress window uses fixed-height
-rows. A separate gallery sample covers variable heights. Custom clip shapes, cross-window links,
-popups, physical pen and touch input remain unverified.
+rows. A separate gallery sample covers variable heights. Arbitrary clip
+shapes, physical pen and touch input and mixed-monitor behavior remain
+unverified. See [the boundary experiment](integration.md) for what the
+popup test did establish. The supported drawing surface stays within
+one WPF tree.

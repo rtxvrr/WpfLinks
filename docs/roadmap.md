@@ -1,10 +1,22 @@
 # WpfLinks roadmap
 
-The [backlog](backlog.md) tracks all 48 proposals in eight stages. The
-first stage covers rendering work. The second covers compatibility,
-visibility diagnostics and picking. Physical input and mixed DPI remain
-[open](physical-input.md). The next editing changes start with optional
-commands and validation before adding more ways to start a connection.
+The [backlog](backlog.md) records all 48 proposals in dependency
+order. The [task register](tasks.md) maps their implementations to Git
+branches. The 0.2.0 candidate contains work from every stage. Features
+under `WpfLinks.Experimental` remain opt-in. The application-specific
+file format, undo policy, asynchronous service simulation and SVG writer
+live in the demo.
+
+| Stage | What to try | Evidence and limits |
+| --- | --- | --- |
+| 1 · Rendering | Use **Dense 200**, switch bundling and compare pinned scroll runs. | [Work counts and percentiles](profiling.md) |
+| 2 · Diagnostics | Open **Stats** and refresh the view snapshot after scrolling. | [Route status](visibility.md) and [package matrix](compatibility.md) |
+| 3 · Editing | Change the gesture, connect distant ports, move one end and undo. | [Interaction](interaction.md) and [editing](editing.md) |
+| 4 · Data | Round-trip a document, recycle variable rows or sort a cell grid. | [Adapters and stable IDs](data.md) |
+| 5 · Navigation | Search both ends, focus a group and use the keyboard port list. | [Keyboard and UI Automation](navigation.md) |
+| 6 · Styling | Apply status colors, markers and captions to the same selection. | [Appearance rules](styling.md) |
+| 7 · Model operations | Review 100 proposals, deliver a late reply or trace a cycle. | [Model examples](model-examples.md) |
+| 8 · Integration | Edit a route, block a corridor, export paths or check a declaration. | [Routing](routing.md) and [integration](integration.md) |
 
 ## What changes during a scroll
 
@@ -27,44 +39,19 @@ still take time proportional to the model. A single visible endpoint
 may also have many incident records. See [measurements](profiling.md)
 for the workload and [diagnostics](visibility.md) for individual paths.
 
-## Connect distant rows without holding a button
+## Before promoting a release
 
-Allow a user to mark a port, search or scroll, and confirm the other end.
-Store the endpoint ID, port ID and host identity. A recycled container
-must never substitute its current row for the original source. Resolve
-both logical records again on confirmation. Cancel on Escape, source
-removal, host disposal or dataset replacement.
-
-Use the same flow for keyboard commands and a list accessible to screen
-readers. Announce both port names and a rejection reason once. Check
-with a text editor focused, high contrast enabled, and a collapsed row
-whose container no longer exists.
-
-## Edit and explain a connection
-
-- Reconnect one end by keeping the old record until the new target
-  passes validation. Replace exactly one item, retain its style and
-  reselect it. Test capture loss and concurrent deletion of the original.
-- Offer optional create, reconnect and delete commands. Let a view model
-  own mutation when it handles a command. Test for double insertion,
-  undo, redo and a synchronous collection reset during execution.
-- At a continuation marker, list all destinations sharing that boundary
-  point. Scroll only the far column on selection. Preserve the near
-  column's offset and avoid materializing the full dataset.
-- Highlight neighbors of one row and distinguish direct group links from
-  child paths. A temporary focus filter must not change the collection.
-
-## Establish evidence before adding more API
-
-Try a variable-height DataGrid with sorting, grouping, filtering, frozen
-columns and an active cell editor. Compare measured and projected port
-positions after recycling and a template change. Repeat with RTL, mixed
-DPI and multiple monitors. Instrument 100 unload and reload cycles using
-weak references to old hosts, containers, collections and transforms.
-
-For routing experiments, start with an optional list of rectangles to
-avoid. Compare bounded routing time and fallback behavior with the
-current preview. Keep drawing and hit testing on the same path. Test a
-shared trunk, labels and arrowheads first in a sample. Cross-window
-links need separate investigation of focus, input and DPI. Keep them
-outside the single-tree contract until those checks pass.
+- Collect the [device matrix](physical-input.md) for mouse capture,
+  Escape, Alt+Tab, nested scrolling, changing themes and movement between
+  monitors. Recheck a real grid editor, drag scrolling and delayed hover
+  expansion. Keep pen and touch experimental until each device passes.
+- Verify speech with Narrator, including the two ports on Studio camera,
+  a collapsed group and repeated rejections. Compare the actual Windows
+  contrast theme with the preview. Keep the device and runtime with the
+  results.
+- Keep the single-tree boundary. The hosted popup experiment changed
+  neighboring window order when a transparent overlay appeared. The
+  paired handoff remains a sample pending mixed-monitor testing.
+- Recheck [the package and stable client](verification.md) at the exact
+  candidate commit. The compatibility matrix describes projects that can
+  consume the package. It does not extend runtime servicing.

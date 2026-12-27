@@ -1,5 +1,11 @@
 # Why is a link missing?
 
+In the demo, choose a connection and open **Stats**. The snapshot
+counts records by status and shows a hint for the selected item. Use
+**Refresh snapshot** after scrolling or selecting another entry. The
+count of drawn paths includes continuations. A bundled member shares its
+owner's drawing, so 200 records can produce just 25 paths.
+
 Pass the same record instance that the view model put into the host
 collection. A newly constructed, equal record has no position in that
 collection. Run the query on the host's UI thread after layout.

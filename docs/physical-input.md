@@ -4,6 +4,13 @@ Run P10 on an available Windows desktop.
 The automated tests use off-screen windows and do not certify mouse
 hardware, display changes, focus transfer to another process or scaling.
 
+The automated example checks six control cases at four layout scales
+and four root DPI scales. It uses
+[SetRootDpi](https://learn.microsoft.com/dotnet/api/System.Windows.Media.VisualTreeHelper.SetRootDpi)
+on the offscreen visual tree. The 96 readings were within 1 DIP on the
+test machine. A compact 800 × 480 DIP fixture also checks the scaled
+view after a resize. A hardware pass still needs separate readings.
+
 Record the commit, OS build, WPF runtime, display scales, theme, control
 template and gesture. Choose **Examples → Input and DPI**. The demo
 requests per-monitor awareness through its [manifest](../samples/WpfLinks.Demo/app.manifest).
@@ -23,7 +30,7 @@ Compare capture counters before and after the action. They accumulate
 across samples until the example window closes. A missing reference path
 has a null error. Count it separately from readings within tolerance.
 **Clear** discards the in-memory readings. The report contains the
-library build, Windows and runtime versions, fixture names, numeric
+library build, Windows and runtime versions, window scale, fixture names, numeric
 measurements and mode flags. Editor contents stay out of the report.
 
 | Case | 100% | 125% | 150% | 200% | Observe |
