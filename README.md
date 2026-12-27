@@ -65,6 +65,9 @@ ToggleButtons. Choose **Examples** to open the other working samples.
 The [data examples](docs/data.md) include a JSON file round trip,
 50,000 variable-height rows and editable DataGrid cells. The examples
 write files only when you choose to save or export.
+Try [bulk selection, delayed replies, comparison, tracing and issue
+filters](docs/model-examples.md) on the built-in datasets. The experimental
+touch and pen adapter is disabled by default.
 
 ## Add a link to a view
 

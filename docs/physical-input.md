@@ -42,3 +42,26 @@ in device-independent pixels. Require at most 1 DIP on both ends. In a
 pixel capture convert each axis using the actual display scale. Exclude
 deliberate continuations and automatic edge attachment. Keep failures
 and untested cells visible in the report.
+
+## Touch and pen
+
+The [WPF input overview](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/input-overview)
+describes the interaction between touch events, capture and manipulation.
+The adapter handles the start only on a grip so a swipe on the row body
+can reach the scroll viewer. The input runner sends events from a test
+[TouchDevice](https://learn.microsoft.com/en-us/dotnet/api/system.windows.input.touchdevice).
+Hardware verification remains open.
+
+Use **Examples → Touch and pen**. Try the following with a finger, then
+with the pen. Record the device, driver, runtime, scale and input stack.
+
+1. Reset the counters. Drag from Clip 001 to Live 20 times. Expect 20
+   routes. Mouse promotion must never create a second record.
+2. Reset, enable **Two taps** and tap the source grip. Scroll away and tap
+   the target grip. Expect just one record and no capture.
+3. Swipe vertically from the center of the row. The viewer should scroll
+   and the route count should stay unchanged.
+4. Switch away or lose contact during a drag. Expect an empty draft, no
+   captured device and no extra record. Try the next gesture immediately.
+5. Repeat near the edge of the grip at 10 and 28 DIP. The size of the
+   drawn port and the normal mouse hit area should stay the same.

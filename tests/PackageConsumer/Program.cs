@@ -118,6 +118,21 @@ internal static class Program
             appearance.Label = null;
             Links.InvalidateStyle(view, model.Connections[0]);
             Require(!Links.GetLabel(view, model.Connections[0]).HasValue, "Style refresh");
+            var operation = new LinkApprovals();
+            var ticket = operation.Begin(link, 9);
+            Require(ReferenceEquals(operation.Complete(ticket.Operation, true, 9, value => true), link),
+                "Validate a link once");
+            var more = new Link("source", "third").WithPorts("out", "in");
+            var batch = new LinkBatch(model.Connections, new Link[] { link, more },
+                LinkUniqueness.Undirected, null, null);
+            Require(batch.Valid == 1 && batch.Duplicates == 1 && batch.Result(true).Count == 2, "Batch preview");
+            Require(LinkComparison.Compare(model.Connections, batch.Result(true), true).Count == 1, "Compare");
+            Require(new LinkTrace(batch.Result(true)).Follow(new LinkAddress("source", "out"), 1).Count == 2,
+                "Trace by port");
+            WpfLinks.Experimental.DirectInput.SetIsEnabled(view, true);
+            WpfLinks.Experimental.DirectInput.SetGripRadius(view, 18);
+            Require(!WpfLinks.Experimental.DirectInput.HasContact(view), "Contact adapter idle");
+            WpfLinks.Experimental.DirectInput.SetIsEnabled(view, false);
             var heights = new RowHeightIndex(5, 40);
             heights[1] = 100;
             Require(heights.Offset(2) == 140 && heights.Find(90) == 1, "Variable rows");

@@ -28,7 +28,8 @@ normal check makes 100, changes both the list width and template and
 repeats the same 100 jumps. It also reads and writes a uniquely named
 temporary test document. Use `--check-input` only on a dedicated test
 desktop. This mode edits a grid cell and writes a sample range to the
-clipboard. Windows CI uses this mode.
+clipboard. It also checks keyboard focus recovery and routes events from
+a WPF test touch device. Windows CI uses this mode.
 
 | Area | Evidence |
 | --- | --- |
@@ -105,4 +106,4 @@ DPI settings and on the target application's own control templates.
 The automated suite exercises WPF methods and routed events. The physical
 mouse pass remains [open](physical-input.md). The stress window uses fixed-height
 rows. A separate gallery sample covers variable heights. Custom clip shapes, cross-window links,
-popups, stylus and touch are unverified.
+popups, physical pen and touch input remain unverified.

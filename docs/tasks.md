@@ -72,3 +72,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 064 | Trace directed connections across groups | 0.2.0 | Follow one outgoing port to a bounded depth, including hidden nodes and cycles, without arranging the host again. |
 | 065 | Audit all rows before filtering the view | 0.2.0 | Report missing matches, multiple destinations and application conflicts over the entire model while paging and collapsing rows. |
 | 066 | Reserve explicit grips for touch and pen | 0.2.0 | Separate pen and touch sessions from promoted mouse input, leave the row body to scrolling and expose a hardware fixture. |
+| 067 | Verify model operations in package clients | 0.2.0 | Test bulk preview, request identity, comparison, traversal and contact attachment across the package matrix. |
