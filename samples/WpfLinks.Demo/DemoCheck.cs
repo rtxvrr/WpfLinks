@@ -80,7 +80,13 @@ internal static class DemoCheck
         var host = demo.Surface;
         var overlay = AdornerLayer.GetAdornerLayer(host).GetAdorners(host)
             .Single(a => a.GetType().Assembly == typeof(Links).Assembly);
-        Rect Bounds(int index) => ((DrawingVisual)VisualTreeHelper.GetChild(overlay, index)).ContentBounds;
+        Rect Bounds(int index)
+        {
+            int selected = demo.RoutePicker.SelectedIndex;
+            int position = selected < 0 || index < selected ? index :
+                index == selected ? demo.Connections.Count - 1 : index - 1;
+            return ((DrawingVisual)VisualTreeHelper.GetChild(overlay, position)).ContentBounds;
+        }
 
         var original = demo.Connections[0];
         var first = Bounds(0);
@@ -173,7 +179,7 @@ internal static class DemoCheck
         demo.ShowButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Require(RealizedId(distant.Source) && RealizedId(distant.Target), "Show endpoints did not realize both rows.");
-        Require(!((DrawingVisual)VisualTreeHelper.GetChild(overlay, 6)).ContentBounds.IsEmpty,
+        Require(!((DrawingVisual)VisualTreeHelper.GetChild(overlay, demo.Connections.Count - 1)).ContentBounds.IsEmpty,
             "The selected path is missing after recycling.");
         CheckVirtualization();
         demo.DenseButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

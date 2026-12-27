@@ -38,6 +38,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
         children = new VisualCollection(this);
         children.Add(ports.Visual);
         IsHitTestVisible = false;
+        ClipToBounds = true;
         Focusable = false;
     }
 
@@ -161,7 +162,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 var snap = target is { PortId: not null } hit && hit.Owner != origin
                     ? ports.Find(new(Links.GetId(hit.Owner)!, hit.PortId)) : null;
                 preview = LinkRoute.Create(source, snap ?? new Attachment(pointer, -source.Outward),
-                    Links.GetShape(host), Links.GetCurvature(host));
+                    Links.GetShape(host), Links.GetCurvature(host), surface: host.RenderSize);
             }
         }
         lines[^1].Draw(preview, Links.GetStroke(host), Links.GetThickness(host), null);
@@ -192,6 +193,14 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 UpdatePorts(id, element, stroke);
         }
         ports.End();
+        int next = OwnerOf(Links.GetSelectedLink(host));
+        bool reorder = next != highlighted || lines.Count != links.Count + 1;
+        // Restore collection order before resizing. The last line is always the drag guide.
+        if (reorder && highlighted >= 0 && highlighted < lines.Count - 2)
+        {
+            children.RemoveAt(lines.Count - 2);
+            children.Insert(highlighted, lines[highlighted].Visual);
+        }
         while (lines.Count > links.Count + 1)
         {
             children.RemoveAt(lines.Count - 1);
@@ -204,7 +213,12 @@ internal sealed class LinkAdorner : Adorner, IDisposable
             children.Insert(children.Count - 1, line.Visual);
         }
 
-        highlighted = OwnerOf(Links.GetSelectedLink(host));
+        highlighted = next;
+        if (reorder && highlighted >= 0 && highlighted < links.Count - 1)
+        {
+            children.RemoveAt(highlighted);
+            children.Insert(links.Count - 1, lines[highlighted].Visual);
+        }
         for (int i = 0; i < links.Count; i++)
             RefreshLine(i);
     }
@@ -265,7 +279,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 var end = to ?? Attachment.Automatic(b!.Value, a!.Value.Center);
                 if (start.Position != end.Position && (from != null || to != null ||
                     Vector.Multiply(end.Position - start.Position, b!.Value.Center - a!.Value.Center) > 0))
-                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
+                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane, host.RenderSize);
             }
             else if (clipStart != clipEnd && Links.GetShowOffscreenLinks(host) &&
                      Boundary(clipStart ? edge.Start : edge.End) is { } boundary)
@@ -273,7 +287,7 @@ internal sealed class LinkAdorner : Adorner, IDisposable
                 var start = clipStart ? boundary : from ?? Attachment.Automatic(a!.Value, boundary.Position);
                 var end = clipEnd ? boundary : to ?? Attachment.Automatic(b!.Value, boundary.Position);
                 if (start.Position != end.Position)
-                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane);
+                    route = LinkRoute.Create(start, end, link.Shape ?? shape, curvature, edge.Lane, host.RenderSize);
             }
         }
 
@@ -378,11 +392,11 @@ internal sealed class LinkAdorner : Adorner, IDisposable
     internal Link? HitLink(Point point)
     {
         EnsureFresh();
-        int best = -1;
+        int best = highlighted >= 0 && lines[highlighted].Contains(point) ? highlighted : -1;
         double? distance = null;
         for (int i = links.Count - 1; i >= 0; i--)
         {
-            if (!lines[i].Contains(point))
+            if (i == highlighted || !lines[i].Contains(point))
                 continue;
             if (best < 0)
             {

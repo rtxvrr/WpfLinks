@@ -28,3 +28,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 020 | Drag from element bodies | 0.2.0 | Let the whole row start a link after the system drag threshold and snap both ends to the nearest visible port. |
 | 021 | Keep offscreen links visible | 0.2.0 | Pin a single scrolled endpoint to its viewport and accept positions for virtualized rows without creating controls. |
 | 022 | Build the stress demo | 0.2.0 | Virtualize 5,000 rows, generate 200 links, connect group headers and exercise offscreen routes and bundles. |
+| 023 | Keep dense routes readable | 0.2.0 | Raise the selected curve, keep bends inside the host and honor visual order at crossings. |

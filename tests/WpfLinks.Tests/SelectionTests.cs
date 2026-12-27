@@ -26,6 +26,15 @@ public partial class WindowTests
         Assert.Same(links[1], Links.HitTest(host, point));
         links.Move(1, 0);
         Assert.Same(links[1], Links.HitTest(host, point));
+        var firstVisual = VisualTreeHelper.GetChild(overlay, 0);
+        Links.SetSelectedLink(host, links[0]);
+        Assert.Same(links[0], Links.HitTest(host, point));
+        Assert.Same(firstVisual, VisualTreeHelper.GetChild(overlay, 1));
+        links.RemoveAt(1);
+        Assert.Same(links[0], Links.HitTest(host, point));
+        Assert.Same(firstVisual, VisualTreeHelper.GetChild(overlay, 0));
+        links.Clear();
+        Assert.Null(Links.HitTest(host, point));
     });
 
     [Fact]

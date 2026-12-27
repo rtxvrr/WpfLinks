@@ -9,6 +9,24 @@ namespace WpfLinks.Tests;
 public class LinkRouteTests
 {
     [Theory]
+    [InlineData(LinkShape.Arc)]
+    [InlineData(LinkShape.Bezier)]
+    [InlineData(LinkShape.Straight)]
+    [InlineData(LinkShape.Wave)]
+    [InlineData(LinkShape.RoundedStep)]
+    public void KeepsDenseCurvesWithinTheSurface(LinkShape shape)
+    {
+        var start = new Attachment(new Point(10, 12), new Vector(1, 0));
+        var end = new Attachment(new Point(390, 12), new Vector(-1, 0));
+        var size = new Size(400, 90);
+        var one = LinkRoute.Create(start, end, shape, .7, -65, size);
+        var two = LinkRoute.Create(start, end, shape, .7, -50, size);
+        Assert.True(new Rect(size).Contains(one.Geometry().Bounds));
+        Assert.True(new Rect(size).Contains(two.Geometry().Bounds));
+        Assert.NotEqual(one.At(.5), two.At(.5));
+    }
+
+    [Theory]
     [InlineData(Dock.Left, 0, 0.25)]
     [InlineData(Dock.Right, 1, 0.25)]
     [InlineData(Dock.Top, 0.25, 0)]

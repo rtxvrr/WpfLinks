@@ -71,7 +71,7 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
     private bool IsLine => Steps is null && Control1 == Start && Control2 == End;
 
     public static LinkRoute Create(Attachment start, Attachment end, LinkShape shape,
-        double curvature, double lane = 0)
+        double curvature, double lane = 0, Size? surface = null)
     {
         var a = start.Position;
         var b = end.Position;
@@ -92,6 +92,7 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
             else
                 middle.X += bulge;
 
+            middle = Fit(a + chord / 2, middle, surface);
             var radius = length * curvature * 0.15;
             return new(a, a, b, b)
             {
@@ -103,16 +104,38 @@ internal readonly record struct LinkRoute(Point Start, Point Control1, Point Con
         // Each control point contributes 3/8 of the displacement at the midpoint.
         var shift = normal * (lane * (4.0 / 3));
         if (shape == LinkShape.Straight)
-            return new(a, a + chord / 3 + shift, b - chord / 3 + shift, b);
+            return new(a, Fit(a + chord / 3, a + chord / 3 + shift, surface),
+                Fit(b - chord / 3, b - chord / 3 + shift, surface), b);
         if (shape is LinkShape.Arc or LinkShape.Wave)
         {
             var bend = normal * (length * curvature * (shape == LinkShape.Wave ? 0.75 : 0.5));
-            return new(a, a + chord / 3 + shift + bend,
-                b - chord / 3 + shift + (shape == LinkShape.Wave ? -bend : bend), b);
+            return new(a, Fit(a + chord / 3, a + chord / 3 + shift + bend, surface),
+                Fit(b - chord / 3, b - chord / 3 + shift + (shape == LinkShape.Wave ? -bend : bend), surface), b);
         }
 
         var reach = length * curvature;
-        return new(a, a + start.Outward * reach + shift, b + end.Outward * reach + shift, b);
+        return new(a, Fit(a, a + start.Outward * reach + shift, surface),
+            Fit(b, b + end.Outward * reach + shift, surface), b);
+    }
+
+    // Compress only the outer half of the available space. A hard clamp would stack
+    // adjacent lanes on the same border and make them impossible to select individually.
+    private static Point Fit(Point origin, Point handle, Size? surface)
+    {
+        if (surface is not { } size)
+            return handle;
+        return new Point(Along(origin.X, handle.X, size.Width), Along(origin.Y, handle.Y, size.Height));
+
+        static double Along(double start, double value, double extent)
+        {
+            var room = value < start ? start : extent - start;
+            var distance = Math.Abs(value - start);
+            if (room <= 0 || distance == 0)
+                return start;
+            if (distance <= room / 2)
+                return value;
+            return start + Math.CopySign(room * (1 - room / (4 * distance)), value - start);
+        }
     }
 
     public StreamGeometry Geometry()
