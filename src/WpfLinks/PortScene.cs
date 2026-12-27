@@ -31,7 +31,7 @@ internal sealed class PortScene
     // Structural changes get a full pass. During a transform only the affected
     // endpoints call Update, including those moving into or out of a viewport.
     internal void Update(UIElement owner, string id, Anchor? bounds, PortCollection ports, Brush stroke,
-        Rect viewport)
+        Rect viewport, Brush? paper = null)
     {
         ids.Clear();
         for (int i = 0; i < ports.Count; i++)
@@ -52,7 +52,7 @@ internal sealed class PortScene
                 markers.Add(key, marker);
                 Visual.Children.Add(marker.Visual);
             }
-            marker.Update(owner, position, port.Fill ?? stroke, port.Radius);
+            marker.Update(owner, position, paper == null ? port.Fill ?? stroke : stroke, port.Radius, paper);
         }
     }
 
@@ -137,17 +137,21 @@ internal sealed class PortScene
         internal Attachment Anchor { get; private set; }
         internal double Radius { get; private set; }
         internal bool Current { get; set; }
-        private Brush? fill;
+        private Brush? fill, paper;
+        private bool unavailable;
 
-        internal void Update(UIElement owner, Attachment anchor, Brush brush, double radius)
+        internal void Update(UIElement owner, Attachment anchor, Brush brush, double radius, Brush? background)
         {
             Current = true;
             Owner = owner;
             if (Anchor.Position != anchor.Position)
                 Visual.Offset = (Vector)anchor.Position;
             Anchor = anchor;
-            if (Radius == radius && fill == brush)
+            bool disabled = !owner.IsEnabled || !owner.IsHitTestVisible;
+            if (Radius == radius && fill == brush && paper == background && disabled == unavailable)
                 return;
+            unavailable = disabled;
+            paper = background;
             Radius = radius;
             fill = brush;
             Draw();
@@ -156,6 +160,33 @@ internal sealed class PortScene
         private void Draw()
         {
             using var drawing = Visual.RenderOpen();
+            if (paper != null)
+            {
+                double outer = Radius + 3;
+                var edge = new Pen(fill, 2);
+                var box = new Rect(-outer, -outer, 2 * outer, 2 * outer);
+                drawing.DrawEllipse(paper, null, default, outer + 2, outer + 2);
+                if (unavailable || ring == Rejected)
+                {
+                    if (unavailable)
+                    {
+                        edge.DashStyle = DashStyles.Dot;
+                        drawing.DrawRectangle(paper, edge, box);
+                    }
+                    else
+                    {
+                        drawing.DrawEllipse(paper, edge, default, outer, outer);
+                        drawing.DrawLine(edge, box.BottomLeft, box.TopRight);
+                    }
+                    return;
+                }
+                drawing.DrawEllipse(fill, null, default, Radius, Radius);
+                if (ring == Selected)
+                    drawing.DrawRectangle(null, edge, box);
+                else if (ring == Eligible)
+                    drawing.DrawEllipse(null, edge, default, outer, outer);
+                return;
+            }
             drawing.DrawEllipse(fill, Outline, default, Radius, Radius);
             if (ring == null)
                 return;

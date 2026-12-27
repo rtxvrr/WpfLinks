@@ -13,6 +13,7 @@ internal sealed partial class LinkAdorner
     private bool toolsDirty;
     private bool highlighting;
     private DrawingVisual? handles;
+    private Brush? handleInk, handlePaper;
     private Point? sourceHandle;
     private Point? targetHandle;
 
@@ -123,8 +124,8 @@ internal sealed partial class LinkAdorner
         }
         var width = activeDraft?.Original?.Thickness is double t && t > 0 && Compatibility.IsFinite(t)
             ? t : Links.GetThickness(host);
-        guide.Draw(route, Links.GetStroke(host), width,
-            activeDraft?.Original?.Color);
+        guide.Draw(route, ink ?? Links.GetStroke(host), width,
+            ink == null ? activeDraft?.Original?.Color : null, paper: paper, active: true);
     }
 
     internal Point? GetHandle(bool source)
@@ -145,8 +146,10 @@ internal sealed partial class LinkAdorner
             b = Inset(route, reversed);
         }
 
-        if (a == sourceHandle && b == targetHandle)
+        if (a == sourceHandle && b == targetHandle && ink == handleInk && paper == handlePaper)
             return;
+        handleInk = ink;
+        handlePaper = paper;
         sourceHandle = a;
         targetHandle = b;
         if (handles == null)
@@ -157,10 +160,10 @@ internal sealed partial class LinkAdorner
         using var drawing = handles.RenderOpen();
         if (a.HasValue && b.HasValue)
         {
-            var border = new Pen(Brushes.DarkOrange, 2.5);
-            drawing.DrawEllipse(Brushes.White, border, a.Value, 6, 6);
-            drawing.DrawEllipse(Brushes.DarkOrange, null, a.Value, 3, 3);
-            drawing.DrawEllipse(Brushes.White, border, b.Value, 6, 6);
+            var border = new Pen(ink ?? Brushes.DarkOrange, 2.5);
+            drawing.DrawEllipse(paper ?? Brushes.White, border, a.Value, 6, 6);
+            drawing.DrawEllipse(ink ?? Brushes.DarkOrange, null, a.Value, 3, 3);
+            drawing.DrawEllipse(paper ?? Brushes.White, border, b.Value, 6, 6);
         }
     }
 

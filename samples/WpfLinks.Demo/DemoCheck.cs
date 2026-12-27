@@ -93,6 +93,15 @@ internal static partial class DemoCheck
         }
 
         var original = demo.Connections[0];
+        var collection = Links.GetConnections(host);
+        demo.ContrastToggle.IsChecked = true;
+        await Idle();
+        Require(Links.GetHighContrast(host) == true && ReferenceEquals(collection, Links.GetConnections(host))
+            && ReferenceEquals(demo.Resources["Ink"], SystemColors.WindowTextBrush), "The contrast palette did not change.");
+        demo.ContrastToggle.IsChecked = false;
+        await Idle();
+        Require(Links.GetHighContrast(host) == null && ReferenceEquals(collection, Links.GetConnections(host)),
+            "Changing themes replaced the model.");
         var first = Bounds(0);
         Require(demo.Connections.Count == 4 && Enumerable.Range(0, 4).All(i => !Bounds(i).IsEmpty),
             "Expected four visible links in the explorer.");
@@ -347,6 +356,11 @@ internal static partial class DemoCheck
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             Require(CountPaths() == 200, $"Missing paths for shape {i}.");
         }
+        demo.ReduceMotion.IsChecked = true;
+        demo.ScrollButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(demo.Timing.Text == "Motion off" && Equals(demo.ScrollButton.Content, "Test scroll"),
+            "Reduced motion started the animation.");
+        demo.ReduceMotion.IsChecked = false;
         demo.ScrollButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Task.Delay(180);
         if (Equals(demo.ScrollButton.Content, "Stop"))

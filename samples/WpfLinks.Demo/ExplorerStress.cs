@@ -138,6 +138,11 @@ public partial class ExplorerWindow
         }
         if (left == null || right == null)
             return;
+        if (ReduceMotion.IsChecked == true || !SystemParameters.ClientAreaAnimation)
+        {
+            Timing.Text = "Motion off";
+            return;
+        }
         startLeft = left.Viewer.VerticalOffset;
         startRight = right.Viewer.VerticalOffset;
         scrollRange = groups.Values.All(g => !g.IsExpanded) ? 160 : 3000;
@@ -159,7 +164,7 @@ public partial class ExplorerWindow
         if (previousFrame > 0)
             frames.Add(now - previousFrame);
         previousFrame = now;
-        if (now >= 10_000)
+        if (now >= 10_000 || ReduceMotion.IsChecked == true || !SystemParameters.ClientAreaAnimation)
         {
             StopScrolling();
             return;

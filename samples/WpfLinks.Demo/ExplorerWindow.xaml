@@ -5,31 +5,42 @@
         xmlns:demo="clr-namespace:WpfLinks.Demo"
         xmlns:wl="clr-namespace:WpfLinks;assembly=WpfLinks"
         Title="WpfLinks · Studio routing" Width="1220" Height="820" MinWidth="1050" MinHeight="660"
-        WindowStartupLocation="CenterScreen" Background="#F3F6FA" Foreground="#1F334C"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="VisibleIf" />
+        <SolidColorBrush x:Key="Page" Color="#F3F6FA" />
+        <SolidColorBrush x:Key="Paper" Color="White" />
+        <SolidColorBrush x:Key="Ink" Color="#1F334C" />
+        <SolidColorBrush x:Key="Muted" Color="#536982" />
+        <SolidColorBrush x:Key="Rule" Color="#D4DFEB" />
+        <SolidColorBrush x:Key="Accent" Color="#2159A5" />
+        <SolidColorBrush x:Key="Wash" Color="#EAF0F7" />
+        <SolidColorBrush x:Key="Signal" Color="#A53441" />
+        <SolidColorBrush x:Key="Hover" Color="#EFF5FA" />
+        <SolidColorBrush x:Key="Chosen" Color="#DCEAFD" />
+        <SolidColorBrush x:Key="PrimaryText" Color="White" />
         <SolidColorBrush x:Key="Blue" Color="#2564C0" />
         <SolidColorBrush x:Key="Teal" Color="#008374" />
         <SolidColorBrush x:Key="Plum" Color="#8C459E" />
         <Style x:Key="Caption" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#536982" />
+            <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         </Style>
         <Style TargetType="ComboBox">
             <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="8,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,6,0,0" />
-            <Setter Property="BorderBrush" Value="#BFCDDB" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Rule}" />
         </Style>
         <Style x:Key="Action" TargetType="Button">
             <Setter Property="Padding" Value="14,6" />
             <Setter Property="Margin" Value="10,0,0,0" />
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="#BFCDDB" />
-            <Setter Property="Foreground" Value="#254567" />
+            <Setter Property="Background" Value="{DynamicResource Paper}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Rule}" />
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style TargetType="Button" BasedOn="{StaticResource Action}" />
@@ -45,7 +56,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,20,0" />
-            <Setter Property="Foreground" Value="#254567" />
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
         </Style>
         <Style x:Key="VirtualList" TargetType="ItemsControl">
             <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
@@ -78,8 +89,8 @@
             </Setter>
         </Style>
         <Style x:Key="Row" TargetType="Border">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="#D6E0EB" />
+            <Setter Property="Background" Value="{DynamicResource Paper}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Rule}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Margin" Value="0,0,0,8" />
@@ -91,15 +102,15 @@
                     <Setter Property="Margin" Value="0,0,0,6" />
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="#447DB9" />
-                    <Setter Property="Background" Value="#F2F7FF" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                    <Setter Property="Background" Value="{DynamicResource Hover}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
         <DataTemplate x:Key="RowLabel">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets"
-                           Foreground="#446891" FontSize="16" Width="29" VerticalAlignment="Center" />
+                           Foreground="{DynamicResource Muted}" FontSize="16" Width="29" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding Id}" VerticalAlignment="Center" />
             </StackPanel>
         </DataTemplate>
@@ -144,7 +155,7 @@
         <DataTemplate x:Key="GroupLabel">
             <StackPanel Orientation="Horizontal" Margin="10,0">
                 <Path Data="M 1,3 H 6 L 8,5 H 16 V 15 H 1 Z M 1,7 H 16" Width="24"
-                      Stroke="#56718F" StrokeLineJoin="Round" StrokeThickness="1.25" VerticalAlignment="Center" />
+                      Stroke="{DynamicResource Muted}" StrokeLineJoin="Round" StrokeThickness="1.25" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding Id}" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
         </DataTemplate>
@@ -176,17 +187,17 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Header" Background="#EAF0F7" CornerRadius="6">
+                        <Border x:Name="Header" Background="{DynamicResource Wash}" CornerRadius="6">
                             <Grid>
                                 <ContentPresenter />
-                                <Path x:Name="Arrow" Data="M 0,0 L 4,4 L 8,0" Stroke="#536982" IsHitTestVisible="False"
+                                <Path x:Name="Arrow" Data="M 0,0 L 4,4 L 8,0" Stroke="{DynamicResource Muted}" IsHitTestVisible="False"
                                       StrokeThickness="1.7" HorizontalAlignment="Right"
                                       VerticalAlignment="Center" Margin="0,0,14,0" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Header" Property="Background" Value="#DCE8F5" />
+                                <Setter TargetName="Header" Property="Background" Value="{DynamicResource Chosen}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="False">
                                 <Setter TargetName="Arrow" Property="Data" Value="M 0,0 L 4,4 L 0,8" />
@@ -220,12 +231,12 @@
         </DataTemplate>
         <DataTemplate x:Key="RouteLabel">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{Binding Id}" Margin="0,0,6,0" Foreground="#007568" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Id}" Margin="0,0,6,0" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding Source}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding SourcePort}" Foreground="#546D88" Margin="6,0,0,0" />
-                <TextBlock Text="→" Margin="12,0" Foreground="#2564C0" />
+                <TextBlock Text="{Binding SourcePort}" Foreground="{DynamicResource Muted}" Margin="6,0,0,0" />
+                <TextBlock Text="→" Margin="12,0" Foreground="{DynamicResource Accent}" />
                 <TextBlock Text="{Binding Target}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding TargetPort}" Foreground="#546D88" Margin="6,0,0,0" />
+                <TextBlock Text="{Binding TargetPort}" Foreground="{DynamicResource Muted}" Margin="6,0,0,0" />
             </StackPanel>
         </DataTemplate>
     </Window.Resources>
@@ -243,7 +254,7 @@
         </Grid.RowDefinitions>
         <DockPanel Grid.ColumnSpan="2">
             <Button DockPanel.Dock="Right" Content="_Examples" Click="Examples_Click"
-                    Background="#2159A5" Foreground="White" BorderBrush="#2159A5"
+                    Background="{DynamicResource Accent}" Foreground="{DynamicResource PrimaryText}" BorderBrush="{DynamicResource Accent}"
                     VerticalAlignment="Center" ToolTip="Open working examples and test data" />
             <StackPanel x:Name="StressActions" DockPanel.Dock="Right" Orientation="Horizontal"
                         VerticalAlignment="Center" Visibility="Collapsed">
@@ -255,7 +266,7 @@
             </StackPanel>
             <StackPanel>
                 <TextBlock x:Name="Heading" Text="Studio routing" FontSize="25" FontWeight="SemiBold" />
-                <TextBlock x:Name="Instructions" Foreground="#536982" Margin="0,4,0,0" TextWrapping="Wrap">
+                <TextBlock x:Name="Instructions" Foreground="{DynamicResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap">
                     <Run FontWeight="SemiBold" Text="{Binding SelectedItem.Name, ElementName=GesturePicker, Mode=OneWay}" />
                     <Run Text="between ports. Connect rows or group headers." />
                 </TextBlock>
@@ -288,9 +299,9 @@
                 <StackPanel Grid.Column="2" Margin="0,0,18,0">
                     <TextBlock Text="Line color" Style="{StaticResource Caption}" />
                     <ComboBox x:Name="ColorPicker" SelectedIndex="0" AutomationProperties.Name="Line color">
-                        <ComboBoxItem Content="Blue" Foreground="{StaticResource Blue}" Tag="{StaticResource Blue}" />
-                        <ComboBoxItem Content="Teal" Foreground="{StaticResource Teal}" Tag="{StaticResource Teal}" />
-                        <ComboBoxItem Content="Plum" Foreground="{StaticResource Plum}" Tag="{StaticResource Plum}" />
+                        <ComboBoxItem Content="Blue" Foreground="{DynamicResource Ink}" Tag="{StaticResource Blue}" />
+                        <ComboBoxItem Content="Teal" Foreground="{DynamicResource Ink}" Tag="{StaticResource Teal}" />
+                        <ComboBoxItem Content="Plum" Foreground="{DynamicResource Ink}" Tag="{StaticResource Plum}" />
                     </ComboBox>
                 </StackPanel>
                 <StackPanel Grid.Column="3" Margin="0,0,22,0">
@@ -318,7 +329,7 @@
                 </StackPanel>
             </DockPanel>
         </StackPanel>
-        <Border Grid.Row="2" Background="White" BorderBrush="#D4DFEB" BorderThickness="1"
+        <Border Grid.Row="2" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Rule}" BorderThickness="1"
                 CornerRadius="10" Padding="12,16,12,8">
             <Grid x:Name="Surface" Background="Transparent" Focusable="True"
                   wl:Links.Connections="{Binding Connections}" wl:Links.Parents="{Binding Parents}"
@@ -371,7 +382,7 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button x:Name="NextButton" Content="Next in bundle" Visibility="Collapsed" Click="Next_Click" />
                 <Button x:Name="ShowButton" Style="{StaticResource SelectedAction}" Content="_Show ends" Click="Show_Click" />
-                <Button x:Name="DeleteButton" Style="{StaticResource SelectedAction}" Content="_Delete" Click="Delete_Click" Foreground="#A53441" />
+                <Button x:Name="DeleteButton" Style="{StaticResource SelectedAction}" Content="_Delete" Click="Delete_Click" Foreground="{DynamicResource Signal}" />
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="{Binding Connections.Count, StringFormat='Connections ({0})'}"
@@ -387,8 +398,8 @@
             </StackPanel>
             <Grid VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource Caption}" Text="{Binding History.Summary}" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="ErrorLabel" Background="#F3F6FA" Foreground="#A53441" FontWeight="SemiBold"
-                           Text="{Binding ElementName=Surface, Path=(wl:Links.LastResult).Message}" TextWrapping="Wrap">
+                <TextBlock x:Name="ErrorLabel" Background="{DynamicResource Page}" Foreground="{DynamicResource Signal}" FontWeight="SemiBold"
+                           Text="{Binding ElementName=Surface, Path=(wl:Links.LastResult).Message, StringFormat='Error · {0}'}" TextWrapping="Wrap">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -402,13 +413,13 @@
                 </TextBlock>
             </Grid>
         </DockPanel>
-        <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="4" Margin="14,10,0,0" Background="White"
-                BorderBrush="#D4DFEB" BorderThickness="1" CornerRadius="10">
+        <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="4" Margin="14,10,0,0" Background="{DynamicResource Paper}"
+                BorderBrush="{DynamicResource Rule}" BorderThickness="1" CornerRadius="10">
             <DockPanel>
                 <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="9,9,9,2">
                     <UniformGrid.Resources>
                         <Style TargetType="RadioButton">
-                            <Setter Property="Foreground" Value="#36506C" />
+                            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="RadioButton">
@@ -418,14 +429,15 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Pill" Property="Background" Value="#EFF5FA" />
+                                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Hover}" />
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="Pill" Property="Background" Value="#DCEAFD" />
+                                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Chosen}" />
+                                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Rule}" />
                                                 <Setter Property="FontWeight" Value="SemiBold" />
                                             </Trigger>
                                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                                <Setter TargetName="Pill" Property="BorderBrush" Value="#1B61BC" />
+                                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Accent}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -461,7 +473,7 @@
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
                         </StackPanel>
                         <ListBox x:Name="KeyPorts" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="KeyPressed"
-                                 BorderBrush="#D4DFEB" AutomationProperties.Name="Visible ports" SelectionChanged="KeyPortChanged">
+                                 BorderBrush="{DynamicResource Rule}" AutomationProperties.Name="Visible ports" SelectionChanged="KeyPortChanged">
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
                                     <Setter Property="Padding" Value="6,5" />
@@ -502,7 +514,7 @@
                             <TextBlock Text="Pick an edge marker or click a selected curve again. Esc clears the list of candidates."
                                        Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />
                         </StackPanel>
-                        <ListBox x:Name="Results" BorderBrush="#D4DFEB" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        <ListBox x:Name="Results" BorderBrush="{DynamicResource Rule}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.CanContentScroll="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                  AutomationProperties.Name="Matching connections" AutomationProperties.HelpText="Enter reveals the selected route" MouseDoubleClick="RevealResult_Click"
                                  PreviewKeyDown="ResultKey">
@@ -533,6 +545,8 @@
                                     <Setter Property="Margin" Value="0,5" />
                                 </Style>
                             </StackPanel.Resources>
+                            <CheckBox x:Name="ContrastToggle" Content="High contrast" ToolTip="Preview system brushes and distinct port states." />
+                            <CheckBox x:Name="ReduceMotion" Content="Reduce motion" ToolTip="Skip the ten-second animated scroll test." />
                             <CheckBox x:Name="TwoStepToggle" Content="Two clicks" IsChecked="False"
                                       ToolTip="Click a source port, scroll if needed, then click a destination port." />
                             <CheckBox x:Name="ReconnectToggle" Content="Reconnect handles" IsChecked="True"
@@ -542,7 +556,7 @@
                             <TextBlock TextWrapping="Wrap" Margin="0,4,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-                                        <Setter Property="Text" Value="Drag an orange handle to move one end. Esc cancels." />
+                                        <Setter Property="Text" Value="Drag a handle to move one end. Esc cancels." />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsChecked, ElementName=ReconnectToggle}" Value="False">
                                                 <Setter Property="Text" Value="Drag between ports. Esc cancels." />
@@ -564,7 +578,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </StackPanel.Style>
-                                <TextBlock x:Name="PendingLabel" Foreground="#184C87" FontWeight="SemiBold"
+                                <TextBlock x:Name="PendingLabel" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"
                                            TextWrapping="Wrap">
                                     <TextBlock.Text>
                                         <MultiBinding StringFormat="From {0} · {1}">
@@ -575,7 +589,7 @@
                                 </TextBlock>
                                 <Button x:Name="CancelEditButton" Content="Cancel edit" Margin="0,6,0,0" Click="CancelEdit_Click" />
                             </StackPanel>
-                            <TextBlock x:Name="HintLabel" Foreground="#A53441" FontSize="12" TextWrapping="Wrap"
+                            <TextBlock x:Name="HintLabel" Foreground="{DynamicResource Signal}" FontSize="12" TextWrapping="Wrap"
                                        Text="{Binding ElementName=Surface, Path=(wl:Links.TargetHint).Message}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -616,7 +630,7 @@
                                 <ComboBoxItem Content="One · reject if busy" />
                                 <ComboBoxItem Content="One · replace if busy" />
                             </ComboBox>
-                            <TextBlock x:Name="RuleNote" FontSize="12" TextWrapping="Wrap" Foreground="#536982" Margin="0,8,0,0" />
+                            <TextBlock x:Name="RuleNote" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,8,0,0" />
                             <Separator Margin="0,10,0,6" />
                             <TextBlock Text="Validation" FontWeight="SemiBold" Margin="0,0,0,4" />
                             <CheckBox x:Name="LockToggle" Content="Lock edits" IsChecked="{Binding History.IsLocked, Mode=TwoWay}" />
@@ -638,7 +652,7 @@
                 </Grid>
             </DockPanel>
         </Border>
-        <TextBlock Grid.Row="4" Padding="0,6" Background="#F3F6FA" Foreground="#184C87"
+        <TextBlock Grid.Row="4" Padding="0,6" Background="{DynamicResource Page}" Foreground="{DynamicResource Accent}"
                    FontWeight="SemiBold" TextWrapping="Wrap" IsHitTestVisible="False"
                    Text="{Binding ElementName=Surface, Path=(wl:Links.HoverGroup), StringFormat='Hold to open {0}. Drop on its port to connect the group.'}">
             <TextBlock.Style>

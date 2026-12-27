@@ -167,8 +167,14 @@ public static partial class Links
         {
             // A plain UIElement can join a loaded tree with a preassigned ID.
             element.IsVisibleChanged -= EndpointVisibilityChanged;
+            element.IsEnabledChanged -= EndpointVisibilityChanged;
+            element.IsHitTestVisibleChanged -= EndpointVisibilityChanged;
             if (args.NewValue != null)
+            {
                 element.IsVisibleChanged += EndpointVisibilityChanged;
+                element.IsEnabledChanged += EndpointVisibilityChanged;
+                element.IsHitTestVisibleChanged += EndpointVisibilityChanged;
+            }
             NotifyAncestor(element);
         }
     }

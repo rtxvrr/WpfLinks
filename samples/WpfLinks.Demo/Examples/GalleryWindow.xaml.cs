@@ -28,6 +28,7 @@ public partial class GalleryWindow : Window
     public GalleryWindow(string key = "data")
     {
         InitializeComponent();
+        DemoPalette.ApplyTo(this);
         Menu.ItemsSource = Pages;
         Open(key);
         Closed += (_, _) =>
