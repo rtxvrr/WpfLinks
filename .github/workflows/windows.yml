@@ -38,3 +38,16 @@ jobs:
       - name: Check packaged files
         shell: pwsh
         run: ./eng/Verify-Package.ps1
+      - name: Check Framework, Core and Windows consumers
+        shell: pwsh
+        run: ./eng/Test-Consumers.ps1 -Set Windows
+      - name: Install .NET 11 for the consumer only
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/wpflinks-dotnet
+        with:
+          dotnet-version: '11.0.101'
+          skip-lts-prepass: true
+      - name: Check .NET 11 consumer
+        shell: pwsh
+        run: ./eng/Test-Consumers.ps1 -Set Next

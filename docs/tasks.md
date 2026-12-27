@@ -31,3 +31,4 @@ ancestor before the first stable release. It is the only bootstrap commit.
 | 023 | Keep dense routes readable | 0.2.0 | Raise the selected curve, keep bends inside the host and honor visual order at crossings. |
 | 024 | Document the load test | 0.2.0 | Explain the data distribution, scroll timing, virtualization adapter and group selection rules. |
 | 025 | Target legacy WPF frameworks | 0.2.0 | Build the same controls and routing code for full .NET Framework, .NET Core and Windows .NET consumers. |
+| 026 | Verify WPF package consumers | 0.2.0 | Build a separate XAML app against the packed library and verify framework selection, rendering and bindings. |
