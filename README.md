@@ -6,9 +6,23 @@ templates and view models. A shared ancestor draws the paths and an
 
 ![Create a connection from Drum loop to Headphones, pick its curve and remove it](docs/media/connect.gif)
 
-[Quick start](docs/quickstart.md) · [24 interactive examples](docs/gallery.md) ·
+[NuGet](https://www.nuget.org/packages/WpfLinks/) · [Quick start](docs/quickstart.md) ·
+[24 interactive examples](docs/gallery.md) ·
 [Supported targets](docs/compatibility.md) · [API contract](docs/contract.md) ·
 [Verification](docs/verification.md) · [Changes in 1.0](docs/changes.md)
+
+## Install WpfLinks
+
+In Visual Studio, open **Manage NuGet Packages → Browse**, select
+**nuget.org** and search for [WpfLinks](https://www.nuget.org/packages/WpfLinks/).
+Or run this command in your WPF project directory.
+
+```powershell
+dotnet add package WpfLinks --version 1.0.0
+```
+
+To build from source, reference [WpfLinks.csproj](src/WpfLinks/WpfLinks.csproj)
+or [install a local package](docs/quickstart.md).
 
 ## Try the patch bay
 
@@ -27,9 +41,7 @@ to its original port.
 
 ## Add connections to a view
 
-Reference [WpfLinks.csproj](src/WpfLinks/WpfLinks.csproj) or
-[install the local package](docs/quickstart.md). Expose this property on
-the view's data context.
+Expose this property on the view's data context.
 
 ```csharp
 using System.Collections.ObjectModel;
